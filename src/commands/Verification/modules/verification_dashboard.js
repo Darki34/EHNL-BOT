@@ -65,7 +65,7 @@ function buildDashboardEmbed(cfg, guild, verifiedUserCount = 0, conflictSummary 
 
     const embed = new EmbedBuilder()
         .setTitle('✅ Verification System Dashboard')
-        .setDescription(`Manage verification settings for **${guild.name}**.\nSelect an option below to modify a setting.`)
+        .setDescription(`Beheer de verificatie-instellingen van **${guild.name}**.\nKies hieronder een optie.`)
         .setColor(getColor('info'))
         .addFields(
             { name: 'Panel Status', value: panelStatusValue, inline: false },
@@ -94,22 +94,22 @@ function buildSelectMenu(guildId) {
         .addOptions(
             new StringSelectMenuOptionBuilder()
                 .setLabel('Change Verification Channel')
-                .setDescription('Set the channel where the verification panel is posted')
+                .setDescription('Stel het kanaal voor het verificatiepaneel in')
                 .setValue('channel')
                 .setEmoji('📢'),
             new StringSelectMenuOptionBuilder()
                 .setLabel('Change Verified Role')
-                .setDescription('Set the role assigned when a user verifies')
+                .setDescription('Stel de rol na verificatie in')
                 .setValue('role')
                 .setEmoji('🏷️'),
             new StringSelectMenuOptionBuilder()
                 .setLabel('Edit Verification Message')
-                .setDescription('Customise the message shown on the verification panel embed')
+                .setDescription('Pas het bericht op het verificatiepaneel aan')
                 .setValue('message')
                 .setEmoji('💬'),
             new StringSelectMenuOptionBuilder()
                 .setLabel('Edit Button Text')
-                .setDescription('Change the label on the verify button')
+                .setDescription('Wijzig de tekst op de verificatieknop')
                 .setValue('button_text')
                 .setEmoji('🔘'),
         );
@@ -375,7 +375,7 @@ export default {
                         embeds: [
                             new EmbedBuilder()
                                 .setTitle('Dashboard Timed Out')
-                                .setDescription('This dashboard has been closed due to inactivity. Please run the command again to continue.')
+                                .setDescription('Dit dashboard is gesloten wegens inactiviteit. Voer het commando opnieuw uit om door te gaan.')
                                 .setColor(getColor('error')),
                         ],
                         components: [],

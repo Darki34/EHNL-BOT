@@ -7,7 +7,7 @@ export default {
     category: 'Music',
     data: new SlashCommandBuilder()
         .setName('join')
-        .setDescription('Join your voice channel without starting playback'),
+        .setDescription('Kom in je spraakkanaal zonder muziek te starten'),
 
     async execute(interaction, config, client) {
         const deferred = await deferMusicCommand(interaction);

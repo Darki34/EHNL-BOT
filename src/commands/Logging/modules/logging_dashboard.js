@@ -54,7 +54,7 @@ export async function buildLoggingDashboardView(interaction, client) {
 
   const embed = new EmbedBuilder()
     .setTitle('📝 Logging Dashboard')
-    .setDescription(`Manage server logging for **${interaction.guild.name}**. Use the menu below to configure channels, categories, and filters.`)
+    .setDescription(`Beheer de logging van **${interaction.guild.name}**. Gebruik het menu hieronder voor kanalen, categorieën en filters.`)
     .setColor(auditEnabled ? getColor('success') : getColor('warning'))
     .addFields(
       {
@@ -137,7 +137,7 @@ export async function buildLoggingFilterView(interaction, client) {
 
   const embed = new EmbedBuilder()
     .setTitle('🔇 Log Ignore Filters')
-    .setDescription('Users and channels on this list will be skipped when sending audit logs.')
+    .setDescription('Gebruikers en kanalen op deze lijst worden niet gelogd.')
     .setColor(getColor('info'))
     .addFields(
       { name: 'Ignored Users', value: userLines.slice(0, 1024), inline: false },

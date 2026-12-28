@@ -59,7 +59,7 @@ async function buildDashboardEmbed(guild, client) {
 
     return new EmbedBuilder()
         .setTitle('💰 Economy Dashboard')
-        .setDescription(`Manage the economy system for **${guild.name}**.\nSelect an option below to perform an action.`)
+        .setDescription(`Beheer de economie van **${guild.name}**.\nKies hieronder een actie.`)
         .setColor(getColor('economy'))
         .addFields(
             { name: '💰 Total in Circulation', value: `\`${currencySymbol}${totalInCirculation.toLocaleString()}\``, inline: true },
@@ -79,22 +79,22 @@ function buildSelectMenu(guildId) {
         .addOptions(
             new StringSelectMenuOptionBuilder()
                 .setLabel('Add Currency')
-                .setDescription('Add currency to a user\'s wallet or bank')
+                .setDescription('Voeg geld toe aan iemands portemonnee of bank')
                 .setValue('add_currency')
                 .setEmoji('💰'),
             new StringSelectMenuOptionBuilder()
                 .setLabel('Remove Currency')
-                .setDescription('Remove currency from a user\'s wallet or bank')
+                .setDescription('Haal geld uit iemands portemonnee of bank')
                 .setValue('remove_currency')
                 .setEmoji('💸'),
             new StringSelectMenuOptionBuilder()
                 .setLabel('Change Currency Symbol')
-                .setDescription('Change the currency symbol (e.g., $, €, £)')
+                .setDescription('Wijzig het valutasymbool (bijv. $, €, £)')
                 .setValue('change_currency')
                 .setEmoji('💱'),
             new StringSelectMenuOptionBuilder()
                 .setLabel('Change Currency Name')
-                .setDescription('Change the currency name (e.g., coins, credits)')
+                .setDescription('Wijzig de naam van de valuta (bijv. munten)')
                 .setValue('change_name')
                 .setEmoji('📝'),
         );
@@ -203,7 +203,7 @@ export default {
                 if (reason === 'time') {
                     const timeoutEmbed = new EmbedBuilder()
                         .setTitle('Dashboard Timed Out')
-                        .setDescription('This dashboard has been closed due to inactivity. Please run the command again to continue.')
+                        .setDescription('Dit dashboard is gesloten wegens inactiviteit. Voer het commando opnieuw uit om door te gaan.')
                         .setColor(getColor('error'));
                     
                     await InteractionHelper.safeEditReply(interaction, {
@@ -238,7 +238,7 @@ async function handleAddCurrency(selectInteraction, rootInteraction, guild, clie
 
     const userLabel = new LabelBuilder()
         .setLabel('Target User')
-        .setDescription('User to add currency to')
+        .setDescription('Gebruiker die geld krijgt')
         .setUserSelectMenuComponent(userSelect);
 
     const amountInput = new TextInputBuilder()
@@ -335,7 +335,7 @@ async function handleRemoveCurrency(selectInteraction, rootInteraction, guild, c
 
     const userLabel = new LabelBuilder()
         .setLabel('Target User')
-        .setDescription('User to remove currency from')
+        .setDescription('Gebruiker van wie geld wordt afgehaald')
         .setUserSelectMenuComponent(userSelect);
 
     const amountInput = new TextInputBuilder()

@@ -6,7 +6,7 @@ import { InteractionHelper } from '../../utils/interactionHelper.js';
 export default {
     data: new SlashCommandBuilder()
     .setName("serverinfo")
-    .setDescription("Get detailed information about the server"),
+    .setDescription("Bekijk informatie over de server"),
 
   async execute(interaction) {
     const deferSuccess = await InteractionHelper.safeDefer(interaction);

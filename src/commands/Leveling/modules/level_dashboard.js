@@ -45,7 +45,7 @@ function buildDashboardEmbed(cfg, guild) {
 
     return new EmbedBuilder()
         .setTitle('⚡ Leveling System Dashboard')
-        .setDescription(`Manage leveling settings for **${guild.name}**.\nSelect an option below to modify a setting.`)
+        .setDescription(`Beheer de levelinstellingen van **${guild.name}**.\nKies hieronder een optie om een instelling te wijzigen.`)
         .setColor(getColor('info'))
         .addFields(
             { name: 'Level-up Channel', value: channel, inline: true },
@@ -70,42 +70,42 @@ function buildSelectMenu(guildId) {
         .addOptions(
             new StringSelectMenuOptionBuilder()
                 .setLabel('Change Level-up Channel')
-                .setDescription('Set the channel where level-up notifications are sent')
+                .setDescription('Stel het kanaal voor levelmeldingen in')
                 .setValue('channel')
                 .setEmoji('📢'),
             new StringSelectMenuOptionBuilder()
                 .setLabel('Edit Level-up Message')
-                .setDescription('Customise the message shown when a user levels up')
+                .setDescription('Pas het bericht bij een nieuw level aan')
                 .setValue('message')
                 .setEmoji('💬'),
             new StringSelectMenuOptionBuilder()
                 .setLabel('Set XP Range')
-                .setDescription('Set the minimum and maximum XP rewarded per message')
+                .setDescription('Stel de minimale en maximale XP per bericht in')
                 .setValue('xp_range')
                 .setEmoji('🎲'),
             new StringSelectMenuOptionBuilder()
                 .setLabel('Set XP Cooldown')
-                .setDescription('Seconds between XP grants for the same user')
+                .setDescription('Seconden tussen XP-beloningen voor dezelfde gebruiker')
                 .setValue('xp_cooldown')
                 .setEmoji('⏱️'),
             new StringSelectMenuOptionBuilder()
                 .setLabel('Add Role Reward')
-                .setDescription('Award a role when a user reaches a specific level')
+                .setDescription('Geef een rol wanneer iemand een bepaald level haalt')
                 .setValue('role_reward_add')
                 .setEmoji('🏆'),
             new StringSelectMenuOptionBuilder()
                 .setLabel('Remove Role Reward')
-                .setDescription('Remove a role reward from a specific level')
+                .setDescription('Verwijder de rolbeloning van een level')
                 .setValue('role_reward_remove')
                 .setEmoji('\ud83d\uddd1\ufe0f'),
             new StringSelectMenuOptionBuilder()
                 .setLabel('Ignored Channels')
-                .setDescription('Toggle channels where XP will not be awarded')
+                .setDescription('Kies kanalen waar geen XP wordt gegeven')
                 .setValue('ignore_channels')
                 .setEmoji('\ud83d\udeab'),
             new StringSelectMenuOptionBuilder()
                 .setLabel('Ignored Roles')
-                .setDescription('Toggle roles that will not receive XP')
+                .setDescription('Kies rollen die geen XP krijgen')
                 .setValue('ignore_roles')
                 .setEmoji('\ud83d\udeab'),
         );
@@ -256,7 +256,7 @@ async function handleRoleRewardAdd(selectInteraction, rootInteraction, cfg, guil
 
     const roleLabel = new LabelBuilder()
         .setLabel('Role to Award')
-        .setDescription('This role will be given when the user reaches the level')
+        .setDescription('Deze rol wordt gegeven bij het bereiken van het level')
         .setRoleSelectMenuComponent(roleSelect);
 
     const levelInput = new TextInputBuilder()
@@ -387,7 +387,7 @@ async function handleChannel(selectInteraction, rootInteraction, cfg, guildId, c
 
     const channelLabel = new LabelBuilder()
         .setLabel('Level-up Channel')
-        .setDescription('Channel where level-up notifications will be sent')
+        .setDescription('Kanaal waar levelmeldingen heen gaan')
         .setChannelSelectMenuComponent(channelSelect);
 
     modal.addLabelComponents(channelLabel);
@@ -437,7 +437,7 @@ async function handleIgnoreChannels(selectInteraction, rootInteraction, cfg, gui
 
     const channelLabel = new LabelBuilder()
         .setLabel('Toggle Ignored Channels')
-        .setDescription('Selected channels will be toggled — XP will not be awarded in them')
+        .setDescription('Gekozen kanalen worden omgezet: daar krijg je geen XP')
         .setChannelSelectMenuComponent(channelSelect);
 
     modal.addLabelComponents(channelLabel);
@@ -493,7 +493,7 @@ async function handleIgnoreRoles(selectInteraction, rootInteraction, cfg, guildI
 
     const roleLabel = new LabelBuilder()
         .setLabel('Toggle Ignored Roles')
-        .setDescription('Selected roles will be toggled — members with them will not earn XP')
+        .setDescription('Gekozen rollen worden omgezet: leden hiermee krijgen geen XP')
         .setRoleSelectMenuComponent(roleSelect);
 
     modal.addLabelComponents(roleLabel);

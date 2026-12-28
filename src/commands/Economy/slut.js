@@ -104,7 +104,7 @@ function resolveOutcome(activity, wallet) {
 export default {
     data: new SlashCommandBuilder()
         .setName('slut')
-        .setDescription('Take a risky provocative job for random payout or loss'),
+        .setDescription('Doe een gewaagd klusje voor een willekeurige winst of verlies'),
 
     execute: withErrorHandling(async (interaction, config, client) => {
         const deferred = await InteractionHelper.safeDefer(interaction);

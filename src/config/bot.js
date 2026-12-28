@@ -434,13 +434,13 @@ export const botConfig = {
   // GENERIC BOT MESSAGES
   // =========================
   messages: {
-    noPermission: "You do not have permission to use this command.",
-    cooldownActive: "Please wait {time} before using this command again.",
-    errorOccurred: "An error occurred while executing this command.",
+    noPermission: "Je hebt geen toestemming om dit commando te gebruiken.",
+    cooldownActive: "Wacht {time} voordat je dit commando opnieuw gebruikt.",
+    errorOccurred: "Er ging iets mis bij het uitvoeren van dit commando.",
     missingPermissions:
-      "I am missing required permissions to perform this action.",
-    commandDisabled: "This command has been disabled.",
-    maintenanceMode: "The bot is currently in maintenance mode.",
+      "Ik mis de benodigde rechten om dit te doen.",
+    commandDisabled: "Dit commando is uitgeschakeld.",
+    maintenanceMode: "De bot is momenteel in onderhoud.",
   },
 
   // =========================

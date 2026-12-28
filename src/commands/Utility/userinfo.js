@@ -5,11 +5,11 @@ import { InteractionHelper } from '../../utils/interactionHelper.js';
 export default {
     data: new SlashCommandBuilder()
     .setName("userinfo")
-    .setDescription("Get detailed information about a user")
+    .setDescription("Bekijk informatie over een gebruiker")
     .addUserOption((option) =>
       option
         .setName("target")
-        .setDescription("The user to inspect (defaults to you)"),
+        .setDescription("De gebruiker die je wilt bekijken (standaard jijzelf)"),
     ),
 
   async execute(interaction) {

@@ -61,7 +61,7 @@ function buildDashboardEmbed(cfg, guild) {
     return new EmbedBuilder()
         .setTitle('👋 Greet System Dashboard')
         .setDescription(
-            `Manage welcome & goodbye settings for **${guild.name}**.\nUse the toggles to enable/disable each side, then select an option to edit.`,
+            `Beheer welkom en afscheid van **${guild.name}**.\nZet ze aan of uit met de knoppen en kies wat je wilt wijzigen.`,
         )
         .setColor(getColor('info'))
         .addFields(
@@ -85,32 +85,32 @@ function buildSelectMenu(guildId) {
         .addOptions(
             new StringSelectMenuOptionBuilder()
                 .setLabel('Welcome Channel')
-                .setDescription('Set the channel where welcome messages are sent')
+                .setDescription('Stel het kanaal voor welkomstberichten in')
                 .setValue('welcome_channel')
                 .setEmoji('🟢'),
             new StringSelectMenuOptionBuilder()
                 .setLabel('Welcome Message')
-                .setDescription('Edit the text shown when a member joins')
+                .setDescription('Wijzig de tekst als een lid binnenkomt')
                 .setValue('welcome_message')
                 .setEmoji('💬'),
             new StringSelectMenuOptionBuilder()
                 .setLabel('Welcome Image')
-                .setDescription('Set the image for welcome messages')
+                .setDescription('Stel de afbeelding voor welkomstberichten in')
                 .setValue('welcome_image')
                 .setEmoji('🖼️'),
             new StringSelectMenuOptionBuilder()
                 .setLabel('Goodbye Channel')
-                .setDescription('Set the channel where goodbye messages are sent')
+                .setDescription('Stel het kanaal voor afscheidsberichten in')
                 .setValue('goodbye_channel')
                 .setEmoji('🔴'),
             new StringSelectMenuOptionBuilder()
                 .setLabel('Goodbye Message')
-                .setDescription('Edit the text shown when a member leaves')
+                .setDescription('Wijzig de tekst als een lid vertrekt')
                 .setValue('goodbye_message')
                 .setEmoji('💬'),
             new StringSelectMenuOptionBuilder()
                 .setLabel('Goodbye Image')
-                .setDescription('Set the image for goodbye messages')
+                .setDescription('Stel de afbeelding voor afscheidsberichten in')
                 .setValue('goodbye_image')
                 .setEmoji('🖼️'),
         );
@@ -331,7 +331,7 @@ export default {
                             embeds: [
                                 new EmbedBuilder()
                                     .setTitle('Dashboard Timed Out')
-                                    .setDescription('This dashboard has been closed due to inactivity. Please run the command again to continue.')
+                                    .setDescription('Dit dashboard is gesloten wegens inactiviteit. Voer het commando opnieuw uit om door te gaan.')
                                     .setColor(getColor('error'))
                             ],
                             components: [],

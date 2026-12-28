@@ -5,11 +5,11 @@ import { InteractionHelper } from '../../utils/interactionHelper.js';
 export default {
   data: new SlashCommandBuilder()
     .setName('ask')
-    .setDescription('Talk with the AI')
+    .setDescription('Praat met de AI')
     .addStringOption((option) =>
       option
         .setName('message')
-        .setDescription('What do you want to say?')
+        .setDescription('Wat wil je zeggen?')
         .setRequired(true)
         .setMaxLength(2000),
     ),

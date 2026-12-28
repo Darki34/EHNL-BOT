@@ -45,7 +45,7 @@ function buildDashboardEmbed(cfg, guild, conflictSummary = '') {
 
     const embed = new EmbedBuilder()
         .setTitle('🤖 Auto-Verification Dashboard')
-        .setDescription(`Manage auto-verification settings for **${guild.name}**.\nSelect an option below to modify a setting.`)
+        .setDescription(`Beheer de automatische verificatie van **${guild.name}**.\nKies hieronder een optie.`)
         .setColor(getColor('info'))
         .addFields(
             { name: 'System Status', value: autoVerify?.enabled ? 'Enabled' : 'Disabled', inline: true },
@@ -72,12 +72,12 @@ function buildSelectMenu(guildId) {
         .addOptions(
             new StringSelectMenuOptionBuilder()
                 .setLabel('Change Role')
-                .setDescription('Select the role to assign automatically')
+                .setDescription('Kies de rol die automatisch wordt gegeven')
                 .setValue('role')
                 .setEmoji('🏷️'),
             new StringSelectMenuOptionBuilder()
                 .setLabel('Edit Account Age Days')
-                .setDescription('Set minimum account age in days')
+                .setDescription('Stel de minimale accountleeftijd in dagen in')
                 .setValue('account_age')
                 .setEmoji('📅'),
         );
@@ -161,7 +161,7 @@ export default {
                     embeds: [
                         new EmbedBuilder()
                             .setTitle('🤖 Auto-Verification Dashboard')
-                            .setDescription(`Auto-verification is not yet configured.${blockingText}\n\nUse \`/autoverify setup\` to configure it.`)
+                            .setDescription(`Automatische verificatie is nog niet ingesteld.${blockingText}\n\nGebruik \`/autoverify setup\` om dat te doen.`)
                             .setColor(getColor('warning'))
                             .setFooter({ text: 'Dashboard closes after 10 minutes of inactivity' })
                             .setTimestamp()
@@ -282,7 +282,7 @@ export default {
                     try {
                         const timeoutEmbed = new EmbedBuilder()
                             .setTitle('Dashboard Timed Out')
-                            .setDescription('This dashboard has been closed due to inactivity. Please run the command again to continue.')
+                            .setDescription('Dit dashboard is gesloten wegens inactiviteit. Voer het commando opnieuw uit om door te gaan.')
                             .setColor(getColor('error'));
                         await InteractionHelper.safeEditReply(interaction, {
                             embeds: [timeoutEmbed],
@@ -314,7 +314,7 @@ async function handleCriteria(selectInteraction, rootInteraction, guildConfig, g
     
     const criteriaEmbed = new EmbedBuilder()
         .setTitle('Select Verification Criteria')
-        .setDescription('Choose the criteria for automatic verification')
+        .setDescription('Kies de eis voor automatische verificatie')
         .setColor(getColor('info'));
 
     const criteriaMenu = new StringSelectMenuBuilder()
@@ -323,11 +323,11 @@ async function handleCriteria(selectInteraction, rootInteraction, guildConfig, g
         .addOptions(
             new StringSelectMenuOptionBuilder()
                 .setLabel(`Account Age (older than ${defaultAccountAgeDays} days)`)
-                .setDescription('Users with older accounts will be auto-verified')
+                .setDescription('Oudere accounts worden automatisch geverifieerd')
                 .setValue('account_age'),
             new StringSelectMenuOptionBuilder()
                 .setLabel('No Criteria (verify everyone)')
-                .setDescription('All users gain the role immediately')
+                .setDescription('Alle gebruikers krijgen de rol direct')
                 .setValue('none'),
         );
 
@@ -399,7 +399,7 @@ async function handleRole(selectInteraction, rootInteraction, guildConfig, guild
         embeds: [
             new EmbedBuilder()
                 .setTitle('Auto-Verification Role')
-                .setDescription('Select the role to assign to auto-verified users.')
+                .setDescription('Kies de rol voor automatisch geverifieerde gebruikers.')
                 .setColor(getColor('info')),
         ],
         components: [new ActionRowBuilder().addComponents(roleSelect)],

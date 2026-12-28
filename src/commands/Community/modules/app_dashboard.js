@@ -57,7 +57,7 @@ async function buildDashboardEmbed(settings, roles, guild, client) {
 
     return new EmbedBuilder()
         .setTitle('Applications Dashboard')
-        .setDescription(`Manage application settings for **${guild.name}**.\nSelect an option below to modify a setting.`)
+        .setDescription(`Beheer de sollicitatie-instellingen van **${guild.name}**.\nKies hieronder een optie om een instelling te wijzigen.`)
         .setColor(getColor('info'))
         .addFields(
             { name: 'Application Status', value: settings.enabled ? 'Enabled' : 'Disabled', inline: true },
@@ -83,32 +83,32 @@ function buildSelectMenu(guildId) {
         .addOptions(
             new StringSelectMenuOptionBuilder()
                 .setLabel('Log Channel')
-                .setDescription('Set the channel where new applications are logged')
+                .setDescription('Stel het kanaal in waar nieuwe sollicitaties worden gelogd')
                 .setValue('log_channel')
                 .setEmoji('📢'),
             new StringSelectMenuOptionBuilder()
                 .setLabel('Manager Roles')
-                .setDescription('Add or remove a role that can manage applications')
+                .setDescription('Voeg een beheerrol voor sollicitaties toe of verwijder hem')
                 .setValue('manager_role')
                 .setEmoji('🛡️'),
             new StringSelectMenuOptionBuilder()
                 .setLabel('Edit Questions')
-                .setDescription('Customise the questions shown on the application form')
+                .setDescription('Pas de vragen op het sollicitatieformulier aan')
                 .setValue('questions')
                 .setEmoji('📝'),
             new StringSelectMenuOptionBuilder()
                 .setLabel('Add Application Role')
-                .setDescription('Add a role that members can apply for')
+                .setDescription('Voeg een rol toe waarvoor leden kunnen solliciteren')
                 .setValue('role_add')
                 .setEmoji('➕'),
             new StringSelectMenuOptionBuilder()
                 .setLabel('Remove Application Role')
-                .setDescription('Remove a role from the applications list')
+                .setDescription('Verwijder een rol uit de sollicitatielijst')
                 .setValue('role_remove')
                 .setEmoji('➖'),
             new StringSelectMenuOptionBuilder()
                 .setLabel('Retention Period')
-                .setDescription('Set how long pending and reviewed applications are kept')
+                .setDescription('Stel in hoe lang open en beoordeelde sollicitaties bewaard blijven')
                 .setValue('retention')
                 .setEmoji('🗑️'),
         );
@@ -203,7 +203,7 @@ async function showApplicationSelector(interaction, roles, settings, guildId, cl
             roles.map(role =>
                 new StringSelectMenuOptionBuilder()
                     .setLabel(role.name)
-                    .setDescription(`Configure the ${role.name} application`)
+                    .setDescription(`Stel de sollicitatie voor ${role.name} in`)
                     .setValue(role.roleId)
                     .setEmoji('📋'),
             ),
@@ -211,7 +211,7 @@ async function showApplicationSelector(interaction, roles, settings, guildId, cl
 
     const embed = new EmbedBuilder()
         .setTitle('Select Application')
-        .setDescription('Choose which application role you want to configure.')
+        .setDescription('Kies welke sollicitatierol je wilt instellen.')
         .setColor(getColor('info'));
 
     await InteractionHelper.safeEditReply(interaction, {
@@ -286,7 +286,7 @@ async function showApplicationDashboard(rootInteraction, selectedRole, settings,
 
     const embed = new EmbedBuilder()
         .setTitle('📋 Application Dashboard')
-        .setDescription(`Configuration for **${selectedRole.name}**`)
+        .setDescription(`Instellingen voor **${selectedRole.name}**`)
         .setColor(isEnabled ? getColor('success') : getColor('error'))
         .addFields(
             { 
@@ -415,7 +415,7 @@ function setupCollectors(interaction, settings, roles, guildId, client, selected
         if (reason === 'time') {
             const timeoutEmbed = new EmbedBuilder()
                 .setTitle('\u23f0 Dashboard Timed Out')
-                .setDescription('This dashboard has been closed due to inactivity. Please run the command again to continue.')
+                .setDescription('Dit dashboard is gesloten wegens inactiviteit. Voer het commando opnieuw uit om door te gaan.')
                 .setColor(getColor('error'));
                 
             await InteractionHelper.safeEditReply(interaction, {
@@ -473,7 +473,7 @@ function setupCollectors(interaction, settings, roles, guildId, client, selected
             if (reason === 'time') {
                 const timeoutEmbed = new EmbedBuilder()
                     .setTitle('Configuration Timeout')
-                    .setDescription('This dashboard session has timed out due to inactivity (10 minutes).\n\nTo continue configuring your applications, please run the command again.')
+                    .setDescription('Deze sessie is verlopen na 10 minuten inactiviteit.\n\nVoer het commando opnieuw uit om verder te gaan.')
                     .setColor(getColor('warning'));
                     
                 await InteractionHelper.safeEditReply(interaction, {
@@ -566,7 +566,7 @@ function setupCollectors(interaction, settings, roles, guildId, client, selected
             if (reason === 'time') {
                 const timeoutEmbed = new EmbedBuilder()
                     .setTitle('Configuration Timeout')
-                    .setDescription('This dashboard session has timed out due to inactivity (10 minutes).\n\nTo continue configuring your applications, please run the command again.')
+                    .setDescription('Deze sessie is verlopen na 10 minuten inactiviteit.\n\nVoer het commando opnieuw uit om verder te gaan.')
                     .setColor(getColor('warning'));
                     
                 await InteractionHelper.safeEditReply(interaction, {
@@ -633,7 +633,7 @@ function setupCollectors(interaction, settings, roles, guildId, client, selected
             if (reason === 'time') {
                 const timeoutEmbed = new EmbedBuilder()
                     .setTitle('Configuration Timeout')
-                    .setDescription('This dashboard session has timed out due to inactivity (10 minutes).\n\nTo continue configuring your applications, please run the command again.')
+                    .setDescription('Deze sessie is verlopen na 10 minuten inactiviteit.\n\nVoer het commando opnieuw uit om verder te gaan.')
                     .setColor(getColor('warning'));
                     
                 await InteractionHelper.safeEditReply(interaction, {
@@ -652,22 +652,22 @@ function buildApplicationSelectMenu(guildId, roleId) {
         .addOptions(
             new StringSelectMenuOptionBuilder()
                 .setLabel('Log Channel')
-                .setDescription('Set the channel where applications are logged')
+                .setDescription('Stel het kanaal in waar sollicitaties worden gelogd')
                 .setValue('log_channel')
                 .setEmoji('📢'),
             new StringSelectMenuOptionBuilder()
                 .setLabel('Manager Roles')
-                .setDescription('Add or remove a role that can manage applications')
+                .setDescription('Voeg een beheerrol voor sollicitaties toe of verwijder hem')
                 .setValue('manager_role')
                 .setEmoji('🛡️'),
             new StringSelectMenuOptionBuilder()
                 .setLabel('Edit Questions')
-                .setDescription('Customise the questions shown on the application form')
+                .setDescription('Pas de vragen op het sollicitatieformulier aan')
                 .setValue('questions')
                 .setEmoji('📝'),
             new StringSelectMenuOptionBuilder()
                 .setLabel('Retention Period')
-                .setDescription('Set how long pending and reviewed applications are kept')
+                .setDescription('Stel in hoe lang open en beoordeelde sollicitaties bewaard blijven')
                 .setValue('retention')
                 .setEmoji('🗑️'),
         );
@@ -694,7 +694,7 @@ async function handleLogChannel(selectInteraction, rootInteraction, settings, ro
 
     const channelLabel = new LabelBuilder()
         .setLabel('Log Channel')
-        .setDescription('Channel where new applications will be logged')
+        .setDescription('Kanaal waar nieuwe sollicitaties worden gelogd')
         .setChannelSelectMenuComponent(channelSelect);
 
     modal.addLabelComponents(channelLabel);
@@ -750,7 +750,7 @@ async function handleManagerRole(selectInteraction, rootInteraction, settings, r
 
     const roleLabel = new LabelBuilder()
         .setLabel('Manager Roles')
-        .setDescription('Selected roles will be toggled on/off as manager roles')
+        .setDescription('Gekozen rollen worden aan- of uitgezet als beheerrol')
         .setRoleSelectMenuComponent(roleSelect);
 
     modal.addLabelComponents(roleLabel);
@@ -916,7 +916,7 @@ async function handleRoleAdd(selectInteraction, rootInteraction, settings, roles
 
     const roleLabel = new LabelBuilder()
         .setLabel('Application Role')
-        .setDescription('Select the Discord role members will be applying for')
+        .setDescription('Kies de rol waarvoor leden solliciteren')
         .setRoleSelectMenuComponent(roleSelect);
 
     const nameInput = new TextInputBuilder()
@@ -990,7 +990,7 @@ async function handleRoleRemove(selectInteraction, rootInteraction, settings, ro
 
     const roleLabel = new LabelBuilder()
         .setLabel('Remove Application Role')
-        .setDescription('Select the role to remove from the applications list')
+        .setDescription('Kies de rol die je uit de sollicitatielijst wilt verwijderen')
         .setRoleSelectMenuComponent(roleSelect);
 
     modal.addLabelComponents(roleLabel);

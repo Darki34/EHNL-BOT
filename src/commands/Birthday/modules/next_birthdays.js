@@ -14,7 +14,7 @@ export default {
             const embed = new EmbedBuilder()
                 .setColor(0xFF0000)
                 .setTitle('No Birthdays Found')
-                .setDescription('No birthdays have been set up in this server yet. Use `/birthday set` to add birthdays!');
+                .setDescription('Er zijn nog geen verjaardagen ingesteld. Gebruik `/birthday set` om er een toe te voegen!');
             return await InteractionHelper.safeEditReply(interaction, {
                 embeds: [embed]
             });
@@ -43,7 +43,7 @@ export default {
             const embed = new EmbedBuilder()
                 .setColor(0xFF0000)
                 .setTitle('No Upcoming Birthdays')
-                .setDescription('No upcoming birthdays found for current server members.');
+                .setDescription('Geen aankomende verjaardagen gevonden voor de huidige leden.');
             return await InteractionHelper.safeEditReply(interaction, {
                 embeds: [embed]
             });
