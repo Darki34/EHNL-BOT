@@ -7,7 +7,7 @@ export default {
     category: 'Music',
     data: new SlashCommandBuilder()
         .setName('nowplaying')
-        .setDescription('Show the currently playing track'),
+        .setDescription('Toon het nummer dat nu speelt'),
 
     async execute(interaction, config, client) {
         await deferMusicCommand(interaction);

@@ -98,7 +98,7 @@ function buildPreviewEmbed(state) {
         state.fields.length === 0 &&
         !state.author?.name
     ) {
-        embed.setDescription('*(Empty — use the menu below to add content)*');
+        embed.setDescription('*(Leeg: gebruik het menu hieronder om inhoud toe te voegen)*');
     }
 
     return embed;
@@ -273,7 +273,7 @@ async function handleSetColor(selectInteraction, rootInteraction, state) {
             new EmbedBuilder()
                 .setTitle('Set Color')
                 .setDescription(
-                    'Select a preset color or choose **Custom Hex** to enter your own `#RRGGBB` value.',
+                    'Kies een kleur of **Custom Hex** om zelf een `#RRGGBB`-waarde in te voeren.',
                 )
                 .setColor(getColor('info')),
         ],
@@ -482,22 +482,22 @@ async function handleSetImages(selectInteraction, rootInteraction, state) {
         .addOptions(
             new StringSelectMenuOptionBuilder()
                 .setLabel('Set Thumbnail')
-                .setDescription('Small image displayed in the top-right corner')
+                .setDescription('Kleine afbeelding rechtsboven')
                 .setValue('set_thumbnail')
                 .setEmoji('🖼️'),
             new StringSelectMenuOptionBuilder()
                 .setLabel('Set Large Image')
-                .setDescription('Full-width banner image at the bottom')
+                .setDescription('Brede banner onderaan')
                 .setValue('set_image')
                 .setEmoji('📸'),
             new StringSelectMenuOptionBuilder()
                 .setLabel('Clear Thumbnail')
-                .setDescription('Remove the current thumbnail')
+                .setDescription('Verwijder de huidige thumbnail')
                 .setValue('clear_thumbnail')
                 .setEmoji('🗑️'),
             new StringSelectMenuOptionBuilder()
                 .setLabel('Clear Large Image')
-                .setDescription('Remove the current large image')
+                .setDescription('Verwijder de huidige grote afbeelding')
                 .setValue('clear_image')
                 .setEmoji('🗑️'),
         );
@@ -506,7 +506,7 @@ async function handleSetImages(selectInteraction, rootInteraction, state) {
         embeds: [
             new EmbedBuilder()
                 .setTitle('Set Images')
-                .setDescription('Choose which image to set or remove.')
+                .setDescription('Kies welke afbeelding je wilt instellen of verwijderen.')
                 .addFields(
                     { name: 'Thumbnail',    value: state.thumbnail ? `[View](${state.thumbnail})` : '`Not set`', inline: true },
                     { name: 'Large Image',  value: state.image     ? `[View](${state.image})`     : '`Not set`', inline: true },
@@ -686,7 +686,7 @@ async function handleEditField(selectInteraction, rootInteraction, state) {
         embeds: [
             new EmbedBuilder()
                 .setTitle('Edit Field')
-                .setDescription('Select the field you want to modify.')
+                .setDescription('Kies het veld dat je wilt wijzigen.')
                 .setColor(getColor('info')),
         ],
         components: [new ActionRowBuilder().addComponents(pickSelect)],
@@ -803,7 +803,7 @@ async function handleRemoveField(selectInteraction, rootInteraction, state) {
         embeds: [
             new EmbedBuilder()
                 .setTitle('Remove Field')
-                .setDescription('Select the field you want to delete.')
+                .setDescription('Kies het veld dat je wilt verwijderen.')
                 .setColor(getColor('warning')),
         ],
         components: [new ActionRowBuilder().addComponents(pickSelect)],
@@ -848,7 +848,7 @@ async function handleReorderFields(selectInteraction, rootInteraction, state) {
         embeds: [
             new EmbedBuilder()
                 .setTitle('Reorder Fields')
-                .setDescription('Select a field, then use the arrows to move it up or down.')
+                .setDescription('Kies een veld en verplaats het met de pijlen.')
                 .setColor(getColor('info')),
         ],
         components: [new ActionRowBuilder().addComponents(pickSelect)],
@@ -891,7 +891,7 @@ async function handleReorderFields(selectInteraction, rootInteraction, state) {
                 new EmbedBuilder()
                     .setTitle('Move Field')
                     .setDescription(
-                        `Moving **${state.fields[sourceIdx].name}** — currently at position **${sourceIdx + 1}** of **${state.fields.length}**.`,
+                        `**${state.fields[sourceIdx].name}** verplaatsen: nu op positie **${sourceIdx + 1}** van **${state.fields.length}**.`,
                     )
                     .setColor(getColor('info')),
             ],
@@ -952,7 +952,7 @@ async function handlePostEmbed(selectInteraction, rootInteraction, state, guild)
         embeds: [
             new EmbedBuilder()
                 .setTitle('Post Embed')
-                .setDescription('Select the channel where this embed will be sent.')
+                .setDescription('Kies het kanaal waar deze embed heen gaat.')
                 .setColor(getColor('info')),
         ],
         components: [new ActionRowBuilder().addComponents(chanSelect)],
@@ -1024,7 +1024,7 @@ async function handleJsonExport(selectInteraction, rootInteraction, state) {
             embeds: [
                 new EmbedBuilder()
                     .setTitle('Embed JSON')
-                    .setDescription('The JSON is too long to display inline — see the attached file.')
+                    .setDescription('De JSON is te lang om te tonen: zie het bijgevoegde bestand.')
                     .setColor(getColor('info')),
             ],
             files: [
@@ -1042,7 +1042,7 @@ export default {
     slashOnly: true,
     data: new SlashCommandBuilder()
         .setName('embedbuilder')
-        .setDescription('Build and post a fully custom embed with live preview')
+        .setDescription('Maak en plaats een eigen embed met live voorbeeld')
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages),
 
     async execute(interaction) {

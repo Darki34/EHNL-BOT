@@ -10,11 +10,11 @@ import { updateTicketPriority } from '../../services/ticket.js';
 export default {
     data: new SlashCommandBuilder()
         .setName("priority")
-        .setDescription("Sets the priority level for the current support ticket.")
+        .setDescription("Stelt de prioriteit van dit ticket in.")
         .addStringOption((option) =>
             option
                 .setName("level")
-                .setDescription("The priority level for the ticket.")
+                .setDescription("De prioriteit van het ticket.")
                 .setRequired(true)
                 .addChoices(
                     { name: "Urgent", value: "urgent" },

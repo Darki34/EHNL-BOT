@@ -25,62 +25,62 @@ function truncateText(value, maxLength) {
 export default {
     data: new SlashCommandBuilder()
         .setName('reactroles')
-        .setDescription('Manage reaction role assignments')
+        .setDescription('Beheer reactierollen')
         .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
         .addSubcommand(subcommand =>
             subcommand
                 .setName('setup')
-                .setDescription('Set up a new reaction role panel')
+                .setDescription('Stel een nieuw reactierollenpaneel in')
                 .addChannelOption(option => 
                     option.setName('channel')
-                        .setDescription('The channel to send the reaction role message to')
+                        .setDescription('Het kanaal voor het reactierollenbericht')
                         .addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement)
                         .setRequired(true)
                 )
                 .addStringOption(option =>
                     option.setName('title')
-                        .setDescription('Title for the reaction role panel')
+                        .setDescription('Titel van het paneel')
                         .setRequired(true)
                 )
                 .addStringOption(option =>
                     option.setName('description')
-                        .setDescription('Description for the reaction role panel')
+                        .setDescription('Beschrijving van het paneel')
                         .setRequired(true)
                 )
                 .addRoleOption(option =>
                     option.setName('role1')
-                        .setDescription('First role to add')
+                        .setDescription('Eerste rol')
                         .setRequired(true)
                 )
                 .addRoleOption(option =>
                     option.setName('role2')
-                        .setDescription('Second role to add')
+                        .setDescription('Tweede rol')
                         .setRequired(false)
                 )
                 .addRoleOption(option =>
                     option.setName('role3')
-                        .setDescription('Third role to add')
+                        .setDescription('Derde rol')
                         .setRequired(false)
                 )
                 .addRoleOption(option =>
                     option.setName('role4')
-                        .setDescription('Fourth role to add')
+                        .setDescription('Vierde rol')
                         .setRequired(false)
                 )
                 .addRoleOption(option =>
                     option.setName('role5')
-                        .setDescription('Fifth role to add')
+                        .setDescription('Vijfde rol')
                         .setRequired(false)
                 )
         )
         .addSubcommand(subcommand =>
             subcommand
                 .setName('dashboard')
-                .setDescription('Manage and configure your reaction role panels')
+                .setDescription('Beheer je reactierollenpanelen')
                 .addStringOption(option =>
                     option
                         .setName('panel')
-                        .setDescription('Select a reaction role panel to manage')
+                        .setDescription('Kies een paneel om te beheren')
                         .setRequired(false)
                         .setAutocomplete(true)
                 )
@@ -479,14 +479,14 @@ function buildReactionRoleDashboardPayload(panelData, discordMsg, guildId, guild
         .addOptions(
             new StringSelectMenuOptionBuilder()
                 .setLabel('Add Role')
-                .setDescription('Add a role to this panel (up to 25 total)')
+                .setDescription('Voeg een rol toe aan dit paneel (maximaal 25)')
                 .setValue('add_role')
                 .setEmoji('➕'),
             ...(panelData.roles.length > 0
                 ? [
                       new StringSelectMenuOptionBuilder()
                           .setLabel('Remove Role')
-                          .setDescription('Remove a role from this panel')
+                          .setDescription('Verwijder een rol uit dit paneel')
                           .setValue('remove_role')
                           .setEmoji('➖'),
                   ]
@@ -768,7 +768,7 @@ async function handleAddRole(selectInteraction, rootInteraction, panelData, guil
             new EmbedBuilder()
                 .setTitle('Add Role')
                 .setDescription(
-                    `**Current roles:** ${panelData.roles.length}/25\n\nSelect a role to add to this panel.`,
+                    `**Huidige rollen:** ${panelData.roles.length}/25\n\nKies een rol om toe te voegen.`,
                 )
                 .setColor(getColor('info')),
         ],
@@ -884,7 +884,7 @@ async function handleRemoveRole(selectInteraction, rootInteraction, panelData, p
         embeds: [
             new EmbedBuilder()
                 .setTitle('Remove Role')
-                .setDescription('Select the role you want to remove from this panel.')
+                .setDescription('Kies de rol die je uit dit paneel wilt verwijderen.')
                 .setColor(getColor('info')),
         ],
         components: [new ActionRowBuilder().addComponents(removeSelect)],
@@ -934,7 +934,7 @@ async function handleRemoveRole(selectInteraction, rootInteraction, panelData, p
                     embeds: [
                         new EmbedBuilder()
                             .setTitle('Reaction Roles Dashboard')
-                            .setDescription('No panels remain. Use `/reactroles setup` to create one.')
+                            .setDescription('Er zijn geen panelen meer. Gebruik `/reactroles setup` om er een te maken.')
                             .setColor(getColor('info')),
                     ],
                     components: [],
@@ -946,7 +946,7 @@ async function handleRemoveRole(selectInteraction, rootInteraction, panelData, p
                     embeds: [
                         new EmbedBuilder()
                             .setTitle('Reaction Roles Dashboard')
-                            .setDescription('Panel deleted. Run `/reactroles dashboard` to manage another panel.')
+                            .setDescription('Paneel verwijderd. Voer `/reactroles dashboard` uit om een ander paneel te beheren.')
                             .setColor(getColor('success')),
                     ],
                     components: [],
@@ -1075,7 +1075,7 @@ async function handleDeletePanel(btnInteraction, rootInteraction, panelData, pan
             embeds: [
                 new EmbedBuilder()
                     .setTitle('Reaction Roles Dashboard')
-                    .setDescription('No panels remain. Use `/reactroles setup` to create one.')
+                    .setDescription('Er zijn geen panelen meer. Gebruik `/reactroles setup` om er een te maken.')
                     .setColor(getColor('info')),
             ],
             components: [],
@@ -1086,7 +1086,7 @@ async function handleDeletePanel(btnInteraction, rootInteraction, panelData, pan
             embeds: [
                 new EmbedBuilder()
                     .setTitle('Reaction Roles Dashboard')
-                    .setDescription('Panel deleted. Run `/reactroles dashboard` to manage another panel.')
+                    .setDescription('Paneel verwijderd. Voer `/reactroles dashboard` uit om een ander paneel te beheren.')
                     .setColor(getColor('success')),
             ],
             components: [],

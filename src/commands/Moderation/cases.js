@@ -7,12 +7,12 @@ import { replyUserError, ErrorTypes } from '../../utils/errorHandler.js';
 export default {
     data: new SlashCommandBuilder()
         .setName('cases')
-        .setDescription('View moderation cases and audit logs')
+        .setDescription('Bekijk moderatiezaken en auditlogs')
         .setDefaultMemberPermissions(PermissionFlagsBits.ViewAuditLog)
         .setDMPermission(false)
         .addStringOption(option =>
             option.setName('filter')
-                .setDescription('Filter cases by type or user')
+                .setDescription('Filter zaken op soort of gebruiker')
                 .addChoices(
                     { name: 'All Cases', value: 'all' },
                     { name: 'Bans', value: 'Member Banned' },
@@ -23,11 +23,11 @@ export default {
         )
         .addUserOption(option =>
             option.setName('user')
-                .setDescription('Filter cases by specific user')
+                .setDescription('Filter zaken op een bepaalde gebruiker')
         )
         .addIntegerOption(option =>
             option.setName('limit')
-                .setDescription('Number of cases to show (default: 10)')
+                .setDescription('Aantal zaken om te tonen (standaard: 10)')
                 .setMinValue(1)
                 .setMaxValue(50)
         ),

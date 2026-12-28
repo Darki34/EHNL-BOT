@@ -5,7 +5,7 @@ import { checkRateLimit } from '../utils/rateLimiter.js';
 const DEFAULT_BASE_URL = 'https://api.groq.com/openai/v1';
 const DEFAULT_MODEL = 'openai/gpt-oss-20b';
 const DEFAULT_SYSTEM_PROMPT =
-  'You are a friendly chat bot in a Discord server. Answer in the language the user writes in. Keep answers short and never use more than 1800 characters.';
+  'You are a friendly chat bot in a Discord server. Always answer in Dutch. Keep answers short and never use more than 1800 characters.';
 
 const HISTORY_MESSAGES = 10;
 const HISTORY_TTL_MS = 30 * 60 * 1000;
@@ -37,11 +37,11 @@ function saveHistory(key, messages) {
 export async function askAI({ guildId, channelId, userId, prompt }) {
   const apiKey = process.env.AI_CHAT_API_KEY;
   if (!apiKey) {
-    return 'AI chat is not set up yet: the bot owner needs to add `AI_CHAT_API_KEY`.';
+    return 'AI-chat is nog niet ingesteld: de eigenaar moet `AI_CHAT_API_KEY` toevoegen.';
   }
 
   if (!(await checkRateLimit(`ai:${guildId}:${userId}`, 5, 60000))) {
-    return 'You are going too fast. Try again in a minute.';
+    return 'Je gaat te snel. Probeer het over een minuut opnieuw.';
   }
 
   const key = `${guildId}:${channelId}:${userId}`;
@@ -68,14 +68,14 @@ export async function askAI({ guildId, channelId, userId, prompt }) {
     if (!response.ok) {
       const detail = (await response.text()).slice(0, 300);
       logger.error(`AI request failed with status ${response.status}: ${detail}`);
-      return 'I could not get an answer right now. Try again later.';
+      return 'Ik kon nu geen antwoord krijgen. Probeer het later opnieuw.';
     }
 
     const data = await response.json();
     const answer = data?.choices?.[0]?.message?.content?.trim();
     if (!answer) {
       logger.warn('AI request returned an empty answer');
-      return 'I could not come up with an answer. Try asking differently.';
+      return 'Ik kon geen antwoord bedenken. Vraag het eens anders.';
     }
 
     const reply = answer.slice(0, MAX_REPLY_LENGTH);
@@ -83,6 +83,6 @@ export async function askAI({ guildId, channelId, userId, prompt }) {
     return reply;
   } catch (error) {
     logger.error('AI request error:', error);
-    return 'I could not get an answer right now. Try again later.';
+    return 'Ik kon nu geen antwoord krijgen. Probeer het later opnieuw.';
   }
 }

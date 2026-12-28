@@ -7,7 +7,7 @@ import { InteractionHelper } from '../../utils/interactionHelper.js';
 export default {
     data: new SlashCommandBuilder()
         .setName('verify')
-        .setDescription('Verify yourself and gain access to the server'),
+        .setDescription('Verifieer jezelf en krijg toegang tot de server'),
 
     async execute(interaction, config, client) {
         const guild = interaction.guild;

@@ -15,7 +15,7 @@ export default {
             const embed = new EmbedBuilder()
                 .setColor(0xFF0000)
                 .setTitle('No Birthday Found')
-                .setDescription('You don\'t have a birthday set to remove.');
+                .setDescription('Je hebt geen verjaardag ingesteld om te verwijderen.');
             await InteractionHelper.safeEditReply(interaction, {
                 embeds: [embed]
             });
@@ -25,7 +25,7 @@ export default {
         const embed = new EmbedBuilder()
             .setColor(0x00FF00)
             .setTitle('Birthday Removed')
-            .setDescription('Your birthday has been successfully removed from the server.');
+            .setDescription('Je verjaardag is uit de server verwijderd.');
         await InteractionHelper.safeEditReply(interaction, {
             embeds: [embed]
         });

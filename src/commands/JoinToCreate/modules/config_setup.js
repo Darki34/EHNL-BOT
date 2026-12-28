@@ -39,7 +39,7 @@ export default {
 
         const embed = new EmbedBuilder()
             .setTitle('Join to Create Configuration')
-            .setDescription(`Configure settings for ${triggerChannel}`)
+            .setDescription(`Pas de instellingen van ${triggerChannel} aan`)
             .setColor(getColor('info'))
             .addFields(
                 {
@@ -67,23 +67,23 @@ export default {
             .addOptions(
                 new StringSelectMenuOptionBuilder()
                     .setLabel('Change Channel Name Template')
-                    .setDescription('Modify the template for temporary channel names')
+                    .setDescription('Wijzig het sjabloon voor namen van tijdelijke kanalen')
                     .setValue('name_template'),
                 new StringSelectMenuOptionBuilder()
                     .setLabel('Change User Limit')
-                    .setDescription('Set maximum users per temporary channel')
+                    .setDescription('Stel het maximum aantal gebruikers per kanaal in')
                     .setValue('user_limit'),
                 new StringSelectMenuOptionBuilder()
                     .setLabel('Change Bitrate')
-                    .setDescription('Adjust audio quality for temporary channels')
+                    .setDescription('Pas de geluidskwaliteit van tijdelijke kanalen aan')
                     .setValue('bitrate'),
                 new StringSelectMenuOptionBuilder()
                     .setLabel('Remove This Trigger Channel')
-                    .setDescription('Remove this channel from the Join to Create system')
+                    .setDescription('Haal dit kanaal uit \'Join to Create\'')
                     .setValue('remove_trigger'),
                 new StringSelectMenuOptionBuilder()
                     .setLabel('View Current Settings')
-                    .setDescription('Show all current configuration details')
+                    .setDescription('Toon alle huidige instellingen')
                     .setValue('view_settings')
             );
 
@@ -171,7 +171,7 @@ time: 60000
 async function handleNameTemplateChange(interaction, triggerChannel, currentConfig, client) {
     const embed = new EmbedBuilder()
         .setTitle('Channel Name Template Configuration')
-        .setDescription('Please enter the new channel name template.')
+        .setDescription('Voer het nieuwe sjabloon voor de kanaalnaam in.')
         .addFields(
             {
                 name: 'Available Variables',
@@ -254,7 +254,7 @@ time: 600_000,
 async function handleUserLimitChange(interaction, triggerChannel, currentConfig, client) {
     const embed = new EmbedBuilder()
         .setTitle('User Limit Configuration')
-        .setDescription('Please enter the new user limit (0-99, where 0 = no limit).')
+        .setDescription('Voer de nieuwe gebruikerslimiet in (0-99, 0 = geen limiet).')
         .addFields(
             {
                 name: 'Current Limit',
@@ -332,7 +332,7 @@ async function handleUserLimitChange(interaction, triggerChannel, currentConfig,
 async function handleBitrateChange(interaction, triggerChannel, currentConfig, client) {
     const embed = new EmbedBuilder()
         .setTitle('Bitrate Configuration')
-        .setDescription('Please enter the new bitrate in kbps (8-384).')
+        .setDescription('Voer de nieuwe bitrate in kbps in (8-384).')
         .addFields(
             {
                 name: 'Current Bitrate',
@@ -415,7 +415,7 @@ async function handleBitrateChange(interaction, triggerChannel, currentConfig, c
 async function handleRemoveTrigger(interaction, triggerChannel, currentConfig, client) {
     const embed = new EmbedBuilder()
         .setTitle('Remove Trigger Channel')
-        .setDescription(`Are you sure you want to remove ${triggerChannel} from the Join to Create system?`)
+        .setDescription(`Weet je zeker dat je ${triggerChannel} uit 'Join to Create' wilt halen?`)
         .setColor('#ff6600')
         .setFooter({ text: 'This action cannot be undone' });
 
@@ -501,7 +501,7 @@ async function handleViewSettings(interaction, triggerChannel, currentConfig, cl
     
     const embed = new EmbedBuilder()
         .setTitle('Current Settings')
-        .setDescription(`Configuration for ${triggerChannel}`)
+        .setDescription(`Instellingen voor ${triggerChannel}`)
         .setColor(getColor('info'))
         .addFields(
             {

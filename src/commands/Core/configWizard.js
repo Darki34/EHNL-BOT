@@ -148,17 +148,17 @@ function buildSettingsSelect(guildId) {
             .addOptions(
                 new StringSelectMenuOptionBuilder()
                     .setLabel('Server Prefix')
-                    .setDescription('Change the text command prefix')
+                    .setDescription('Wijzig het voorvoegsel voor tekstcommando\'s')
                     .setValue('prefix')
                     .setEmoji('⌨️'),
                 new StringSelectMenuOptionBuilder()
                     .setLabel('Moderator Role')
-                    .setDescription('Role used for moderation commands')
+                    .setDescription('Rol voor moderatiecommando\'s')
                     .setValue('modRole')
                     .setEmoji('🛡️'),
                 new StringSelectMenuOptionBuilder()
                     .setLabel('Log Channel')
-                    .setDescription('Channel for system log messages')
+                    .setDescription('Kanaal voor systeemlogberichten')
                     .setValue('logChannelId')
                     .setEmoji('📋'),
             ),
@@ -482,7 +482,7 @@ async function showSettingModal(selectInteraction, guildId, setting) {
 
         const channelLabel = new LabelBuilder()
             .setLabel('Log Channel')
-            .setDescription('Channel where system log messages will be sent')
+            .setDescription('Kanaal waar systeemlogberichten heen gaan')
             .setChannelSelectMenuComponent(channelSelect);
 
         modal.addLabelComponents(channelLabel);
@@ -504,7 +504,7 @@ async function showSettingModal(selectInteraction, guildId, setting) {
 
         const roleLabel = new LabelBuilder()
             .setLabel('Moderator Role')
-            .setDescription('Role used for moderation commands')
+            .setDescription('Rol voor moderatiecommando\'s')
             .setRoleSelectMenuComponent(roleSelect);
 
         modal.addLabelComponents(roleLabel);
@@ -606,7 +606,7 @@ export default {
     slashOnly: true,
     data: new SlashCommandBuilder()
         .setName('configwizard')
-        .setDescription('Open the server configuration dashboard and setup wizard')
+        .setDescription('Open het configuratiedashboard en de installatiewizard')
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
         .setDMPermission(false),
     category: 'Core',

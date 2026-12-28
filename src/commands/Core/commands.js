@@ -48,22 +48,22 @@ async function ensureManageGuild(interaction) {
 export default {
   data: new SlashCommandBuilder()
     .setName('commands')
-    .setDescription('Enable or disable bot commands and categories for this server')
+    .setDescription('Zet commando\'s en categorieën aan of uit voor deze server')
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .setDMPermission(false)
     .addSubcommand((subcommand) =>
       subcommand
         .setName('dashboard')
-        .setDescription('Open the interactive command access dashboard'),
+        .setDescription('Open het dashboard voor commandotoegang'),
     )
     .addSubcommand((subcommand) =>
       subcommand
         .setName('disable')
-        .setDescription('Disable a command or entire category')
+        .setDescription('Zet een commando of hele categorie uit')
         .addStringOption((option) =>
           option
             .setName('scope')
-            .setDescription('Disable a single command or a whole category')
+            .setDescription('Zet één commando of een hele categorie uit')
             .setRequired(true)
             .addChoices(
               { name: 'Category', value: 'category' },
@@ -73,7 +73,7 @@ export default {
         .addStringOption((option) =>
           option
             .setName('target')
-            .setDescription('Category or command name')
+            .setDescription('Naam van de categorie of het commando')
             .setRequired(true)
             .setAutocomplete(true),
         ),
@@ -81,11 +81,11 @@ export default {
     .addSubcommand((subcommand) =>
       subcommand
         .setName('enable')
-        .setDescription('Enable a command or entire category')
+        .setDescription('Zet een commando of hele categorie aan')
         .addStringOption((option) =>
           option
             .setName('scope')
-            .setDescription('Enable a single command or a whole category')
+            .setDescription('Zet één commando of een hele categorie aan')
             .setRequired(true)
             .addChoices(
               { name: 'Category', value: 'category' },
@@ -95,7 +95,7 @@ export default {
         .addStringOption((option) =>
           option
             .setName('target')
-            .setDescription('Category or command name')
+            .setDescription('Naam van de categorie of het commando')
             .setRequired(true)
             .setAutocomplete(true),
         ),

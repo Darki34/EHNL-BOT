@@ -9,7 +9,7 @@ export default {
             const embed = new EmbedBuilder()
                 .setColor(0xFF0000)
                 .setTitle('Permission Denied')
-                .setDescription('You need **Manage Server** permissions to configure the birthday channel.');
+                .setDescription('Je hebt **Server beheren** nodig om het verjaardagskanaal in te stellen.');
             return InteractionHelper.safeReply(interaction, {
                 embeds: [embed],
                 flags: MessageFlags.Ephemeral,
@@ -27,7 +27,7 @@ export default {
                 const embed = new EmbedBuilder()
                     .setColor(0x00FF00)
                     .setTitle('Birthday Announcements Enabled')
-                    .setDescription(`Birthday announcements will now be posted in ${channel}.`);
+                    .setDescription(`Verjaardagsberichten worden nu geplaatst in ${channel}.`);
                 return InteractionHelper.safeReply(interaction, {
                     embeds: [embed],
                     flags: MessageFlags.Ephemeral,
@@ -38,7 +38,7 @@ export default {
                 const embed = new EmbedBuilder()
                     .setColor(0xFFFF00)
                     .setTitle('Birthday Announcements Disabled')
-                    .setDescription('No channel provided — birthday announcements have been disabled.');
+                    .setDescription('Geen kanaal opgegeven: verjaardagsberichten zijn uitgeschakeld.');
                 return InteractionHelper.safeReply(interaction, {
                     embeds: [embed],
                     flags: MessageFlags.Ephemeral,
@@ -49,7 +49,7 @@ export default {
             const embed = new EmbedBuilder()
                 .setColor(0xFF0000)
                 .setTitle('⚠️ Configuration Error')
-                .setDescription('Could not save the birthday channel configuration.');
+                .setDescription('Kon het verjaardagskanaal niet opslaan.');
             return InteractionHelper.safeReply(interaction, {
                 embeds: [embed],
                 flags: MessageFlags.Ephemeral,

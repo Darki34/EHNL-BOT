@@ -149,7 +149,7 @@ function buildDashboardEmbed(config, guild, panelStatus = null, ticketStats = nu
 
     return new EmbedBuilder()
         .setTitle('🎫 Ticket System Dashboard')
-        .setDescription(`Manage ticket system settings for **${guild.name}**.\nSelect an option below to modify a setting.`)
+        .setDescription(`Beheer het ticketsysteem van **${guild.name}**.\nKies hieronder een optie om een instelling te wijzigen.`)
         .setColor(getColor('info'))
         .addFields(
             { name: 'Panel Status', value: panelStatusValue, inline: false },
@@ -181,37 +181,37 @@ function buildSelectMenu(guildId) {
         .addOptions(
             new StringSelectMenuOptionBuilder()
                 .setLabel('Edit Panel Message')
-                .setDescription('Change the message displayed on the ticket creation panel')
+                .setDescription('Wijzig het bericht op het ticketpaneel')
                 .setValue('panel_message')
                 .setEmoji('📝'),
             new StringSelectMenuOptionBuilder()
                 .setLabel('Edit Button Label')
-                .setDescription('Change the label on the Create Ticket button')
+                .setDescription('Wijzig de tekst op de knop om een ticket te maken')
                 .setValue('button_label')
                 .setEmoji('🏷️'),
             new StringSelectMenuOptionBuilder()
                 .setLabel('Change Open Tickets Category')
-                .setDescription('Category where new tickets are created')
+                .setDescription('Categorie voor nieuwe tickets')
                 .setValue('open_category')
                 .setEmoji('📁'),
             new StringSelectMenuOptionBuilder()
                 .setLabel('Change Closed Tickets Category')
-                .setDescription('Category where closed tickets are moved')
+                .setDescription('Categorie voor gesloten tickets')
                 .setValue('closed_category')
                 .setEmoji('📂'),
             new StringSelectMenuOptionBuilder()
                 .setLabel('Set Max Tickets per User')
-                .setDescription('Limit how many open tickets one user can have at once')
+                .setDescription('Beperk het aantal open tickets per gebruiker')
                 .setValue('max_tickets')
                 .setEmoji('🔢'),
             new StringSelectMenuOptionBuilder()
                 .setLabel('Set Ticket Logs Channel')
-                .setDescription('Channel to receive ticket feedback, lifecycle events, and logs')
+                .setDescription('Kanaal voor feedback, gebeurtenissen en logs van tickets')
                 .setValue('logs_channel')
                 .setEmoji('🎫'),
             new StringSelectMenuOptionBuilder()
                 .setLabel('Set Transcript Channel')
-                .setDescription('Channel to receive auto-generated transcripts on deletion')
+                .setDescription('Kanaal voor transcripten bij het verwijderen')
                 .setValue('transcript_channel')
                 .setEmoji('📜'),
         );
@@ -718,7 +718,7 @@ async function handleLogsChannel(selectInteraction, rootInteraction, guildConfig
         embeds: [
             new EmbedBuilder()
                 .setTitle('🎫 Select Ticket Logs Channel')
-                .setDescription('Choose where ticket feedback, lifecycle events (open, close, claim, etc.), and other logs will be sent.')
+                .setDescription('Kies waar feedback, gebeurtenissen (openen, sluiten, claimen) en andere logs heen gaan.')
                 .setColor(getColor('info')),
         ],
         components: [new ActionRowBuilder().addComponents(channelSelect)],
@@ -770,7 +770,7 @@ async function handleTranscriptChannel(selectInteraction, rootInteraction, guild
         embeds: [
             new EmbedBuilder()
                 .setTitle('📜 Select Transcript Channel')
-                .setDescription('Choose where auto-generated transcripts will be sent when tickets are deleted.')
+                .setDescription('Kies waar transcripten heen gaan als tickets worden verwijderd.')
                 .setColor(getColor('info'))
         ],
         components: [new ActionRowBuilder().addComponents(channelSelect)],
@@ -823,7 +823,7 @@ async function handleCheckUser(selectInteraction, rootInteraction, guildConfig, 
         embeds: [
             new EmbedBuilder()
                 .setTitle('Check User Tickets')
-                .setDescription('Select a user to view their current open ticket count.')
+                .setDescription('Kies een gebruiker om het aantal open tickets te zien.')
                 .setColor(getColor('info')),
         ],
         components: [row],
@@ -1011,7 +1011,7 @@ async function handleDeleteSystem(btnInteraction, rootInteraction, guildConfig, 
         embeds: [
             new EmbedBuilder()
                 .setTitle('Ticket System Deleted')
-                .setDescription('The ticket system configuration has been cleared.')
+                .setDescription('De instellingen van het ticketsysteem zijn gewist.')
                 .setColor(getColor('error'))
                 .setTimestamp(),
         ],
