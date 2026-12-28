@@ -80,6 +80,7 @@ export async function verifyUser(client, guildId, userId, options = {}) {
         }
 
         if (member.roles.cache.has(verifiedRole.id)) {
+            await removeRolesAfterVerification(member, guildConfig.verification.removeRoleIds, verifiedRole.id);
             return {
                 status: 'already_verified',
                 userId,
@@ -92,6 +93,7 @@ export async function verifyUser(client, guildId, userId, options = {}) {
         await trackVerificationAttempt(userId, guildId, defaultMaxAttempts, defaultAttemptWindowMs);
 
         await member.roles.add(verifiedRole.id, `User verified (${source})`);
+        const removedRoleIds = await removeRolesAfterVerification(member, guildConfig.verification.removeRoleIds, verifiedRole.id);
 
         logVerificationAction(client, guildId, userId, 'verified', {
             source,
@@ -113,6 +115,7 @@ export async function verifyUser(client, guildId, userId, options = {}) {
             userId,
             roleId: verifiedRole.id,
             roleName: verifiedRole.name,
+            removedRoleIds,
         };
 
     } catch (error) {
@@ -228,6 +231,7 @@ export async function autoVerifyOnJoin(client, guild, member, verificationConfig
         }
 
         if (member.roles.cache.has(verifiedRole.id)) {
+            await removeRolesAfterVerification(member, verificationConfig.removeRoleIds, verifiedRole.id);
             return {
                 autoVerified: false,
                 reason: 'already_verified',
@@ -236,6 +240,7 @@ export async function autoVerifyOnJoin(client, guild, member, verificationConfig
         }
 
         await member.roles.add(verifiedRole.id, 'Automatisch geverifieerd bij binnenkomst');
+        await removeRolesAfterVerification(member, verificationConfig.removeRoleIds, verifiedRole.id);
 
         logVerificationAction(client, guild.id, member.id, 'auto_verified', {
             criteria: verificationConfig.autoVerify.criteria,
@@ -287,6 +292,33 @@ export async function autoVerifyOnJoin(client, guild, member, verificationConfig
             errorCode: typedError.context?.errorCode
         };
     }
+}
+
+/**
+ * Takes away the configured roles once a member is verified. A role that cannot
+ * be removed is logged and skipped, so verification itself still succeeds.
+ */
+async function removeRolesAfterVerification(member, roleIds = [], verifiedRoleId) {
+    const removed = [];
+    // One at a time: removing a list rewrites all roles from the cache, which
+    // may not include the verified role that was just added.
+    for (const roleId of roleIds) {
+        if (roleId === verifiedRoleId || !member.roles.cache.has(roleId)) {
+            continue;
+        }
+        try {
+            await member.roles.remove(roleId, 'Verwijderd na verificatie');
+            removed.push(roleId);
+        } catch (error) {
+            logger.warn('Could not remove role after verification', {
+                guildId: member.guild.id,
+                userId: member.id,
+                roleId,
+                error: error.message
+            });
+        }
+    }
+    return removed;
 }
 
 export async function removeVerification(client, guildId, userId, options = {}) {

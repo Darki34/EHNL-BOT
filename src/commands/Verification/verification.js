@@ -44,6 +44,12 @@ export default {
                         .setMaxLength(80)
                         .setRequired(false)
                 )
+                .addRoleOption(option =>
+                    option
+                        .setName("remove_role")
+                        .setDescription("Rol die wordt weggehaald na verificatie")
+                        .setRequired(false)
+                )
         )
         .addSubcommand(subcommand =>
             subcommand
@@ -102,6 +108,7 @@ async function handleSetup(interaction, guild, client) {
     const verifiedRole = interaction.options.getRole("verified_role");
     const message = interaction.options.getString("message") || botConfig.verification.defaultMessage;
     const buttonText = interaction.options.getString("button_text") || botConfig.verification.defaultButtonText;
+    const removeRole = interaction.options.getRole("remove_role");
     const botMember = guild.members.me;
 
     if (!botMember) {
@@ -159,6 +166,15 @@ async function handleSetup(interaction, guild, client) {
         );
     }
 
+    if (removeRole && (removeRole.id === guild.id || removeRole.managed || removeRole.id === verifiedRole.id || removeRole.position >= botRole.position)) {
+        throw createError(
+            'Invalid role to remove selected',
+            ErrorTypes.VALIDATION,
+            'De rol om weg te halen moet een gewone rol zijn, onder mijn hoogste rol staan en niet de geverifieerde rol zijn.',
+            { roleId: removeRole.id }
+        );
+    }
+
     const guildConfig = await getGuildConfig(client, guild.id);
     const welcomeConfig = await getWelcomeConfig(client, guild.id);
     const hasAutoVerifyEnabled = Boolean(guildConfig.verification?.autoVerify?.enabled);
@@ -200,7 +216,11 @@ async function handleSetup(interaction, guild, client) {
         components: [verifyButton]
     });
 
+    // Running setup again keeps the list chosen in the dashboard.
+    const removeRoleIds = removeRole ? [removeRole.id] : (guildConfig.verification?.removeRoleIds ?? []);
+
     guildConfig.verification = {
+        removeRoleIds,
         enabled: true,
         channelId: verificationChannel.id,
         messageId: verifyMessage.id,
@@ -217,7 +237,8 @@ async function handleSetup(interaction, guild, client) {
             [
                 `Channel: ${verificationChannel}`,
                 `Geverifieerde rol: ${verifiedRole}`,
-                `Knoptekst: ${buttonText}`
+                `Knoptekst: ${buttonText}`,
+                ...(removeRoleIds.length ? [`Weg na verificatie: ${removeRoleIds.map(id => `<@&${id}>`).join(', ')}`] : [])
             ].join('\n')
         )]
     });

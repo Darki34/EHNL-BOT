@@ -74,7 +74,7 @@ function buildDashboardEmbed(cfg, guild, verifiedUserCount = 0, conflictSummary 
             { name: 'Systeemstatus', value: cfg.enabled !== false ? 'Aan' : 'Uit', inline: true },
             { name: 'Knoptekst', value: `\`${buttonText}\``, inline: true },
             { name: 'Geverifieerde gebruikers', value: `${verifiedUserCount} users`, inline: true },
-            { name: '\u200B', value: '\u200B', inline: true },
+            { name: 'Weg na verificatie', value: cfg.removeRoleIds?.length ? cfg.removeRoleIds.map(id => `<@&${id}>`).join(' ') : '`Geen`', inline: true },
             { name: 'Verificatiebericht', value: msgPreview, inline: false },
         );
 
@@ -102,6 +102,11 @@ function buildSelectMenu(guildId) {
                 .setDescription('Stel de rol na verificatie in')
                 .setValue('role')
                 .setEmoji('🏷️'),
+            new StringSelectMenuOptionBuilder()
+                .setLabel('Rollen weghalen na verificatie')
+                .setDescription('Kies welke rollen iemand dan kwijtraakt')
+                .setValue('remove_roles')
+                .setEmoji('🗑️'),
             new StringSelectMenuOptionBuilder()
                 .setLabel('Verificatiebericht bewerken')
                 .setDescription('Pas het bericht op het verificatiepaneel aan')
@@ -297,6 +302,9 @@ export default {
                             break;
                         case 'role':
                             await handleRole(selectInteraction, interaction, cfg, guildId, client);
+                            break;
+                        case 'remove_roles':
+                            await handleRemoveRoles(selectInteraction, interaction, cfg, guildId, client);
                             break;
                         case 'message':
                             await handleMessage(selectInteraction, interaction, cfg, guildId, client);
@@ -563,6 +571,80 @@ async function handleRole(selectInteraction, rootInteraction, cfg, guildId, clie
             replyUserError(selectInteraction, {
                 type: ErrorTypes.RATE_LIMIT,
                 message: 'Geen rol gekozen. Er is niets gewijzigd.',
+            }).catch(() => {});
+        }
+    });
+}
+
+async function handleRemoveRoles(selectInteraction, rootInteraction, cfg, guildId, client) {
+    await selectInteraction.deferUpdate();
+
+    const current = (cfg.removeRoleIds ?? []).filter(id => rootInteraction.guild.roles.cache.has(id));
+    const roleSelect = new RoleSelectMenuBuilder()
+        .setCustomId('verif_cfg_remove_roles')
+        .setPlaceholder('Kies de rollen...')
+        .setMinValues(0)
+        .setMaxValues(10);
+    if (current.length) roleSelect.setDefaultRoles(current);
+
+    await selectInteraction.followUp({
+        embeds: [
+            new EmbedBuilder()
+                .setTitle('Rollen weghalen na verificatie')
+                .setDescription('Kies de rollen die iemand kwijtraakt zodra die geverifieerd is (max. 10). Haal alle keuzes weg om dit uit te zetten.')
+                .setColor(getColor('info')),
+        ],
+        components: [new ActionRowBuilder().addComponents(roleSelect)],
+        flags: MessageFlags.Ephemeral,
+    });
+
+    const collector = rootInteraction.channel.createMessageComponentCollector({
+        componentType: ComponentType.RoleSelect,
+        filter: i =>
+            i.user.id === selectInteraction.user.id && i.customId === 'verif_cfg_remove_roles',
+        time: 60_000,
+        max: 1,
+    });
+
+    collector.on('collect', async roleInteraction => {
+        await roleInteraction.deferUpdate();
+        const guild = rootInteraction.guild;
+        const roles = [...roleInteraction.roles.values()];
+        const invalid = roles.find(role =>
+            role.id === guild.id
+            || role.managed
+            || role.id === cfg.roleId
+            || role.position >= guild.members.me.roles.highest.position);
+
+        if (invalid) {
+            await replyUserError(roleInteraction, {
+                type: ErrorTypes.VALIDATION,
+                message: `${invalid} kan ik niet weghalen. Kies gewone rollen onder mijn hoogste rol, niet de geverifieerde rol.`,
+            });
+            return;
+        }
+
+        cfg.removeRoleIds = roles.map(role => role.id);
+        const latestConfig = await getGuildConfig(client, guildId);
+        latestConfig.verification = cfg;
+        await setGuildConfig(client, guildId, latestConfig);
+
+        await roleInteraction.followUp({
+            embeds: [successEmbed(
+                'Rollen bijgewerkt',
+                roles.length ? `Na verificatie haal ik weg: ${roles.join(', ')}.` : 'Na verificatie haal ik geen rollen meer weg.',
+            )],
+            flags: MessageFlags.Ephemeral,
+        });
+
+        await refreshDashboard(rootInteraction, cfg, guildId, client);
+    });
+
+    collector.on('end', (collected, reason) => {
+        if (reason === 'time' && collected.size === 0) {
+            replyUserError(selectInteraction, {
+                type: ErrorTypes.RATE_LIMIT,
+                message: 'Geen rollen gekozen. Er is niets gewijzigd.',
             }).catch(() => {});
         }
     });
