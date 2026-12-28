@@ -149,16 +149,16 @@ function formatCooldown(ms) {
 export function getWorkReward() {
     const amount = Math.floor(Math.random() * (WORK_MAX - WORK_MIN + 1)) + WORK_MIN;
     const jobs = [
-        'worked at a fast food restaurant',
-        'worked as a programmer',
-        'worked as a construction worker',
-        'worked as a doctor',
-        'worked as a streamer',
-        'worked as a YouTuber',
-        'worked as a teacher',
-        'worked as a cashier',
-        'worked as a delivery driver',
-        'worked as a freelancer'
+        'werkte bij een fastfoodrestaurant',
+        'werkte als programmeur',
+        'werkte als bouwvakker',
+        'werkte als dokter',
+        'werkte als streamer',
+        'werkte als YouTuber',
+        'werkte als leraar',
+        'werkte als kassamedewerker',
+        'werkte als bezorger',
+        'werkte als freelancer'
     ];
     
     const job = jobs[Math.floor(Math.random() * jobs.length)];
@@ -166,7 +166,7 @@ export function getWorkReward() {
     return {
         amount,
         job,
-        message: `You ${job} and earned ${formatCurrency(amount)}!`
+        message: `Je ${job} en verdiende ${formatCurrency(amount)}!`
     };
 }
 
@@ -175,32 +175,32 @@ export function getCrimeOutcome() {
         {
             success: true,
             amount: Math.floor(Math.random() * 200) + 50,
-            message: 'You successfully robbed a bank and got away with {amount}!' 
+            message: 'Je hebt een bank beroofd en bent ervandoor met {amount}!' 
         },
         {
             success: true,
             amount: Math.floor(Math.random() * 100) + 20,
-            message: 'You pickpocketed someone and stole {amount}!' 
+            message: 'Je hebt iemands zakken gerold en {amount} gestolen!' 
         },
         {
             success: true,
             amount: Math.floor(Math.random() * 150) + 30,
-            message: 'You hacked into a bank account and transferred {amount} to yourself!' 
+            message: 'Je hebt een bankrekening gehackt en {amount} naar jezelf overgemaakt!' 
         },
         {
             success: false,
             fine: Math.floor(Math.random() * 100) + 50,
-            message: 'You got caught and had to pay a fine of {fine}!' 
+            message: 'Je bent betrapt en moest een boete van {fine} betalen!' 
         },
         {
             success: false,
             fine: Math.floor(Math.random() * 150) + 50,
-            message: 'The police caught you! You paid {fine} to get out of jail.' 
+            message: 'De politie heeft je gepakt! Je betaalde {fine} om vrij te komen.' 
         },
         {
             success: false,
             fine: 0,
-            message: 'Your attempt failed, but you managed to escape!' 
+            message: 'Je poging mislukte, maar je wist te ontsnappen!' 
         }
     ];
     
@@ -212,7 +212,7 @@ export function getRobOutcome(targetBalance) {
         return {
             success: false,
             amount: 0,
-            message: 'The target has no money to steal!'
+            message: 'Bij dit doelwit valt niets te stelen!'
         };
     }
     
@@ -227,7 +227,7 @@ Math.floor(Math.random() * (targetBalance * 0.3)) + 1,
         return {
             success: true,
             amount,
-            message: `You successfully robbed them and got away with {amount}!`
+            message: `Beroving gelukt, je bent ervandoor met {amount}!`
         };
     } else {
         const fine = Math.floor(Math.random() * 200) + 100;
@@ -236,7 +236,7 @@ Math.floor(Math.random() * (targetBalance * 0.3)) + 1,
             success: false,
             amount: 0,
             fine,
-            message: `You got caught! You had to pay a fine of {fine}.`
+            message: `Je bent betrapt! Je moest een boete van {fine} betalen.`
         };
     }
 }
@@ -251,7 +251,7 @@ export const addMoney = wrapServiceBoundary(async function addMoney(client, guil
         throw createError(
             'Invalid amount',
             ErrorTypes.VALIDATION,
-            'Amount must be a positive number.',
+            'Het bedrag moet positief zijn.',
             { guildId, userId, amount, operation: 'addMoney' }
         );
     }
@@ -260,7 +260,7 @@ export const addMoney = wrapServiceBoundary(async function addMoney(client, guil
         throw createError(
             'Invalid money type',
             ErrorTypes.VALIDATION,
-            'Type must be "wallet" or "bank".',
+            'Het type moet "wallet" of "bank" zijn.',
             { guildId, userId, type, operation: 'addMoney' }
         );
     }
@@ -273,7 +273,7 @@ export const addMoney = wrapServiceBoundary(async function addMoney(client, guil
             throw createError(
                 'Bank capacity exceeded',
                 ErrorTypes.VALIDATION,
-                `Bank capacity exceeded. Current: ${userData.bank || 0}, Max: ${maxBank}.`,
+                `Bankcapaciteit overschreden. Huidig: ${userData.bank || 0}, maximum: ${maxBank}.`,
                 { guildId, userId, current: userData.bank || 0, max: maxBank, operation: 'addMoney' }
             );
         }
@@ -291,7 +291,7 @@ export const addMoney = wrapServiceBoundary(async function addMoney(client, guil
 }, {
     service: 'economy',
     operation: 'addMoney',
-    userMessage: 'Failed to add money. Please try again.',
+    userMessage: 'Geld toevoegen mislukt. Probeer het opnieuw.',
 });
 
 export const removeMoney = wrapServiceBoundary(async function removeMoney(client, guildId, userId, amount, type = 'wallet') {
@@ -300,7 +300,7 @@ export const removeMoney = wrapServiceBoundary(async function removeMoney(client
         throw createError(
             'Invalid amount',
             ErrorTypes.VALIDATION,
-            'Amount must be a positive number.',
+            'Het bedrag moet positief zijn.',
             { guildId, userId, amount, operation: 'removeMoney' }
         );
     }
@@ -309,7 +309,7 @@ export const removeMoney = wrapServiceBoundary(async function removeMoney(client
         throw createError(
             'Invalid money type',
             ErrorTypes.VALIDATION,
-            'Type must be "wallet" or "bank".',
+            'Het type moet "wallet" of "bank" zijn.',
             { guildId, userId, type, operation: 'removeMoney' }
         );
     }
@@ -321,7 +321,7 @@ export const removeMoney = wrapServiceBoundary(async function removeMoney(client
             throw createError(
                 'Insufficient bank funds',
                 ErrorTypes.VALIDATION,
-                `Insufficient funds in bank. You have ${userData.bank || 0}, need ${validAmount}.`,
+                `Niet genoeg geld op de bank. Je hebt ${userData.bank || 0}, nodig: ${validAmount}.`,
                 { guildId, userId, current: userData.bank || 0, required: validAmount, operation: 'removeMoney' }
             );
         }
@@ -331,7 +331,7 @@ export const removeMoney = wrapServiceBoundary(async function removeMoney(client
             throw createError(
                 'Insufficient wallet funds',
                 ErrorTypes.VALIDATION,
-                `Insufficient funds in wallet. You have ${userData.wallet || 0}, need ${validAmount}.`,
+                `Niet genoeg geld in je portemonnee. Je hebt ${userData.wallet || 0}, nodig: ${validAmount}.`,
                 { guildId, userId, current: userData.wallet || 0, required: validAmount, operation: 'removeMoney' }
             );
         }
@@ -346,25 +346,25 @@ export const removeMoney = wrapServiceBoundary(async function removeMoney(client
 }, {
     service: 'economy',
     operation: 'removeMoney',
-    userMessage: 'Failed to remove money. Please try again.',
+    userMessage: 'Geld verwijderen mislukt. Probeer het opnieuw.',
 });
 
 export function getShopInventory() {
     return [
         {
             id: 'fishing_rod',
-            name: 'Fishing Rod',
+            name: 'Hengel',
             emoji: '🎣',
             price: 500,
-            description: 'Catch fish to sell for profit!',
+            description: 'Vang vis en verkoop hem met winst!',
             type: 'tool'
         },
         {
             id: 'hunting_rifle',
-            name: 'Hunting Rifle',
+            name: 'Jachtgeweer',
             emoji: '🔫',
             price: 1000,
-            description: 'Hunt animals for meat and fur!',
+            description: 'Jaag op dieren voor vlees en bont!',
             type: 'tool'
         },
         {
@@ -372,26 +372,26 @@ export function getShopInventory() {
             name: 'Laptop',
             emoji: '💻',
             price: 2000,
-            description: 'Work as a programmer for higher pay!',
+            description: 'Werk als programmeur voor meer loon!',
             type: 'tool',
             workMultiplier: 1.5
         },
         {
             id: 'bank_loan',
-            name: 'Bank Loan',
+            name: 'Banklening',
             emoji: '🏦',
             price: 5000,
-            description: 'Increases your bank capacity by 50,000!',
+            description: 'Verhoogt je bankcapaciteit met 50.000!',
             type: 'upgrade',
             effect: 'bank_capacity',
             value: 50000
         },
         {
             id: 'lottery_ticket',
-            name: 'Lottery Ticket',
+            name: 'Lot',
             emoji: '🎫',
             price: 100,
-            description: 'A chance to win big!',
+            description: 'Kans op een grote prijs!',
             type: 'consumable',
             use: 'gamble'
         }

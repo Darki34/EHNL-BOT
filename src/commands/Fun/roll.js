@@ -29,9 +29,9 @@ export default {
 
     if (!match) {
       throw new TitanBotError(
-        `Invalid dice notation: ${notation}`,
+        `Ongeldige dobbelnotatie: ${notation}`,
         ErrorTypes.USER_INPUT,
-        'Invalid notation. Use format like `1d20` or `3d6+5`.'
+        'Ongeldige notatie. Gebruik iets als `1d20` of `3d6+5`.'
       );
     }
 
@@ -41,17 +41,17 @@ export default {
 
     if (numDice < 1 || numDice > 20) {
       throw new TitanBotError(
-        `Too many dice requested: ${numDice}`,
+        `Te veel dobbelstenen: ${numDice}`,
         ErrorTypes.VALIDATION,
-        'Please keep the number of dice between 1 and 20.'
+        'Gebruik 1 tot 20 dobbelstenen.'
       );
     }
 
     if (numSides < 1 || numSides > 1000) {
       throw new TitanBotError(
-        `Invalid number of sides: ${numSides}`,
+        `Ongeldig aantal zijden: ${numSides}`,
         ErrorTypes.VALIDATION,
-        'Please keep the number of sides between 1 and 1000.'
+        'Gebruik 1 tot 1000 zijden.'
       );
     }
 
@@ -71,8 +71,8 @@ export default {
     const modifierText = modifier !== 0 ? `+ (${modifier})` : "";
 
     const embed = successEmbed(
-      `🎲 Rolling ${numDice}d${numSides}${modifier !== 0 ? match[3] : ""}`,
-      `${resultsDetail}**Total Roll:** ${totalRoll}${modifierText} = **${finalTotal}**`,
+      `🎲 ${numDice}d${numSides}${modifier !== 0 ? match[3] : ""} gooien`,
+      `${resultsDetail}**Totale worp:** ${totalRoll}${modifierText} = **${finalTotal}**`,
     );
 
     await InteractionHelper.safeEditReply(interaction, { embeds: [embed] });

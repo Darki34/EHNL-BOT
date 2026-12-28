@@ -27,9 +27,9 @@ export default {
             
             if (!userData) {
                 throw createError(
-                    "Failed to load economy data",
+                    "Economiegegevens laden mislukt",
                     ErrorTypes.DATABASE,
-                    "Failed to load your economy data. Please try again later.",
+                    "Je economiegegevens laden mislukt. Probeer het later opnieuw.",
                     { userId, guildId }
                 );
             }
@@ -38,9 +38,9 @@ export default {
 
             if (withdrawAmount <= 0) {
                 throw createError(
-                    "Invalid withdrawal amount",
+                    "Ongeldig opnamebedrag",
                     ErrorTypes.VALIDATION,
-                    "You must withdraw a positive amount.",
+                    "Je moet een positief bedrag opnemen.",
                     { amount: withdrawAmount, userId }
                 );
             }
@@ -51,9 +51,9 @@ export default {
 
             if (withdrawAmount === 0) {
                 throw createError(
-                    "Empty bank account",
+                    "Lege bankrekening",
                     ErrorTypes.VALIDATION,
-                    "Your bank account is empty.",
+                    "Je bankrekening is leeg.",
                     { userId, bankBalance: userData.bank }
                 );
             }
@@ -64,17 +64,17 @@ export default {
             await setEconomyData(client, guildId, userId, userData);
 
             const embed = successEmbed(
-                'Withdrawal Successful',
-                `You successfully withdrew **$${withdrawAmount.toLocaleString()}** from your bank.`
+                'Opname gelukt',
+                `Je hebt **$${withdrawAmount.toLocaleString()}** van je bank opgenomen.`
             )
                 .addFields(
                     {
-                        name: "New Cash Balance",
+                        name: "Nieuw contant saldo",
                         value: `$${userData.wallet.toLocaleString()}`,
                         inline: true,
                     },
                     {
-                        name: "New Bank Balance",
+                        name: "Nieuw banksaldo",
                         value: `$${userData.bank.toLocaleString()}`,
                         inline: true,
                     },

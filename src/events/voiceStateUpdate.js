@@ -16,7 +16,7 @@ const DEFAULT_VOICE_BITRATE = 64000;
 const MAX_VOICE_BITRATE = 384000;
 const MIN_VOICE_BITRATE = 8000;
 const MAX_CHANNEL_NAME_LENGTH = 100;
-const FALLBACK_CHANNEL_NAME = 'Voice Room';
+const FALLBACK_CHANNEL_NAME = 'Spraakkamer';
 const MAX_TRACKED_COOLDOWNS = 10000;
 
 export default {
@@ -231,7 +231,7 @@ userLimit: userLimit === 0 ? undefined : userLimit,
                 
                 try {
                     await member.send({
-                        content: `❌ Failed to create your temporary voice channel. Please contact a server administrator.`
+                        content: `❌ Je tijdelijke spraakkanaal kon niet worden gemaakt. Neem contact op met een serverbeheerder.`
                     });
                 } catch (dmError) {
                     logger.debug(`Unable to send temporary channel failure DM to user ${member.id}:`, dmError);
@@ -243,7 +243,7 @@ userLimit: userLimit === 0 ? undefined : userLimit,
             try {
                 await unregisterTemporaryChannel(client, guildId, channel.id);
 
-                await channel.delete('Temporary voice channel - empty');
+                await channel.delete('Tijdelijk spraakkanaal - leeg');
 
                 logger.info(`Deleted temporary voice channel ${channel.name} (${channel.id}) in guild ${channel.guild.name}`);
 
@@ -272,7 +272,7 @@ userLimit: userLimit === 0 ? undefined : userLimit,
                         userTag: newOwner.user.tag,
                         displayName: newOwner.displayName,
                         guildName: channel.guild.name,
-                        channelName: channel.guild.channels.cache.get(tempChannelInfo.triggerChannelId)?.name || 'Voice Channel'
+                        channelName: channel.guild.channels.cache.get(tempChannelInfo.triggerChannelId)?.name || 'Spraakkanaal'
                     }));
 
                     await channel.setName(newChannelName);

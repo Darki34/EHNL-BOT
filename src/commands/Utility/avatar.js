@@ -20,8 +20,8 @@ export default {
     const avatarUrl = user.displayAvatarURL({ size: 2048, dynamic: true });
 
     const embed = createEmbed({ 
-      title: `${user.username}'s Avatar`, 
-      description: `[Download Link](${avatarUrl})` 
+      title: `Avatar van ${user.username}`, 
+      description: `[Downloadlink](${avatarUrl})` 
     })
       .setImage(avatarUrl);
 

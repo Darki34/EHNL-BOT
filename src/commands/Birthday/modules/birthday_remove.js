@@ -14,7 +14,7 @@ export default {
         if (result.status === 'not_found') {
             const embed = new EmbedBuilder()
                 .setColor(0xFF0000)
-                .setTitle('No Birthday Found')
+                .setTitle('Geen verjaardag gevonden')
                 .setDescription('Je hebt geen verjaardag ingesteld om te verwijderen.');
             await InteractionHelper.safeEditReply(interaction, {
                 embeds: [embed]
@@ -24,7 +24,7 @@ export default {
 
         const embed = new EmbedBuilder()
             .setColor(0x00FF00)
-            .setTitle('Birthday Removed')
+            .setTitle('Verjaardag verwijderd')
             .setDescription('Je verjaardag is uit de server verwijderd.');
         await InteractionHelper.safeEditReply(interaction, {
             embeds: [embed]

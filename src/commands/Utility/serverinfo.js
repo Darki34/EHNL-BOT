@@ -24,24 +24,24 @@ export default {
 
     const createdTimestamp = Math.floor(guild.createdAt.getTime() / 1000);
 
-    const embed = createEmbed({ title: `Server Info: ${guild.name}`, description: `Server ID: ${guild.id}` })
+    const embed = createEmbed({ title: `Serverinfo: ${guild.name}`, description: `Server-ID: ${guild.id}` })
       .setThumbnail(guild.iconURL({ size: 256 }))
       .addFields(
-        { name: "Owner", value: owner.user.tag, inline: true },
-        { name: "Members", value: `${guild.memberCount}`, inline: true },
+        { name: "Eigenaar", value: owner.user.tag, inline: true },
+        { name: "Leden", value: `${guild.memberCount}`, inline: true },
         {
-          name: "Channels",
+          name: "Kanalen",
           value: `${guild.channels.cache.size}`,
           inline: true,
         },
-        { name: "Roles", value: `${guild.roles.cache.size}`, inline: true },
+        { name: "Rollen", value: `${guild.roles.cache.size}`, inline: true },
         {
           name: "Boosts",
           value: `Level ${guild.premiumTier} (${guild.premiumSubscriptionCount})`,
           inline: true,
         },
         {
-          name: "Creation Date",
+          name: "Gemaakt op",
           value: `<t:${createdTimestamp}:R>`,
           inline: true,
         },

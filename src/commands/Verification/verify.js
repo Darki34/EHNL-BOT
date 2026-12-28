@@ -19,15 +19,15 @@ export default {
 
         if (result.status === 'already_verified') {
             return await InteractionHelper.safeReply(interaction, {
-                embeds: [infoEmbed('Already Verified', "You are already verified.")],
+                embeds: [infoEmbed('Al geverifieerd', "Je bent al geverifieerd.")],
                 flags: MessageFlags.Ephemeral
             });
         }
 
         await InteractionHelper.safeReply(interaction, {
             embeds: [successEmbed(
-                "Verification Complete",
-                `You have been verified and given the **${result.roleName}** role! Welcome to the server! 🎉`
+                "Verificatie voltooid",
+                `Je bent geverifieerd en hebt de rol **${result.roleName}** gekregen! Welkom! 🎉`
             )],
             flags: MessageFlags.Ephemeral
         });

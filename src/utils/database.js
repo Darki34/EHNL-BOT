@@ -210,7 +210,7 @@ export function getMonthName(monthNum) {
         'July', 'August', 'September', 'October', 'November', 'December'
     ];
     const index = Math.max(0, Math.min(monthNum - 1, 11));
-    return monthNum >= 1 && monthNum <= 12 ? months[index] : 'Invalid Month';
+    return monthNum >= 1 && monthNum <= 12 ? months[index] : 'Ongeldige maand';
 }
 
 function isPostgresSqlReady(dbWrapper) {
@@ -343,23 +343,23 @@ function normalizeWelcomeConfig(raw = {}) {
     const channelId = base.channelId ?? null;
     const goodbyeChannelId = base.goodbyeChannelId ?? null;
 
-    const welcomeMessage = base.welcomeMessage ?? "Welcome {user} to {server}!";
-    const leaveMessage = base.leaveMessage ?? "{user.tag} has left the server.";
+    const welcomeMessage = base.welcomeMessage ?? "Welkom {user} bij {server}!";
+    const leaveMessage = base.leaveMessage ?? "{user.tag} heeft de server verlaten.";
 
     const welcomeEmbed = base.welcomeEmbed ?? {
-        title: "🎉 Welcome!",
-        description: "Welcome {user} to {server}!",
+        title: "🎉 Welkom!",
+        description: "Welkom {user} bij {server}!",
         color: getColor("success"),
         thumbnail: true,
-        footer: "Welcome to {server}!"
+        footer: "Welkom bij {server}!"
     };
 
     const leaveEmbed = base.leaveEmbed ?? {
-        title: "👋 Goodbye",
-        description: "{user.tag} has left the server.",
+        title: "👋 Tot ziens",
+        description: "{user.tag} heeft de server verlaten.",
         color: getColor("error"),
         thumbnail: true,
-        footer: "Goodbye from {server}!"
+        footer: "Tot ziens namens {server}!"
     };
 
     const roleIds = Array.isArray(base.roleIds) ? base.roleIds : [];
@@ -1178,7 +1178,7 @@ export function formatChannelName(template, variables) {
         '{user_tag}': variables.userTag || 'User#0000',
         '{display_name}': variables.displayName || 'User',
         '{guild_name}': variables.guildName || 'Server',
-        '{channel_name}': variables.channelName || 'Voice Channel'
+        '{channel_name}': variables.channelName || 'Spraakkanaal'
     };
     
     for (const [placeholder, value] of Object.entries(replacements)) {
@@ -1188,7 +1188,7 @@ export function formatChannelName(template, variables) {
     formatted = formatted.replace(/[^\w\s-]/g, '').trim();
 formatted = formatted.substring(0, 100);
     
-    return formatted || 'Voice Channel';
+    return formatted || 'Spraakkanaal';
 }
 
 function generateCaseId() {

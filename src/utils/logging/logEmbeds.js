@@ -120,7 +120,7 @@ export async function resolveUserAuthor(client, userId) {
     };
   } catch {
     return {
-      name: `User ${userId}`,
+      name: `Gebruiker ${userId}`,
     };
   }
 }
@@ -178,17 +178,17 @@ const MAX_DISPLAYED_ROLE_PERMISSIONS = 5;
 export function buildRoleAuditFields(role, { includeMemberCount = false } = {}) {
   const fields = [
     {
-      name: 'Role Name',
+      name: 'Rolnaam',
       value: role.name,
       inline: true
     },
     {
-      name: 'Color',
+      name: 'Kleur',
       value: role.hexColor || '#000000',
       inline: true
     },
     {
-      name: 'Role ID',
+      name: 'Rol-ID',
       value: role.id,
       inline: true
     }
@@ -198,7 +198,7 @@ export function buildRoleAuditFields(role, { includeMemberCount = false } = {}) 
   if (permissions.length > 0) {
     const displayPerms = permissions.slice(0, MAX_DISPLAYED_ROLE_PERMISSIONS).join(',');
     fields.push({
-      name: 'Permissions',
+      name: 'Rechten',
       value: permissions.length > MAX_DISPLAYED_ROLE_PERMISSIONS
         ? `${displayPerms}... (+${permissions.length - MAX_DISPLAYED_ROLE_PERMISSIONS} more)`
         : displayPerms,
@@ -208,17 +208,17 @@ export function buildRoleAuditFields(role, { includeMemberCount = false } = {}) 
 
   fields.push(
     {
-      name: 'Hoisted',
-      value: role.hoist ? 'Yes' : 'No',
+      name: 'Apart weergegeven',
+      value: role.hoist ? 'Ja' : 'Nee',
       inline: true
     },
     {
-      name: 'Managed',
-      value: role.managed ? 'Yes (Bot role)' : 'No',
+      name: 'Beheerd',
+      value: role.managed ? 'Ja (botrol)' : 'Nee',
       inline: true
     },
     {
-      name: 'Position',
+      name: 'Positie',
       value: role.position.toString(),
       inline: true
     }
@@ -226,7 +226,7 @@ export function buildRoleAuditFields(role, { includeMemberCount = false } = {}) 
 
   if (includeMemberCount) {
     fields.push({
-      name: 'Members with Role',
+      name: 'Leden met rol',
       value: role.members.size.toString(),
       inline: true
     });

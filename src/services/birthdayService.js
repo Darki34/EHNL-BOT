@@ -10,21 +10,21 @@ export function validateBirthday(month, day) {
   if (typeof month !== 'number' || typeof day !== 'number') {
     return {
       isValid: false,
-      error: 'Month and day must be numbers'
+      error: 'Maand en dag moeten getallen zijn'
     };
   }
 
   if (month < 1 || month > 12) {
     return {
       isValid: false,
-      error: 'Month must be between 1 and 12'
+      error: 'De maand moet tussen 1 en 12 liggen'
     };
   }
 
   if (day < 1 || day > 31) {
     return {
       isValid: false,
-      error: 'Day must be between 1 and 31'
+      error: 'De dag moet tussen 1 en 31 liggen'
     };
   }
 
@@ -34,7 +34,7 @@ export function validateBirthday(month, day) {
   if (isNaN(date.getTime()) || date.getMonth() !== month - 1 || date.getDate() !== day) {
     return {
       isValid: false,
-      error: 'Invalid date. Please check the month and day combination (e.g., February 29th only exists in leap years)'
+      error: 'Ongeldige datum. Controleer maand en dag (29 februari bestaat alleen in schrikkeljaren)'
     };
   }
 
@@ -68,7 +68,7 @@ export async function setBirthday(client, guildId, userId, month, day) {
       throw new TitanBotError(
         'Failed to save birthday to database',
         ErrorTypes.DATABASE,
-        'Failed to set your birthday. Please try again later.',
+        'Je verjaardag instellen mislukt. Probeer het later opnieuw.',
         { userId, guildId, month, day }
       );
     }
@@ -173,7 +173,7 @@ export async function deleteBirthday(client, guildId, userId) {
       throw new TitanBotError(
         'Failed to delete birthday from database',
         ErrorTypes.DATABASE,
-        'Failed to remove your birthday. Please try again.',
+        'Je verjaardag verwijderen mislukt. Probeer het opnieuw.',
         { userId, guildId }
       );
     }
@@ -328,7 +328,7 @@ export async function checkBirthdays(client) {
             birthdayMembers.push(member);
             if (birthdayRoleId) {
               try {
-                await member.roles.add(birthdayRoleId, "Happy Birthday! 🎉");
+                await member.roles.add(birthdayRoleId, "Gefeliciteerd! 🎉");
                 updatedTrackingData[userId] = true;
               } catch (error) {
                   logger.error(`Error adding birthday role to ${member.user.tag}:`, error);
@@ -344,10 +344,10 @@ export async function checkBirthdays(client) {
         
         await channel.send({
           embeds: [{
-            title: '🎉 Happy Birthday! 🎂',
-            description: `A very happy birthday to ${mentionList}! Wishing you an amazing day! 🎈`,
+            title: '🎉 Gefeliciteerd! 🎂',
+            description: `Van harte gefeliciteerd ${mentionList}! Een geweldige dag gewenst! 🎈`,
             color: 0xff69b4,
-            footer: { text: 'Birthday Bot' },
+            footer: { text: 'Verjaardagsbot' },
             timestamp: new Date()
           }]
         });

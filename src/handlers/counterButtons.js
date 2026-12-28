@@ -19,25 +19,25 @@ export const counterDeleteActionHandler = {
       const [action, counterId, ownerId] = args;
 
       if (!interaction.inGuild()) {
-        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'This action can only be used in a server.' }).catch(logger.error);
+        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Deze actie werkt alleen in een server.' }).catch(logger.error);
         return;
       }
 
       if (!action || !counterId) {
-        await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'Counter delete action data is missing.' }).catch(logger.error);
+        await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'Gegevens voor het verwijderen van de teller ontbreken.' }).catch(logger.error);
         return;
       }
 
       if (ownerId && interaction.user.id !== ownerId) {
-        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Only the user who initiated this deletion can use these buttons.' }).catch(logger.error);
+        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Alleen wie het verwijderen startte, kan deze knoppen gebruiken.' }).catch(logger.error);
         return;
       }
 
       if (action === 'cancel') {
         await interaction.editReply({
           embeds: [createEmbed({
-            title: '❌ Cancelled',
-            description: 'Counter deletion cancelled.',
+            title: '❌ Geannuleerd',
+            description: 'Verwijderen van de teller geannuleerd.',
             color: 'error'
           })],
           components: []
@@ -46,7 +46,7 @@ export const counterDeleteActionHandler = {
       }
 
       if (action !== 'confirm') {
-        await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'Unknown counter delete action.' }).catch(logger.error);
+        await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'Onbekende actie voor teller verwijderen.' }).catch(logger.error);
         return;
       }
 

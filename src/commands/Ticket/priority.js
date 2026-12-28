@@ -17,11 +17,11 @@ export default {
                 .setDescription("De prioriteit van het ticket.")
                 .setRequired(true)
                 .addChoices(
-                    { name: "Urgent", value: "urgent" },
-                    { name: "High", value: "high" },
-                    { name: "Medium", value: "medium" },
-                    { name: "Low", value: "low" },
-                    { name: "None", value: "none" },
+                    { name: "Dringend", value: "urgent" },
+                    { name: "Hoog", value: "high" },
+                    { name: "Gemiddeld", value: "medium" },
+                    { name: "Laag", value: "low" },
+                    { name: "Geen", value: "none" },
                 ),
             )
         .setDMPermission(false),
@@ -35,11 +35,11 @@ export default {
 
         const permissionContext = await getTicketPermissionContext({ client, interaction });
         if (!permissionContext.ticketData) {
-            return await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'This command can only be used in a valid ticket channel.' });
+            return await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'Dit commando werkt alleen in een ticketkanaal.' });
         }
 
         if (!permissionContext.canManageTicket) {
-            return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'You need the `Manage Channels` permission or the configured `Ticket Staff Role` to change ticket priority.' });
+            return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'Je hebt `Kanalen beheren` of de ticketstaffrol nodig om de prioriteit te wijzigen.' });
         }
 
         const priorityLevel = interaction.options.getString("level");
@@ -48,8 +48,8 @@ export default {
         await InteractionHelper.safeEditReply(interaction, {
             embeds: [
                 successEmbed(
-                    "Priority Updated",
-                    `Ticket priority set to **${priorityLevel.toUpperCase()}**.`,
+                    "Prioriteit bijgewerkt",
+                    `Prioriteit ingesteld op **${priorityLevel.toUpperCase()}**.`,
                 ),
             ],
         });

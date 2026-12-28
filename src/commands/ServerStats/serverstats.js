@@ -26,8 +26,8 @@ export default {
                         .setRequired(true)
                         .addChoices(
                             { name: "members + bots", value: "members" },
-                            { name: "members only", value: "members_only" },
-                            { name: "bots only", value: "bots" }
+                            { name: "alleen leden", value: "members_only" },
+                            { name: "alleen bots", value: "bots" }
                         )
                 )
                 .addStringOption(option =>
@@ -36,8 +36,8 @@ export default {
                         .setDescription("Het soort kanaal voor deze teller")
                         .setRequired(true)
                         .addChoices(
-                            { name: "voice channel (recommended)", value: "voice" },
-                            { name: "text channel", value: "text" }
+                            { name: "spraakkanaal (aanbevolen)", value: "voice" },
+                            { name: "tekstkanaal", value: "text" }
                         )
                 )
                 .addChannelOption(option =>
@@ -70,8 +70,8 @@ export default {
                         .setRequired(false)
                         .addChoices(
                             { name: "members + bots", value: "members" },
-                            { name: "members only", value: "members_only" },
-                            { name: "bots only", value: "bots" }
+                            { name: "alleen leden", value: "members_only" },
+                            { name: "alleen bots", value: "bots" }
                         )
                 )
         )
@@ -104,7 +104,7 @@ export default {
                 await handleDelete(interaction, client);
                 break;
             default:
-                await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'Unknown subcommand.' });
+                await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'Onbekend subcommando.' });
         }
     }
 };

@@ -1,5 +1,5 @@
 export const VOICE_CHANNEL_DENIAL =
-    'You need to be in the same voice channel as the bot to use music controls.';
+    'Je moet in hetzelfde spraakkanaal als de bot zitten om de muziek te bedienen.';
 
 export function canControlMusic(member, player) {
     const memberChannel = member?.voice?.channel;

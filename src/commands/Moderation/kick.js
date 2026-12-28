@@ -23,13 +23,13 @@ export default {
     async execute(interaction, config, client) {
         const targetUser = interaction.options.getUser("target");
         const member = interaction.options.getMember("target");
-        const reason = interaction.options.getString("reason") || "No reason provided";
+        const reason = interaction.options.getString("reason") || "Geen reden opgegeven";
 
         if (!targetUser) {
             throw new TitanBotError(
                 'Missing target user',
                 ErrorTypes.USER_INPUT,
-                'You must specify a user to kick.',
+                'Geef een gebruiker op om te kicken.',
                 { subtype: 'invalid_user' },
             );
         }
@@ -38,7 +38,7 @@ export default {
             throw new TitanBotError(
                 "Cannot kick self",
                 ErrorTypes.VALIDATION,
-                "You cannot kick yourself.",
+                "Je kunt jezelf niet kicken.",
             );
         }
 
@@ -46,7 +46,7 @@ export default {
             throw new TitanBotError(
                 "Cannot kick bot",
                 ErrorTypes.VALIDATION,
-                "You cannot kick the bot.",
+                "Je kunt de bot niet kicken.",
             );
         }
 
@@ -54,7 +54,7 @@ export default {
             throw new TitanBotError(
                 "Target not found",
                 ErrorTypes.USER_INPUT,
-                "The target user is not currently in this server.",
+                "Deze gebruiker zit niet in de server.",
                 { subtype: 'user_not_found' },
             );
         }
@@ -69,8 +69,8 @@ export default {
         await InteractionHelper.universalReply(interaction, {
             embeds: [
                 successEmbed(
-                    `👢 **Kicked** ${targetUser.tag}`,
-                    `**Reason:** ${reason}\n**Case ID:** #${result.caseId}`,
+                    `👢 **Gekickt** ${targetUser.tag}`,
+                    `**Reden:** ${reason}\n**Zaak-ID:** #${result.caseId}`,
                 ),
             ],
         });

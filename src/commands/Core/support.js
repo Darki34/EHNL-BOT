@@ -12,7 +12,7 @@ export default {
   async execute(interaction) {
     try {
       const supportButton = new ButtonBuilder()
-        .setLabel("Join Support Server")
+        .setLabel("Naar de supportserver")
         .setStyle(ButtonStyle.Link)
         .setURL(SUPPORT_SERVER_URL);
 
@@ -20,7 +20,7 @@ export default {
 
       await InteractionHelper.safeReply(interaction, {
         embeds: [
-          createEmbed({ title: "Need Help?", description: "Join our official support server for assistance, report bugs, or suggest features. If you are customizing this bot, remember to change the link in the code!" }),
+          createEmbed({ title: "Hulp nodig?", description: "Word lid van onze supportserver voor hulp, het melden van bugs of ideeën. Pas je deze bot aan, vergeet dan niet de link in de code te wijzigen!" }),
         ],
         components: [actionRow],
         flags: MessageFlags.Ephemeral,
@@ -30,7 +30,7 @@ export default {
       
       try {
         return await InteractionHelper.safeReply(interaction, {
-          embeds: [createEmbed({ title: 'System Error', description: 'Could not display support information.', color: 'error' })],
+          embeds: [createEmbed({ title: 'Systeemfout', description: 'Supportinformatie tonen mislukt.', color: 'error' })],
           flags: MessageFlags.Ephemeral,
         });
       } catch (replyError) {

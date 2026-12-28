@@ -18,8 +18,8 @@ export default {
         guildId: role.guild.id,
         eventType: EVENT_TYPES.ROLE_DELETE,
         data: {
-          title: 'Role Deleted',
-          headline: `**${role.name}** was deleted`,
+          title: 'Rol verwijderd',
+          headline: `**${role.name}** is verwijderd`,
           lines,
         },
       });

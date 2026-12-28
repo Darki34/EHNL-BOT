@@ -36,7 +36,7 @@ export default {
                 guildId: interaction.guildId
             });
             return await InteractionHelper.safeEditReply(interaction, {
-                embeds: [successEmbed('First Message', "No messages found in this channel!")],
+                embeds: [successEmbed('Eerste bericht', "Geen berichten gevonden in dit kanaal!")],
             });
         }
 
@@ -45,8 +45,8 @@ export default {
         await InteractionHelper.safeEditReply(interaction, {
             embeds: [
                 successEmbed(
-                    "First Message in #" + interaction.channel.name,
-                    `Message Link: ${messageLink}`
+                    "Eerste bericht in #" + interaction.channel.name,
+                    `Link naar bericht: ${messageLink}`
                 ),
             ],
         });

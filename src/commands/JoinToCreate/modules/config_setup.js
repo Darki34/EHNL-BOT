@@ -33,56 +33,56 @@ export default {
             throw new TitanBotError(
                 `Channel ${triggerChannel.id} is not a Join to Create trigger`,
                 ErrorTypes.VALIDATION,
-                `${triggerChannel} is not configured as a Join to Create trigger channel.`
+                `${triggerChannel} is geen 'Join to Create'-startkanaal.`
             );
         }
 
         const embed = new EmbedBuilder()
-            .setTitle('Join to Create Configuration')
+            .setTitle('Instellingen van Join to Create')
             .setDescription(`Pas de instellingen van ${triggerChannel} aan`)
             .setColor(getColor('info'))
             .addFields(
                 {
-                    name: 'Current Channel Name Template',
+                    name: 'Huidig naamsjabloon',
                     value: `\`${currentConfig.channelOptions?.[triggerChannel.id]?.nameTemplate || currentConfig.channelNameTemplate}\``,
                     inline: false
                 },
                 {
-                    name: 'Current User Limit',
-                    value: `${currentConfig.channelOptions?.[triggerChannel.id]?.userLimit || currentConfig.userLimit === 0 ? 'No limit' : currentConfig.userLimit + ' users'}`,
+                    name: 'Huidige gebruikerslimiet',
+                    value: `${currentConfig.channelOptions?.[triggerChannel.id]?.userLimit || currentConfig.userLimit === 0 ? 'Geen limiet' : currentConfig.userLimit + ' users'}`,
                     inline: true
                 },
                 {
-                    name: 'Current Bitrate',
+                    name: 'Huidige bitrate',
                     value: `${(currentConfig.channelOptions?.[triggerChannel.id]?.bitrate || currentConfig.bitrate) / 1000} kbps`,
                     inline: true
                 }
             )
-            .setFooter({ text: 'Select an option to configure below' })
+            .setFooter({ text: 'Kies hieronder wat je wilt instellen' })
             .setTimestamp();
 
         const selectMenu = new StringSelectMenuBuilder()
             .setCustomId(`jointocreate_config_${triggerChannel.id}`)
-            .setPlaceholder('Select a configuration option')
+            .setPlaceholder('Kies een instelling')
             .addOptions(
                 new StringSelectMenuOptionBuilder()
-                    .setLabel('Change Channel Name Template')
+                    .setLabel('Naamsjabloon wijzigen')
                     .setDescription('Wijzig het sjabloon voor namen van tijdelijke kanalen')
                     .setValue('name_template'),
                 new StringSelectMenuOptionBuilder()
-                    .setLabel('Change User Limit')
+                    .setLabel('Gebruikerslimiet wijzigen')
                     .setDescription('Stel het maximum aantal gebruikers per kanaal in')
                     .setValue('user_limit'),
                 new StringSelectMenuOptionBuilder()
-                    .setLabel('Change Bitrate')
+                    .setLabel('Bitrate wijzigen')
                     .setDescription('Pas de geluidskwaliteit van tijdelijke kanalen aan')
                     .setValue('bitrate'),
                 new StringSelectMenuOptionBuilder()
-                    .setLabel('Remove This Trigger Channel')
+                    .setLabel('Dit startkanaal verwijderen')
                     .setDescription('Haal dit kanaal uit \'Join to Create\'')
                     .setValue('remove_trigger'),
                 new StringSelectMenuOptionBuilder()
-                    .setLabel('View Current Settings')
+                    .setLabel('Huidige instellingen bekijken')
                     .setDescription('Toon alle huidige instellingen')
                     .setValue('view_settings')
             );
@@ -133,8 +133,8 @@ time: 60000
                 }
                 
                 const errorMessage = error instanceof TitanBotError 
-                    ? error.userMessage || 'An error occurred while processing your selection.'
-                    : 'An error occurred while processing your selection.';
+                    ? error.userMessage || 'Er ging iets mis bij het verwerken van je keuze.'
+                    : 'Er ging iets mis bij het verwerken van je keuze.';
                     
                 await replyUserError(selectInteraction, {
                     type: ErrorTypes.CONFIGURATION,
@@ -160,9 +160,9 @@ time: 60000
             }
             logger.error('Unexpected error in config_setup:', error);
             throw new TitanBotError(
-                `Config setup failed: ${error.message}`,
+                `Instellen mislukt: ${error.message}`,
                 ErrorTypes.UNKNOWN,
-                'Failed to configure Join to Create system.'
+                '\'Join to Create\' instellen mislukt.'
             );
         }
     }
@@ -170,22 +170,22 @@ time: 60000
 
 async function handleNameTemplateChange(interaction, triggerChannel, currentConfig, client) {
     const embed = new EmbedBuilder()
-        .setTitle('Channel Name Template Configuration')
+        .setTitle('Naamsjabloon instellen')
         .setDescription('Voer het nieuwe sjabloon voor de kanaalnaam in.')
         .addFields(
             {
-                name: 'Available Variables',
-                value: '• `{username}` - User\'s username\n• `{display_name}` - User\'s display name\n• `{user_tag}` - User\'s tag (User#1234)\n• `{guild_name}` - Server name',
+                name: 'Beschikbare variabelen',
+                value: '• `{username}` - gebruikersnaam\n• `{display_name}` - weergavenaam\n• `{user_tag}` - tag (User#1234)\n• `{guild_name}` - servernaam',
                 inline: false
             },
             {
-                name: 'Current Template',
+                name: 'Huidig sjabloon',
                 value: `\`${currentConfig.channelOptions?.[triggerChannel.id]?.nameTemplate || currentConfig.channelNameTemplate}\``,
                 inline: false
             }
         )
         .setColor(getColor('info'))
-        .setFooter({ text: 'Type your new template in the chat below' });
+        .setFooter({ text: 'Typ je nieuwe sjabloon hieronder in de chat' });
 
     await interaction.followUp({ embeds: [embed], flags: MessageFlags.Ephemeral });
 
@@ -202,7 +202,7 @@ time: 600_000,
             if (!newTemplate || newTemplate.length > 100) {
                 await replyUserError(interaction, {
                     type: ErrorTypes.VALIDATION,
-                    message: 'Template must be between 1 and 100 characters.'
+                    message: 'Het sjabloon moet 1 tot 100 tekens zijn.'
                 });
                 return;
             }
@@ -218,7 +218,7 @@ time: 600_000,
             });
 
             await interaction.followUp({
-                embeds: [successEmbed('Template Updated', `Channel name template changed to \`${newTemplate}\``)],
+                embeds: [successEmbed('Sjabloon bijgewerkt', `Naamsjabloon gewijzigd naar \`${newTemplate}\``)],
                 flags: MessageFlags.Ephemeral,
             });
 
@@ -231,8 +231,8 @@ time: 600_000,
             }
             
             const errorMessage = error instanceof TitanBotError
-                ? error.userMessage || 'Could not update the channel name template.'
-                : 'Could not update the channel name template.';
+                ? error.userMessage || 'Kon het naamsjabloon niet bijwerken.'
+                : 'Kon het naamsjabloon niet bijwerken.';
                 
             await replyUserError(interaction, {
                 type: ErrorTypes.CONFIGURATION,
@@ -245,7 +245,7 @@ time: 600_000,
         if (reason === 'time') {
             replyUserError(interaction, {
                 type: ErrorTypes.RATE_LIMIT,
-                message: 'No response received. Template update cancelled.'
+                message: 'Geen reactie ontvangen. Wijziging geannuleerd.'
             }).catch(() => {});
         }
     });
@@ -253,17 +253,17 @@ time: 600_000,
 
 async function handleUserLimitChange(interaction, triggerChannel, currentConfig, client) {
     const embed = new EmbedBuilder()
-        .setTitle('User Limit Configuration')
+        .setTitle('Gebruikerslimiet instellen')
         .setDescription('Voer de nieuwe gebruikerslimiet in (0-99, 0 = geen limiet).')
         .addFields(
             {
-                name: 'Current Limit',
-                value: `${currentConfig.channelOptions?.[triggerChannel.id]?.userLimit || currentConfig.userLimit === 0 ? 'No limit' : currentConfig.userLimit + ' users'}`,
+                name: 'Huidige limiet',
+                value: `${currentConfig.channelOptions?.[triggerChannel.id]?.userLimit || currentConfig.userLimit === 0 ? 'Geen limiet' : currentConfig.userLimit + ' users'}`,
                 inline: false
             }
         )
         .setColor(getColor('info'))
-        .setFooter({ text: 'Type the new limit in the chat below' });
+        .setFooter({ text: 'Typ de nieuwe limiet hieronder in de chat' });
 
     await interaction.followUp({ embeds: [embed], flags: MessageFlags.Ephemeral });
 
@@ -280,7 +280,7 @@ async function handleUserLimitChange(interaction, triggerChannel, currentConfig,
             if (newLimit < 0 || newLimit > 99) {
                 await replyUserError(interaction, {
                     type: ErrorTypes.VALIDATION,
-                    message: 'User limit must be between 0 and 99.'
+                    message: 'De limiet moet tussen 0 en 99 liggen.'
                 });
                 return;
             }
@@ -296,7 +296,7 @@ async function handleUserLimitChange(interaction, triggerChannel, currentConfig,
             });
 
             await interaction.followUp({
-                embeds: [successEmbed('Limit Updated', `User limit changed to ${newLimit === 0 ? 'No limit' : newLimit + ' users'}`)],
+                embeds: [successEmbed('Limiet bijgewerkt', `Gebruikerslimiet gewijzigd naar ${newLimit === 0 ? 'Geen limiet' : newLimit + ' gebruikers'}`)],
                 flags: MessageFlags.Ephemeral,
             });
 
@@ -309,8 +309,8 @@ async function handleUserLimitChange(interaction, triggerChannel, currentConfig,
             }
             
             const errorMessage = error instanceof TitanBotError
-                ? error.userMessage || 'Could not update the user limit.'
-                : 'Could not update the user limit.';
+                ? error.userMessage || 'Kon de limiet niet bijwerken.'
+                : 'Kon de limiet niet bijwerken.';
                 
             await replyUserError(interaction, {
                 type: ErrorTypes.CONFIGURATION,
@@ -323,7 +323,7 @@ async function handleUserLimitChange(interaction, triggerChannel, currentConfig,
         if (reason === 'time') {
             replyUserError(interaction, {
                 type: ErrorTypes.RATE_LIMIT,
-                message: 'No valid response received. Update cancelled.'
+                message: 'Geen geldige reactie ontvangen. Wijziging geannuleerd.'
             }).catch(() => {});
         }
     });
@@ -331,22 +331,22 @@ async function handleUserLimitChange(interaction, triggerChannel, currentConfig,
 
 async function handleBitrateChange(interaction, triggerChannel, currentConfig, client) {
     const embed = new EmbedBuilder()
-        .setTitle('Bitrate Configuration')
+        .setTitle('Bitrate instellen')
         .setDescription('Voer de nieuwe bitrate in kbps in (8-384).')
         .addFields(
             {
-                name: 'Current Bitrate',
+                name: 'Huidige bitrate',
                 value: `${(currentConfig.channelOptions?.[triggerChannel.id]?.bitrate || currentConfig.bitrate) / 1000} kbps`,
                 inline: false
             },
             {
-                name: 'Common Values',
-                value: '• 64 kbps - Normal quality\n• 96 kbps - Good quality\n• 128 kbps - High quality\n• 256 kbps - Very high quality',
+                name: 'Gangbare waarden',
+                value: '• 64 kbps - normale kwaliteit\n• 96 kbps - goede kwaliteit\n• 128 kbps - hoge kwaliteit\n• 256 kbps - zeer hoge kwaliteit',
                 inline: false
             }
         )
         .setColor(getColor('info'))
-        .setFooter({ text: 'Type the new bitrate in the chat below' });
+        .setFooter({ text: 'Typ de nieuwe bitrate hieronder in de chat' });
 
     await interaction.followUp({ embeds: [embed], flags: MessageFlags.Ephemeral });
 
@@ -363,7 +363,7 @@ async function handleBitrateChange(interaction, triggerChannel, currentConfig, c
             if (newBitrate < 8 || newBitrate > 384) {
                 await replyUserError(interaction, {
                     type: ErrorTypes.VALIDATION,
-                    message: 'Bitrate must be between 8 and 384 kbps.'
+                    message: 'De bitrate moet tussen 8 en 384 kbps liggen.'
                 });
                 return;
             }
@@ -379,7 +379,7 @@ async function handleBitrateChange(interaction, triggerChannel, currentConfig, c
             });
 
             await interaction.followUp({
-                embeds: [successEmbed('Bitrate Updated', `Bitrate changed to ${newBitrate} kbps`)],
+                embeds: [successEmbed('Bitrate bijgewerkt', `Bitrate gewijzigd naar ${newBitrate} kbps`)],
                 flags: MessageFlags.Ephemeral,
             });
 
@@ -392,8 +392,8 @@ async function handleBitrateChange(interaction, triggerChannel, currentConfig, c
             }
             
             const errorMessage = error instanceof TitanBotError
-                ? error.userMessage || 'Could not update the bitrate.'
-                : 'Could not update the bitrate.';
+                ? error.userMessage || 'Kon de bitrate niet bijwerken.'
+                : 'Kon de bitrate niet bijwerken.';
                 
             await replyUserError(interaction, {
                 type: ErrorTypes.CONFIGURATION,
@@ -406,7 +406,7 @@ async function handleBitrateChange(interaction, triggerChannel, currentConfig, c
         if (reason === 'time') {
             replyUserError(interaction, {
                 type: ErrorTypes.RATE_LIMIT,
-                message: 'No valid response received. Update cancelled.'
+                message: 'Geen geldige reactie ontvangen. Wijziging geannuleerd.'
             }).catch(() => {});
         }
     });
@@ -414,19 +414,19 @@ async function handleBitrateChange(interaction, triggerChannel, currentConfig, c
 
 async function handleRemoveTrigger(interaction, triggerChannel, currentConfig, client) {
     const embed = new EmbedBuilder()
-        .setTitle('Remove Trigger Channel')
+        .setTitle('Startkanaal verwijderen')
         .setDescription(`Weet je zeker dat je ${triggerChannel} uit 'Join to Create' wilt halen?`)
         .setColor('#ff6600')
-        .setFooter({ text: 'This action cannot be undone' });
+        .setFooter({ text: 'Dit kan niet ongedaan worden gemaakt' });
 
     const row = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
             .setCustomId(`confirm_remove_${triggerChannel.id}`)
-            .setLabel('Remove Channel')
+            .setLabel('Kanaal verwijderen')
             .setStyle(ButtonStyle.Danger),
         new ButtonBuilder()
             .setCustomId(`cancel_remove_${triggerChannel.id}`)
-            .setLabel('Cancel')
+            .setLabel('Annuleren')
             .setStyle(ButtonStyle.Secondary)
     );
 
@@ -453,13 +453,13 @@ async function handleRemoveTrigger(interaction, triggerChannel, currentConfig, c
                 
                 if (success) {
                     await buttonInteraction.followUp({
-                        embeds: [successEmbed('Channel Removed', `${triggerChannel} has been removed from the Join to Create system.`)],
+                        embeds: [successEmbed('Kanaal verwijderd', `${triggerChannel} is uit Join to Create verwijderd.`)],
                         flags: MessageFlags.Ephemeral,
                     });
                 } else {
                     await replyUserError(buttonInteraction, {
                         type: ErrorTypes.CONFIGURATION,
-                        message: 'Could not remove the trigger channel.'
+                        message: 'Kon het startkanaal niet verwijderen.'
                     });
                 }
             } catch (error) {
@@ -470,8 +470,8 @@ async function handleRemoveTrigger(interaction, triggerChannel, currentConfig, c
                 }
                 
                 const errorMessage = error instanceof TitanBotError
-                    ? error.userMessage || 'An error occurred while removing the trigger channel.'
-                    : 'An error occurred while removing the trigger channel.';
+                    ? error.userMessage || 'Er ging iets mis bij het verwijderen van het startkanaal.'
+                    : 'Er ging iets mis bij het verwijderen van het startkanaal.';
                     
                 await replyUserError(buttonInteraction, {
                     type: ErrorTypes.CONFIGURATION,
@@ -480,7 +480,7 @@ async function handleRemoveTrigger(interaction, triggerChannel, currentConfig, c
             }
         } else {
             await buttonInteraction.followUp({
-                embeds: [successEmbed('Cancelled', 'Channel removal has been cancelled.')],
+                embeds: [successEmbed('Geannuleerd', 'Het verwijderen is geannuleerd.')],
                 flags: MessageFlags.Ephemeral,
             });
         }
@@ -490,7 +490,7 @@ async function handleRemoveTrigger(interaction, triggerChannel, currentConfig, c
         if (reason === 'time') {
             replyUserError(interaction, {
                 type: ErrorTypes.RATE_LIMIT,
-                message: 'No response received. Removal cancelled.'
+                message: 'Geen reactie ontvangen. Verwijderen geannuleerd.'
             }).catch(() => {});
         }
     });
@@ -500,23 +500,23 @@ async function handleViewSettings(interaction, triggerChannel, currentConfig, cl
     const channelConfig = currentConfig.channelOptions?.[triggerChannel.id] || {};
     
     const embed = new EmbedBuilder()
-        .setTitle('Current Settings')
+        .setTitle('Huidige instellingen')
         .setDescription(`Instellingen voor ${triggerChannel}`)
         .setColor(getColor('info'))
         .addFields(
             {
-                name: 'Trigger Channel',
+                name: 'Startkanaal',
                 value: `${triggerChannel} (${triggerChannel.id})`,
                 inline: false
             },
             {
-                name: 'Channel Name Template',
+                name: 'Sjabloon voor kanaalnaam',
                 value: `\`${channelConfig.nameTemplate || currentConfig.channelNameTemplate}\``,
                 inline: false
             },
             {
-                name: 'User Limit',
-                value: `${channelConfig.userLimit || currentConfig.userLimit === 0 ? 'No limit' : (channelConfig.userLimit || currentConfig.userLimit) + ' users'}`,
+                name: 'Gebruikerslimiet',
+                value: `${channelConfig.userLimit || currentConfig.userLimit === 0 ? 'Geen limiet' : (channelConfig.userLimit || currentConfig.userLimit) + ' users'}`,
                 inline: true
             },
             {
@@ -525,17 +525,17 @@ async function handleViewSettings(interaction, triggerChannel, currentConfig, cl
                 inline: true
             },
             {
-                name: 'Category',
-                value: currentConfig.categoryId ? `<#${currentConfig.categoryId}>` : 'Not set',
+                name: 'Categorie',
+                value: currentConfig.categoryId ? `<#${currentConfig.categoryId}>` : 'Niet ingesteld',
                 inline: true
             },
             {
-                name: 'System Status',
-                value: currentConfig.enabled ? '✅ Enabled' : '❌ Disabled',
+                name: 'Systeemstatus',
+                value: currentConfig.enabled ? '✅ Aan' : '❌ Uit',
                 inline: true
             },
             {
-                name: 'Active Temporary Channels',
+                name: 'Actieve tijdelijke kanalen',
                 value: Object.keys(currentConfig.temporaryChannels || {}).length.toString(),
                 inline: true
             }

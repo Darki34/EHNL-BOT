@@ -1,9 +1,9 @@
 export const shopItems = [
     {
         id: 'extra_work',
-        name: 'Extra Work Shift',
+        name: 'Extra werkdienst',
         price: 5000,
-        description: 'Allows 1 extra use of the `/work` command.',
+        description: 'Geeft 1 extra gebruik van het commando `/work`.',
         type: 'consumable',
         maxQuantity: 5,
 cooldown: 86400000,
@@ -15,9 +15,9 @@ cooldown: 86400000,
     },
     {
         id: 'bank_upgrade_1',
-        name: 'Bank Upgrade I',
+        name: 'Bankupgrade I',
         price: 15000,
-        description: 'Increases bank capacity and allows more funds to be deposited.',
+        description: 'Verhoogt de bankcapaciteit, zodat je meer kunt storten.',
         type: 'upgrade',
         maxLevel: 5,
         effect: {
@@ -27,9 +27,9 @@ cooldown: 86400000,
     },
     {
         id: 'diamond_pickaxe',
-        name: 'Diamond Pickaxe',
+        name: 'Diamanten houweel',
         price: 50000,
-        description: 'Increases yield from `/mine`',
+        description: 'Verhoogt de opbrengst van `/mine`',
         type: 'tool',
         durability: 100,
         effect: {
@@ -39,9 +39,9 @@ cooldown: 86400000,
     },
     {
         id: 'premium_role',
-        name: 'Premium Server Role',
+        name: 'Premium serverrol',
         price: 15000,
-        description: 'A special role granting a fancy color and a 10% daily bonus.',
+        description: 'Een speciale rol met een mooie kleur en 10% dagbonus.',
         type: 'role',
 roleId: null,
         effect: {
@@ -51,9 +51,9 @@ roleId: null,
     },
     {
         id: 'lucky_clover',
-        name: 'Lucky Clover',
+        name: 'Klavertje vier',
         price: 10000,
-        description: 'Increases the chance of winning a higher payout on `/gamble` once.',
+        description: 'Vergroot eenmalig de kans op een hogere uitbetaling bij `/gamble`.',
         type: 'consumable',
         maxQuantity: 10,
         effect: {
@@ -64,9 +64,9 @@ roleId: null,
     },
     {
         id: 'fishing_rod',
-        name: '🎣 Fishing Rod',
+        name: '🎣 Hengel',
         price: 5000,
-        description: 'Used for fishing commands',
+        description: 'Voor viscommando\'s',
         type: 'tool',
         durability: 100,
         effect: {
@@ -76,9 +76,9 @@ roleId: null,
     },
     {
         id: 'pickaxe',
-        name: '⛏️ Pickaxe',
+        name: '⛏️ Houweel',
         price: 7500,
-        description: 'Used for mining commands',
+        description: 'Voor mijncommando\'s',
         type: 'tool',
         durability: 100,
         effect: {
@@ -90,7 +90,7 @@ roleId: null,
         id: 'laptop',
         name: '💻 Laptop',
         price: 15000,
-        description: 'Increases work earnings',
+        description: 'Verhoogt je inkomsten uit werk',
         type: 'tool',
         durability: 200,
         effect: {
@@ -100,9 +100,9 @@ roleId: null,
     },
     {
         id: 'lucky_charm',
-        name: '🍀 Lucky Charm',
+        name: '🍀 Geluksbedel',
         price: 10000,
-        description: 'Increases luck for gambling. Has 3 uses before being consumed.',
+        description: 'Meer geluk bij gokken. Na 3 keer gebruiken is hij op.',
         type: 'consumable',
         maxQuantity: 10,
         effect: {
@@ -113,9 +113,9 @@ roleId: null,
     },
     {
         id: 'bank_note',
-        name: '📜 Bank Note',
+        name: '📜 Bankbiljet',
         price: 25000,
-        description: 'Increases bank capacity by 10,000. Can be purchased multiple times.',
+        description: 'Verhoogt de bankcapaciteit met 10.000. Vaker te koop.',
         type: 'tool',
         durability: null,
         effect: {
@@ -125,9 +125,9 @@ roleId: null,
     },
     {
         id: 'personal_safe',
-        name: '🔒 Personal Safe',
+        name: '🔒 Persoonlijke kluis',
         price: 30000,
-        description: 'Protects your money from theft. Prevents others from robbing you.',
+        description: 'Beschermt je geld tegen diefstal. Anderen kunnen je niet beroven.',
         type: 'tool',
         durability: null,
         effect: {
@@ -153,7 +153,7 @@ export function getItemPrice(itemId) {
 export function validatePurchase(itemId, userData) {
     const item = getItemById(itemId);
     if (!item) {
-        return { valid: false, reason: 'Item not found' };
+        return { valid: false, reason: 'Item niet gevonden' };
     }
 
     const inventory = userData.inventory || {};
@@ -164,7 +164,7 @@ export function validatePurchase(itemId, userData) {
         if (currentQuantity >= item.maxQuantity) {
             return { 
                 valid: false, 
-                reason: `You can only have a maximum of ${item.maxQuantity} ${item.name}s` 
+                reason: `Je kunt maximaal ${item.maxQuantity} keer ${item.name} hebben` 
             };
         }
     }
@@ -174,7 +174,7 @@ export function validatePurchase(itemId, userData) {
         if (upgrades[itemId]) {
             return { 
                 valid: false, 
-                reason: `You've already purchased ${item.name}` 
+                reason: `Je hebt ${item.name} al gekocht` 
             };
         }
     }
@@ -185,7 +185,7 @@ export function validatePurchase(itemId, userData) {
         if (itemId !== 'bank_note' && currentQuantity > 0) {
             return { 
                 valid: false, 
-                reason: `You already have a ${item.name}` 
+                reason: `Je hebt al een ${item.name}` 
             };
         }
     }
@@ -194,7 +194,7 @@ export function validatePurchase(itemId, userData) {
         if (userData.roles?.includes(item.roleId)) {
             return { 
                 valid: false, 
-                reason: `You already have the ${item.name} role` 
+                reason: `Je hebt de rol ${item.name} al` 
             };
         }
     }

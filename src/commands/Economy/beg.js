@@ -26,9 +26,9 @@ export default {
             
             if (!userData) {
                 throw createError(
-                    "Failed to load economy data",
+                    "Economiegegevens laden mislukt",
                     ErrorTypes.DATABASE,
-                    "Failed to load your economy data. Please try again later.",
+                    "Je economiegegevens laden mislukt. Probeer het later opnieuw.",
                     { userId, guildId }
                 );
             }
@@ -46,7 +46,7 @@ export default {
                 throw createError(
                     "Beg cooldown active",
                     ErrorTypes.RATE_LIMIT,
-                    `You are tired from begging! Try again in **${timeMessage}**.`,
+                    `Je bent moe van het bedelen! Probeer het over **${timeMessage}** weer.`,
                     { remainingTime, minutes, seconds, cooldownType: 'beg' }
                 );
             }
@@ -63,28 +63,28 @@ export default {
                 newCash += amountWon;
 
                 const successMessages = [
-                    `A kind stranger drops **$${amountWon.toLocaleString()}** into your cup.`,
-                    `You spotted an unattended wallet! You grab **$${amountWon.toLocaleString()}** and run.`,
-                    `Someone took pity on you and gave you **$${amountWon.toLocaleString()}**!`,
-                    `You found **$${amountWon.toLocaleString()}** under a park bench.`,
+                    `Een vriendelijke vreemdeling gooit **$${amountWon.toLocaleString()}** in je bekertje.`,
+                    `Je zag een verlaten portemonnee! Je grijpt **$${amountWon.toLocaleString()}** en rent weg.`,
+                    `Iemand had medelijden en gaf je **$${amountWon.toLocaleString()}**!`,
+                    `Je vond **$${amountWon.toLocaleString()}** onder een bankje in het park.`,
                 ];
 
                 replyEmbed = successEmbed(
-                    'Begging Successful',
+                    'Bedelen gelukt',
                     successMessages[
                         Math.floor(Math.random() * successMessages.length)
                     ]
                 );
             } else {
                 const failMessages = [
-                    "The police chased you off. You got nothing.",
-                    "Someone yelled, 'Get a job!' and walked past.",
-                    "A squirrel stole the single coin you had.",
-                    "You tried to beg, but you were too embarrassed and gave up.",
+                    "De politie joeg je weg. Je kreeg niets.",
+                    "Iemand riep 'Zoek een baan!' en liep door.",
+                    "Een eekhoorn stal je enige muntje.",
+                    "Je wilde bedelen, maar schaamde je en gaf het op.",
                 ];
 
                 replyEmbed = warningEmbed(
-                    'Insufficient Funds',
+                    'Niet genoeg geld',
                     failMessages[Math.floor(Math.random() * failMessages.length)]
                 );
             }

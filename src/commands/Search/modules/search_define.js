@@ -20,7 +20,7 @@ export default {
                     word: word,
                     guildId: interaction.guildId
                 });
-                return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Please enter a word with at least 2 characters.' });
+                return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Voer een woord van minstens 2 tekens in.' });
             }
 
             const response = await axios.get(
@@ -29,7 +29,7 @@ export default {
             );
 
             if (!response.data || response.data.length === 0) {
-                return await replyUserError(interaction, { type: ErrorTypes.USER_INPUT, message: `No definitions found for "${word}".` });
+                return await replyUserError(interaction, { type: ErrorTypes.USER_INPUT, message: `Geen definities gevonden voor "${word}".` });
             }
 
             const data = response.data[0];
@@ -60,7 +60,7 @@ export default {
                 }
             });
 
-            embed.setFooter({ text: 'Powered by Free Dictionary API' });
+            embed.setFooter({ text: 'Mogelijk gemaakt door Free Dictionary API' });
 
             await InteractionHelper.safeEditReply(interaction, { embeds: [embed] });
 
@@ -82,7 +82,7 @@ export default {
             });
 
             if (error.response?.status === 404) {
-                await replyUserError(interaction, { type: ErrorTypes.USER_INPUT, message: `No definitions found for "${interaction.options.getString('word')}".` });
+                await replyUserError(interaction, { type: ErrorTypes.USER_INPUT, message: `Geen definities gevonden voor "${interaction.options.getString('word')}".` });
             } else {
                 await handleInteractionError(interaction, error, {
                     commandName: 'define',

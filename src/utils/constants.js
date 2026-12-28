@@ -71,11 +71,11 @@ export const DEFAULTS = {
 };
 
 export const ERROR_DEFAULTS = {
-    INVALID_INPUT: 'Invalid input provided',
-    DATABASE_ERROR: 'Database operation failed',
-    NOT_FOUND: 'Not found',
-    INSUFFICIENT_PERMISSIONS: 'Insufficient permissions',
-    INVALID_FORMAT: 'Invalid format'
+    INVALID_INPUT: 'Ongeldige invoer',
+    DATABASE_ERROR: 'Databasebewerking mislukt',
+    NOT_FOUND: 'Niet gevonden',
+    INSUFFICIENT_PERMISSIONS: 'Onvoldoende rechten',
+    INVALID_FORMAT: 'Ongeldig formaat'
 };
 
 export const TIME = {

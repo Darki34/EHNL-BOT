@@ -35,7 +35,7 @@ export default {
                     logger.warn(`Invalid timezone requested: ${timezone}`);
                     await replyUserError(interaction, {
                         type: ErrorTypes.VALIDATION,
-                        message: 'Invalid timezone. Please use a valid timezone identifier (e.g., UTC, America/New_York, Europe/London)',
+                        message: 'Ongeldige tijdzone. Gebruik bijv. UTC, Europe/Amsterdam of America/New_York',
                     });
                     return;
                 }
@@ -44,15 +44,15 @@ export default {
                 const unixTimestamp = Math.floor(now.getTime() / 1000);
 
                 const embed = successEmbed(
-                    '🕒 Current Time',
+                    '🕒 Huidige tijd',
                     `**${timezone}:** ${timeString}\n` +
-                    `**Unix Timestamp:** \`${unixTimestamp}\`\n` +
-                    `**ISO String:** \`${now.toISOString()}\``
+                    `**Unix-timestamp:** \`${unixTimestamp}\`\n` +
+                    `**ISO-notatie:** \`${now.toISOString()}\``
                 );
 
                 await InteractionHelper.safeEditReply(interaction, { embeds: [embed] });
             },
-            'Failed to get current time. Please try again.',
+            'De tijd ophalen mislukt. Probeer het opnieuw.',
             {
                 autoDefer: true,
                 deferOptions: { flags: MessageFlags.Ephemeral }

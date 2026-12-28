@@ -42,7 +42,7 @@ export default {
       throw new TitanBotError(
         `User ${targetUser.id} not found in guild`,
         ErrorTypes.USER_INPUT,
-        'Could not find the specified user in this server.'
+        'Kon die gebruiker niet vinden in deze server.'
       );
     }
 
@@ -73,12 +73,12 @@ export default {
           inline: true
         },
         {
-          name: 'Total XP',
+          name: 'Totale XP',
           value: safeUserData.totalXp.toString(),
           inline: true
         },
         {
-          name: `Progress to Level ${safeUserData.level + 1}`,
+          name: `Voortgang naar level ${safeUserData.level + 1}`,
           value: `${progressBar} ${progress}%`
         }
       )

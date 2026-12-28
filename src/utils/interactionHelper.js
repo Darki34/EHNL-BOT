@@ -305,7 +305,7 @@ export class InteractionHelper {
             }
 
             const errorToHandle = typeof errorEmbed === 'string'
-                ? createError(error.message || 'Command failed', ErrorTypes.UNKNOWN, errorEmbed, { expected: true })
+                ? createError(error.message || 'Commando mislukt', ErrorTypes.UNKNOWN, errorEmbed, { expected: true })
                 : error;
 
             await handleInteractionError(interaction, errorToHandle, { source: 'interactionHelper.safeExecute' });

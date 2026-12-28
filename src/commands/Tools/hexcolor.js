@@ -27,7 +27,7 @@ export default {
                 } else {
                     hexColor = hexColor.replace('#', '');
                     if (!/^[0-9A-Fa-f]{3,6}$/.test(hexColor)) {
-                        return await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'Please provide a valid hex code.\n\n**Valid formats:**\n• `#FF5733` (with hash)\n• `FF5733` (without hash)\n• `F57` (3-digit shorthand)\n\n**Invalid:** `#GG5733` (G is not a hex digit)' });
+                        return await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'Geef een geldige hexcode.\n\n**Geldig:**\n• `#FF5733` (met hekje)\n• `FF5733` (zonder hekje)\n• `F57` (3 tekens)\n\n**Ongeldig:** `#GG5733` (G is geen hexcijfer)' });
                     }
 
                     if (hexColor.length === 3) {
@@ -49,22 +49,22 @@ export default {
                 const colorName = getColorName(hexColor);
 
                 const embed = successEmbed(
-                    '🎨 Color Information',
+                    '🎨 Kleurinformatie',
                     `**Hex:** \`${hexColor}\`\n` +
                     `**RGB:** \`rgb(${r}, ${g}, ${b})\`\n` +
                     `**HSL:** \`${rgbToHsl(r, g, b)}\`\n` +
-                    `**Name:** ${colorName || 'Custom Color'}`
+                    `**Naam:** ${colorName || 'Eigen kleur'}`
                 )
                     .setColor(hexColor)
                     .setImage(colorPreviewUrl);
 
                 if (isRandom) {
-                    embed.setFooter({ text: 'Randomly generated color' });
+                    embed.setFooter({ text: 'Willekeurige kleur' });
                 }
 
                 await InteractionHelper.safeEditReply(interaction, { embeds: [embed] });
             },
-            'Failed to generate color information. Please try again.',
+            'Kleurinformatie maken mislukt. Probeer het opnieuw.',
             {
                 autoDefer: true,
                 deferOptions: { flags: MessageFlags.Ephemeral }
@@ -109,7 +109,7 @@ function getColorName(hex) {
         '#800080': 'Purple',
         '#A52A2A': 'Brown',
         '#FFC0CB': 'Pink',
-        '#008000': 'Dark Green',
+        '#008000': 'Donkergroen',
         '#000080': 'Navy',
         '#FFD700': 'Gold',
         '#C0C0C0': 'Silver',
@@ -136,5 +136,5 @@ function getColorName(hex) {
         }
     }
     
-    return minDistance < 1000000 ? `Close to ${closestColor}` : null;
+    return minDistance < 1000000 ? `Lijkt op ${closestColor}` : null;
 }

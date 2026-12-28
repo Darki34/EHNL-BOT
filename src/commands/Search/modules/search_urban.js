@@ -15,7 +15,7 @@ export default {
                     term: term,
                     guildId: interaction.guildId
                 });
-                return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Please enter a term with at least 2 characters.' });
+                return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Voer een term van minstens 2 tekens in.' });
             }
 
             let deferTimer = null;
@@ -43,7 +43,7 @@ export default {
             clearDeferTimer();
 
             if (!response.data?.list?.length) {
-                return await replyUserError(interaction, { type: ErrorTypes.USER_INPUT, message: `No definitions found for "${term}" on Urban Dictionary.` });
+                return await replyUserError(interaction, { type: ErrorTypes.USER_INPUT, message: `Geen definities gevonden voor "${term}" op Urban Dictionary.` });
             }
 
             const definition = response.data.list[0];
@@ -56,7 +56,7 @@ export default {
 
             const formattedExample = cleanExample
                 ? `*"${cleanExample.replace(/\n/g, ' ').slice(0, 500)}..."*`
-                : '*No example provided*';
+                : '*Geen voorbeeld*';
 
             const embed = createEmbed({
                 title: definition.word,
@@ -66,17 +66,17 @@ export default {
             .setURL(definition.permalink)
             .addFields(
                 {
-                    name: 'Example',
+                    name: 'Voorbeeld',
                     value: formattedExample,
                     inline: false
                 },
                 {
-                    name: 'Stats',
+                    name: 'Statistieken',
                     value: `${definition.thumbs_up.toLocaleString()} • ${definition.thumbs_down.toLocaleString()}`,
                     inline: true
                 },
                 {
-                    name: 'Author',
+                    name: 'Auteur',
                     value: definition.author || 'Anonymous',
                     inline: true
                 }
@@ -107,9 +107,9 @@ export default {
             });
 
             if (error.response?.status === 404 || !error.response) {
-                await replyUserError(interaction, { type: ErrorTypes.USER_INPUT, message: `No definitions found for "${interaction.options.getString('term')}" on Urban Dictionary.` });
+                await replyUserError(interaction, { type: ErrorTypes.USER_INPUT, message: `Geen definities gevonden voor "${interaction.options.getString('term')}" op Urban Dictionary.` });
             } else if (error.response?.status === 429) {
-                await replyUserError(interaction, { type: ErrorTypes.RATE_LIMIT, message: 'Too many requests to Urban Dictionary. Please try again in a few minutes.' });
+                await replyUserError(interaction, { type: ErrorTypes.RATE_LIMIT, message: 'Te veel verzoeken aan Urban Dictionary. Probeer het over een paar minuten opnieuw.' });
             } else {
                 await handleInteractionError(interaction, error, {
                     commandName: 'urban',

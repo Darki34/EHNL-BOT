@@ -13,7 +13,7 @@ export default {
         if (next5.length === 0) {
             const embed = new EmbedBuilder()
                 .setColor(0xFF0000)
-                .setTitle('No Birthdays Found')
+                .setTitle('Geen verjaardagen gevonden')
                 .setDescription('Er zijn nog geen verjaardagen ingesteld. Gebruik `/birthday set` om er een toe te voegen!');
             return await InteractionHelper.safeEditReply(interaction, {
                 embeds: [embed]
@@ -42,14 +42,14 @@ export default {
         if (displayIndex === 0) {
             const embed = new EmbedBuilder()
                 .setColor(0xFF0000)
-                .setTitle('No Upcoming Birthdays')
+                .setTitle('Geen aankomende verjaardagen')
                 .setDescription('Geen aankomende verjaardagen gevonden voor de huidige leden.');
             return await InteractionHelper.safeEditReply(interaction, {
                 embeds: [embed]
             });
         }
 
-        let birthdayList = `🎂 **Next 5 Upcoming Birthdays**\n\nHere are the next 5 birthdays in ${interaction.guild.name}:\n\n`;
+        let birthdayList = `🎂 **De 5 eerstvolgende verjaardagen**\n\nDit zijn de 5 eerstvolgende verjaardagen in ${interaction.guild.name}:\n\n`;
         displayIndex = 0;
         for (const birthday of next5) {
             const member = await interaction.guild.members.fetch(birthday.userId).catch(() => null);
@@ -70,11 +70,11 @@ export default {
             birthdayList += `${displayIndex}. **${member.displayName}**\n<@${birthday.userId}>\n📅 **Date:** ${birthday.monthName} ${birthday.day}\n⏰ **Time:** ${timeUntil}\n\n`;
         }
 
-        birthdayList += `Use /birthday set to add your birthday!`;
+        birthdayList += `Gebruik /birthday set om je verjaardag toe te voegen!`;
 
         const embed = new EmbedBuilder()
             .setColor(0x00FF00)
-            .setTitle('Next 5 Upcoming Birthdays')
+            .setTitle('De 5 eerstvolgende verjaardagen')
             .setDescription(birthdayList);
 
         await InteractionHelper.safeEditReply(interaction, {

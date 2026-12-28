@@ -6,7 +6,7 @@ import { logger } from '../../../utils/logger.js';
 
 import { replyUserError, ErrorTypes } from '../../../utils/errorHandler.js';
 const DESTINATION_LABELS = {
-  audit: 'Audit Log',
+  audit: 'Auditlog',
   applications: 'Applications',
   reports: 'Reports',
 };
@@ -16,7 +16,7 @@ export default {
   async execute(interaction, config, client) {
     try {
       if (!interaction.member.permissions.has(PermissionsBitField.Flags.ManageGuild)) {
-        return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'You need **Manage Server** permissions to configure logging channels.' });
+        return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'Je hebt **Server beheren** nodig om logkanalen in te stellen.' });
       }
 
       await InteractionHelper.safeDefer(interaction, { ephemeral: true });
@@ -29,32 +29,32 @@ export default {
         await setLogChannel(client, interaction.guildId, destination, null);
         return InteractionHelper.safeEditReply(interaction, {
           embeds: [successEmbed(
-            'Channel Cleared',
-            `The **${DESTINATION_LABELS[destination]}** channel has been removed.`,
+            'Kanaal gewist',
+            `Het kanaal **${DESTINATION_LABELS[destination]}** is verwijderd.`,
           )],
         });
       }
 
       if (!channel || channel.type !== ChannelType.GuildText) {
-        return await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'Please provide a valid text channel.' });
+        return await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'Geef een geldig tekstkanaal op.' });
       }
 
       const botPerms = channel.permissionsFor(interaction.guild.members.me);
       if (!botPerms?.has(['ViewChannel', 'SendMessages', 'EmbedLinks'])) {
-        return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: `I need **View Channel**, **Send Messages**, and **Embed Links** in ${channel}.` });
+        return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: `Ik heb **Kanaal bekijken**, **Berichten sturen** en **Links insluiten** nodig in ${channel}.` });
       }
 
       await setLogChannel(client, interaction.guildId, destination, channel.id);
 
       return InteractionHelper.safeEditReply(interaction, {
         embeds: [successEmbed(
-          'Channel Updated',
-          `**${DESTINATION_LABELS[destination]}** logs will be sent to ${channel}.\nUse \`/logging dashboard\` to toggle event categories.`,
+          'Kanaal bijgewerkt',
+          `Logs van **${DESTINATION_LABELS[destination]}** gaan naar ${channel}.\nZet categorieën aan of uit met \`/logging dashboard\`.`,
         )],
       });
     } catch (error) {
       logger.error('logging_channel error:', error);
-      await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Failed to update the log channel.' });
+      await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Logkanaal bijwerken mislukt.' });
     }
   },
 };

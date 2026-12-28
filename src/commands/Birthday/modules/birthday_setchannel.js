@@ -8,7 +8,7 @@ export default {
         if (!interaction.member.permissions.has(PermissionsBitField.Flags.ManageGuild)) {
             const embed = new EmbedBuilder()
                 .setColor(0xFF0000)
-                .setTitle('Permission Denied')
+                .setTitle('Geen toestemming')
                 .setDescription('Je hebt **Server beheren** nodig om het verjaardagskanaal in te stellen.');
             return InteractionHelper.safeReply(interaction, {
                 embeds: [embed],
@@ -26,7 +26,7 @@ export default {
                 await setGuildConfig(client, guildId, guildConfig);
                 const embed = new EmbedBuilder()
                     .setColor(0x00FF00)
-                    .setTitle('Birthday Announcements Enabled')
+                    .setTitle('Verjaardagsberichten ingeschakeld')
                     .setDescription(`Verjaardagsberichten worden nu geplaatst in ${channel}.`);
                 return InteractionHelper.safeReply(interaction, {
                     embeds: [embed],
@@ -37,7 +37,7 @@ export default {
                 await setGuildConfig(client, guildId, guildConfig);
                 const embed = new EmbedBuilder()
                     .setColor(0xFFFF00)
-                    .setTitle('Birthday Announcements Disabled')
+                    .setTitle('Verjaardagsberichten uitgeschakeld')
                     .setDescription('Geen kanaal opgegeven: verjaardagsberichten zijn uitgeschakeld.');
                 return InteractionHelper.safeReply(interaction, {
                     embeds: [embed],
@@ -48,7 +48,7 @@ export default {
             logger.error('birthday_setchannel error:', error);
             const embed = new EmbedBuilder()
                 .setColor(0xFF0000)
-                .setTitle('⚠️ Configuration Error')
+                .setTitle('⚠️ Configuratiefout')
                 .setDescription('Kon het verjaardagskanaal niet opslaan.');
             return InteractionHelper.safeReply(interaction, {
                 embeds: [embed],

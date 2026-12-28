@@ -40,18 +40,18 @@ export default {
 
             if (!item) {
                 throw createError(
-                    `Item ${itemId} not found`,
+                    `Item ${itemId} niet gevonden`,
                     ErrorTypes.VALIDATION,
-                    `The item ID \`${itemId}\` does not exist in the shop.`,
+                    `Het item-ID \`${itemId}\` bestaat niet in de winkel.`,
                     { itemId }
                 );
             }
 
             if (quantity < 1) {
                 throw createError(
-                    "Invalid quantity",
+                    "Ongeldig aantal",
                     ErrorTypes.VALIDATION,
-                    "You must purchase a quantity of 1 or more.",
+                    "Je moet minstens 1 kopen.",
                     { quantity }
                 );
             }
@@ -65,9 +65,9 @@ export default {
 
             if (userData.wallet < totalCost) {
                 throw createError(
-                    "Insufficient funds",
+                    "Niet genoeg geld",
                     ErrorTypes.VALIDATION,
-                    `You need **$${totalCost.toLocaleString()}** to purchase ${quantity}x **${item.name}**, but you only have **$${userData.wallet.toLocaleString()}** in cash.`,
+                    `Je hebt **$${totalCost.toLocaleString()}** nodig voor ${quantity}x **${item.name}**, maar je hebt maar **$${userData.wallet.toLocaleString()}** contant.`,
                     { required: totalCost, current: userData.wallet, itemId, quantity }
                 );
             }
@@ -75,25 +75,25 @@ export default {
             if (item.type === "role" && itemId === "premium_role") {
                 if (!PREMIUM_ROLE_ID) {
                     throw createError(
-                        "Premium role not configured",
+                        "Premium-rol niet ingesteld",
                         ErrorTypes.CONFIGURATION,
-                        "The **Premium Shop Role** has not been configured by a server administrator yet.",
+                        "Een beheerder heeft de **Premium-winkelrol** nog niet ingesteld.",
                         { itemId }
                     );
                 }
                 if (interaction.member.roles.cache.has(PREMIUM_ROLE_ID)) {
                     throw createError(
-                        "Role already owned",
+                        "Je hebt deze rol al",
                         ErrorTypes.VALIDATION,
-                        `You already have the **${item.name}** role.`,
+                        `Je hebt de rol **${item.name}** al.`,
                         { itemId, roleId: PREMIUM_ROLE_ID }
                     );
                 }
                 if (quantity > 1) {
                     throw createError(
-                        "Invalid quantity for role",
+                        "Ongeldig aantal voor rol",
                         ErrorTypes.VALIDATION,
-                        `You can only purchase the **${item.name}** role once.`,
+                        `Je kunt de rol **${item.name}** maar één keer kopen.`,
                         { itemId, quantity }
                     );
                 }
@@ -101,7 +101,7 @@ export default {
 
             userData.wallet -= totalCost;
 
-            let successDescription = `You successfully purchased ${quantity}x **${item.name}** for **$${totalCost.toLocaleString()}**!`;
+            let successDescription = `Je hebt ${quantity}x **${item.name}** gekocht voor **$${totalCost.toLocaleString()}**!`;
 
             if (item.type === "role" && itemId === "premium_role") {
                 const member = interaction.member;
@@ -110,9 +110,9 @@ export default {
 
                 if (!role) {
                     throw createError(
-                        "Role not found",
+                        "Rol niet gevonden",
                         ErrorTypes.CONFIGURATION,
-                        "The configured premium role no longer exists in this guild.",
+                        "De ingestelde premium-rol bestaat niet meer in deze server.",
                         { roleId: PREMIUM_ROLE_ID }
                     );
                 }
@@ -120,37 +120,37 @@ export default {
                 try {
                     await member.roles.add(
                         role,
-                        `Purchased role: ${item.name}`,
+                        `Rol gekocht: ${item.name}`,
                     );
-                    successDescription += `\n\n**👑 The role ${role.toString()} has been granted to you!**`;
+                    successDescription += `\n\n**👑 Je hebt de rol ${role.toString()} gekregen!**`;
                 } catch (roleError) {
                     userData.wallet += totalCost;
                     await setEconomyData(client, guildId, userId, userData);
                     throw createError(
-                        "Role assignment failed",
+                        "Rol geven mislukt",
                         ErrorTypes.DISCORD_API,
-                        "Successfully deducted money, but failed to grant the role. Your cash has been refunded.",
+                        "Het geld is afgeschreven, maar de rol geven mislukte. Je geld is teruggestort.",
                         { roleId: PREMIUM_ROLE_ID, originalError: roleError.message }
                     );
                 }
             } else if (item.type === "upgrade") {
                 userData.upgrades[itemId] = true;
-                successDescription += `\n\n**✨ Your upgrade is now active!**`;
+                successDescription += `\n\n**✨ Je upgrade is nu actief!**`;
             } else if (item.type === "consumable" || item.type === "tool") {
                 userData.inventory[itemId] =
                     (userData.inventory[itemId] || 0) + quantity;
                 if (item.type === "tool") {
-                    successDescription += `\n\n**🛠️ ${item.name} added to your inventory!**`;
+                    successDescription += `\n\n**🛠️ ${item.name} is aan je inventaris toegevoegd!**`;
                 }
             }
 
             await setEconomyData(client, guildId, userId, userData);
 
             const embed = successEmbed(
-                "💰 Purchase Successful",
+                "💰 Aankoop gelukt",
                 successDescription,
             ).addFields({
-                name: "New Balance",
+                name: "Nieuw saldo",
                 value: `$${userData.wallet.toLocaleString()}`,
                 inline: true,
             });

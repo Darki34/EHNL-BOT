@@ -37,7 +37,7 @@ export default {
     const channel = interaction.channel;
 
     if (amount < 1 || amount > 100)
-      return await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'Please specify a number between 1 and 100.' });
+      return await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'Geef een getal van 1 tot 100 op.' });
 
     try {
       const fetched = await channel.messages.fetch({ limit: amount });
@@ -48,10 +48,10 @@ export default {
         client,
         guild: interaction.guild,
         event: {
-          action: "Messages Purged",
+          action: "Berichten gewist",
           target: `${channel} (${deletedCount} messages)`,
           executor: `${interaction.user.tag} (${interaction.user.id})`,
-          reason: `Deleted ${deletedCount} messages`,
+          reason: `${deletedCount} berichten verwijderd`,
           metadata: {
             channelId: channel.id,
             messageCount: deletedCount,
@@ -64,8 +64,8 @@ export default {
       await InteractionHelper.safeEditReply(interaction, {
         embeds: [
           successEmbed(
-            "Messages Purged",
-            `Deleted ${deletedCount} messages in ${channel}.`,
+            "Berichten gewist",
+            `${deletedCount} berichten verwijderd in ${channel}.`,
           ),
         ],
         flags: MessageFlags.Ephemeral,
@@ -78,7 +78,7 @@ export default {
       }, 3000);
     } catch (error) {
       logger.error('Purge command error:', error);
-      await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'An unexpected error occurred during message deletion. Note: Messages older than 14 days cannot be bulk deleted.' });
+      await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Er ging onverwacht iets mis bij het verwijderen. Berichten ouder dan 14 dagen kunnen niet in bulk worden gewist.' });
     }
   }
 };

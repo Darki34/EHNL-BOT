@@ -58,12 +58,12 @@ export const addXp = wrapServiceBoundary(async function addXp(client, guild, mem
           guildId: guild.id,
           eventType: EVENT_TYPES.LEVELING_LEVELUP,
           data: {
-            title: 'Level Up',
+            title: 'Level omhoog',
             lines: [
               formatLogLine('Member', `${member.user.tag} (\`${member.user.id}\`)`),
-              formatLogLine('New Level', levelData.level.toString()),
-              formatLogLine('Levels Gained', (levelData.level - initialLevel).toString()),
-              formatLogLine('Total XP', levelData.totalXp.toString()),
+              formatLogLine('Nieuw level', levelData.level.toString()),
+              formatLogLine('Levels erbij', (levelData.level - initialLevel).toString()),
+              formatLogLine('Totale XP', levelData.totalXp.toString()),
             ],
             userId: member.user.id,
           },
@@ -86,7 +86,7 @@ export const addXp = wrapServiceBoundary(async function addXp(client, guild, mem
 }, {
   service: 'xpSystem',
   operation: 'addXp',
-  userMessage: 'Failed to award XP. Please try again.',
+  userMessage: 'XP toekennen mislukt. Probeer het opnieuw.',
 });
 
 async function awardRoleReward(guild, member, roleId, level) {

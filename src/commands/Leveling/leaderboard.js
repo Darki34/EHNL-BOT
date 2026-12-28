@@ -32,14 +32,14 @@ export default {
 
     if (leaderboard.length === 0) {
       throw new TitanBotError(
-        'No leaderboard data found',
+        'Geen ranglijstgegevens gevonden',
         ErrorTypes.DATABASE,
-        'No level data found yet. Start chatting to gain XP!'
+        'Nog geen levelgegevens. Begin met chatten om XP te verdienen!'
       );
     }
 
     const embed = new EmbedBuilder()
-      .setTitle('Level Leaderboard')
+      .setTitle('Level-ranglijst')
       .setColor('#2ecc71')
       .setDescription("De 10 actiefste leden van deze server:")
       .setTimestamp();
@@ -59,13 +59,13 @@ export default {
 
           return `${rankPrefix} ${userMention} - Level ${user.level} (${user.xp}/${xpForNextLevel} XP)`;
         } catch {
-          return `**${index + 1}.** Error loading user ${user.userId}`;
+          return `**${index + 1}.** Fout bij laden van gebruiker ${user.userId}`;
         }
       })
     );
 
     embed.addFields({
-      name: 'Rankings',
+      name: 'Ranglijst',
       value: leaderboardText.join('\n')
     });
 

@@ -114,13 +114,13 @@ const wipedataConfirmHandler = {
       }
 
       const successMessage =
-        `✅ **Your data has been successfully wiped!**\n\n` +
-        `**Records Deleted:** ${deletedCount}\n\n` +
-        `Your account has been reset to default values. You can now start fresh!\n\n` +
-        `*All your economy balance, levels, items, and personal data have been removed.*`;
+        `✅ **Je gegevens zijn gewist!**\n\n` +
+        `**Verwijderde records:** ${deletedCount}\n\n` +
+        `Je account staat weer op de standaardwaarden. Je kunt opnieuw beginnen!\n\n` +
+        `*Al je saldo, levels, items en persoonlijke gegevens zijn verwijderd.*`;
 
       await interaction.editReply({
-        embeds: [successEmbed('Data Wipe Complete', successMessage)],
+        embeds: [successEmbed('Gegevens gewist', successMessage)],
         components: []
       });
 
@@ -132,7 +132,7 @@ const wipedataConfirmHandler = {
     } catch (error) {
       logger.error('Wipedata confirm button handler error:', error);
       
-      await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'An error occurred while wiping your data. Please try again later or contact support.' });
+      await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Er ging iets mis bij het wissen van je gegevens. Probeer het later opnieuw of neem contact op met support.' });
     }
   }
 };
@@ -144,8 +144,8 @@ const wipedataCancelHandler = {
       await interaction.update({
         embeds: [
           createEmbed({
-            title: '❌ Data Wipe Cancelled',
-            description: 'Your data has been preserved. Your account remains unchanged.',
+            title: '❌ Wissen geannuleerd',
+            description: 'Je gegevens zijn bewaard. Er is niets aan je account veranderd.',
             color: 'info'
           })
         ],
@@ -157,7 +157,7 @@ const wipedataCancelHandler = {
       logger.error('Wipedata cancel button handler error:', error);
       
       if (!interaction.replied && !interaction.deferred) {
-        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Could not cancel data wipe.' });
+        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Kon het wissen niet annuleren.' });
       }
     }
   }

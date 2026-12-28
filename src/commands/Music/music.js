@@ -48,9 +48,9 @@ export default {
                         .setDescription('Herhaalmodus')
                         .setRequired(true)
                         .addChoices(
-                            { name: 'Off', value: 'none' },
-                            { name: 'Track', value: 'track' },
-                            { name: 'Queue', value: 'queue' },
+                            { name: 'Uit', value: 'none' },
+                            { name: 'Nummer', value: 'track' },
+                            { name: 'Wachtrij', value: 'queue' },
                         ),
                 ),
         )
@@ -181,7 +181,7 @@ export default {
             }
             default:
                 await InteractionHelper.safeEditReply(interaction, {
-                    content: 'Unknown music subcommand.',
+                    content: 'Onbekend muziekcommando.',
                 });
         }
     },
