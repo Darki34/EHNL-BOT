@@ -18,6 +18,7 @@ import {
   isValidCountingMessage,
   recordCorrectCount,
 } from '../services/countingGameService.js';
+import { checkMessage } from '../services/securityService.js';
 import { askAI } from '../services/aiService.js';
 
 const MESSAGE_XP_RATE_LIMIT_ATTEMPTS = 12;
@@ -30,6 +31,12 @@ export default {
       if (message.author.bot || !message.guild) return;
 
       logger.debug(`Message received from ${message.author.tag}: ${message.content}`);
+
+      const blocked = await checkMessage(message, client).catch((error) => {
+        logger.error('Security check failed:', error);
+        return false;
+      });
+      if (blocked) return;
 
       const countingProcessed = await handleCountingGame(message, client);
       if (countingProcessed) {

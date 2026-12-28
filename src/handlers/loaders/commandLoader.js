@@ -131,6 +131,9 @@ function collectCommandPayloads(client) {
             continue;
         }
 
+        // Registered per server (guildCommandService): the global limit is full.
+        if (command.guildScoped) continue;
+
         const commandName = command.data.name;
         logger.debug(`Processing command for registration: ${commandName}`);
 
