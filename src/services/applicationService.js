@@ -66,36 +66,16 @@ class ApplicationService {
                 );
             }
 
-            if (sanitizedAnswer.trim().length < 10) {
-                throw createError(
-                    'Answer too short',
-                    ErrorTypes.VALIDATION,
-                    'Geef een inhoudelijk antwoord (minstens 10 tekens).',
-                    { length: sanitizedAnswer.length }
-                );
-            }
         }
 
         return true;
     }
 
-    static checkApplicationCooldown(userId) {
-        const now = Date.now();
-        const cooldownKey = `submit_${userId}`;
-        const lastSubmit = applicationCooldowns.get(cooldownKey);
-
-        if (lastSubmit && now - lastSubmit < APPLICATION_SUBMIT_COOLDOWN) {
-            const remainingTime = Math.ceil((APPLICATION_SUBMIT_COOLDOWN - (now - lastSubmit)) / 1000);
-            throw createError(
-                'Application submission on cooldown',
-                ErrorTypes.RATE_LIMIT,
-                `Wacht ${Math.ceil(remainingTime / 60)} minuut/minuten voor je weer solliciteert.`,
-                { remainingTime, userId }
-            );
-        }
-
-        applicationCooldowns.set(cooldownKey, now);
-        return true;
+    /** When this member may apply again, or null when they may now. */
+    static cooldownEndsAt(guildId, userId) {
+        const last = applicationCooldowns.get(`${guildId}:${userId}`);
+        const endsAt = last ? last + APPLICATION_SUBMIT_COOLDOWN : 0;
+        return endsAt > Date.now() ? endsAt : null;
     }
 
     static async checkManagerPermission(client, guildId, member) {
@@ -123,7 +103,15 @@ class ApplicationService {
             
             this.validateApplicationSubmission(data);
 
-            this.checkApplicationCooldown(data.userId);
+            const readyAt = this.cooldownEndsAt(data.guildId, data.userId);
+            if (readyAt) {
+                throw createError(
+                    'Application submission on cooldown',
+                    ErrorTypes.RATE_LIMIT,
+                    `Je kunt <t:${Math.ceil(readyAt / 1000)}:R> weer solliciteren.`,
+                    { userId: data.userId }
+                );
+            }
 
             const settings = await getApplicationSettings(client, data.guildId);
             if (!settings.enabled) {
@@ -156,6 +144,8 @@ class ApplicationService {
             };
 
             const application = await createApplication(client, sanitizedData);
+            // Only a submission that was saved starts the waiting period.
+            applicationCooldowns.set(`${data.guildId}:${data.userId}`, Date.now());
 
             logger.info('Application submitted', {
                 applicationId: application.id,

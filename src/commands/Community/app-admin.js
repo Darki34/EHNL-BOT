@@ -18,13 +18,16 @@ import {
 } from '../../utils/database.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
 import appDashboard from './modules/app_dashboard.js';
+import { MAX_PANEL_APPLICATIONS, buildPanel, getOpenApplications } from '../../services/applicationPanelService.js';
+import { getGuildConfig } from '../../services/config/guildConfig.js';
+import { resolveApplicationLogChannel } from '../../services/loggingService.js';
 
 function getApplicationStatusPresentation(statusValue) {
     const normalized = typeof statusValue === 'string' ? statusValue.trim().toLowerCase() : 'unknown';
     const statusLabel =
         normalized === 'pending' ? 'Bezig' :
-        normalized === 'approved' ? 'Accepted' :
-        normalized === 'denied' ? 'Denied' :
+        normalized === 'approved' ? 'Aangenomen' :
+        normalized === 'denied' ? 'Afgewezen' :
         'Onbekend';
     const statusEmoji =
         normalized === 'pending' ? '🟡' :
@@ -44,6 +47,23 @@ export default {
         subcommand
             .setName("setup")
             .setDescription("Stel een nieuwe sollicitatie in")
+    )
+    .addSubcommand((subcommand) =>
+        subcommand
+            .setName("panel")
+            .setDescription("Zet een sollicitatiepaneel neer met knoppen")
+            .addChannelOption((option) =>
+                option
+                    .setName("beoordeelkanaal")
+                    .setDescription("Staffkanaal waar sollicitaties binnenkomen")
+                    .addChannelTypes(ChannelType.GuildText),
+            )
+            .addStringOption((option) =>
+                option.setName("titel").setDescription("Eigen titel voor het paneel").setMaxLength(200),
+            )
+            .addStringOption((option) =>
+                option.setName("tekst").setDescription("Eigen introductietekst").setMaxLength(1500),
+            ),
     )
     .addSubcommand((subcommand) =>
         subcommand
@@ -123,6 +143,8 @@ export default {
 
         if (subcommand === "setup") {
             await handleSetup(interaction);
+        } else if (subcommand === "panel") {
+            await handlePanel(interaction);
         } else if (subcommand === "review") {
             await handleReview(interaction);
         } else if (subcommand === "list") {
@@ -270,6 +292,48 @@ async function handleSetup(interaction) {
     }, 500);
 }
 
+async function handlePanel(interaction) {
+    const fail = (message) => replyUserError(interaction, { type: ErrorTypes.CONFIGURATION, message });
+    if (interaction._isPrefixCommand) return await fail('Gebruik `/app-admin panel`.');
+
+    const { client, guild, channel, options } = interaction;
+    const applications = await getOpenApplications(client, guild);
+    if (!applications.length) return await fail('Er zijn nog geen open sollicitaties. Maak er eerst een met `/app-admin setup`.');
+    if (applications.length > MAX_PANEL_APPLICATIONS) {
+        return await fail(`Een paneel heeft plaats voor ${MAX_PANEL_APPLICATIONS} sollicitaties. Zet er een paar uit in het dashboard.`);
+    }
+
+    const settings = await getApplicationSettings(client, guild.id);
+    const chosen = options.getChannel('beoordeelkanaal');
+    const guildConfig = await getGuildConfig(client, guild.id);
+    const reviewId = chosen?.id ?? resolveApplicationLogChannel(guildConfig, {}, settings);
+    const review = reviewId ? await guild.channels.fetch(reviewId).catch(() => null) : null;
+    if (!review) return await fail('Kies een `beoordeelkanaal` waar de sollicitaties binnenkomen.');
+
+    const needed = [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.EmbedLinks];
+    for (const target of [channel, review]) {
+        if (!target.permissionsFor(guild.members.me)?.has(needed)) {
+            return await fail(`Ik heb **Kanaal bekijken**, **Berichten sturen** en **Links insluiten** nodig in ${target}.`);
+        }
+    }
+
+    await ApplicationService.updateSettings(client, guild.id, {
+        enabled: true,
+        ...(chosen ? { logChannelId: chosen.id } : {}),
+    });
+    await channel.send(buildPanel(applications, { title: options.getString('titel'), text: options.getString('tekst') }));
+
+    const tooHigh = applications.filter((app) => guild.roles.cache.get(app.roleId).position >= guild.members.me.roles.highest.position);
+    await InteractionHelper.safeEditReply(interaction, {
+        embeds: [successEmbed('Paneel geplaatst', [
+            `Sollicitaties komen binnen in ${review}.`,
+            ...(chosen && resolveApplicationLogChannel(guildConfig, {}, { logChannelId: chosen.id }) !== chosen.id
+                ? [`Let op: het logkanaal voor sollicitaties (<#${guildConfig.logging.channels.applications}>) gaat voor.`] : []),
+            ...(tooHigh.length ? [`Let op: deze rollen staan boven de mijne, ik kan ze niet geven: ${tooHigh.map((app) => app.name).join(', ')}.`] : []),
+        ].join('\n'))],
+    });
+}
+
 async function handleReview(interaction) {
     const appId = interaction.options.getString("id");
 
@@ -334,7 +398,7 @@ async function handleReview(interaction) {
 
         const reasonModal = new ModalBuilder()
             .setCustomId(`app_review_reason_${appId}_${isApprove ? 'approve' : 'deny'}`)
-            .setTitle(`${isApprove ? 'Approve' : 'Deny'} Application - Reason`);
+            .setTitle(`${isApprove ? 'Aannemen' : 'Afwijzen'}: toelichting`);
 
         reasonModal.addComponents(
             new ActionRowBuilder().addComponents(
@@ -380,9 +444,9 @@ async function handleReview(interaction) {
                 const statusColor = getApplicationStatusColor(status);
                 const reviewStatus = getApplicationStatusPresentation(status);
                 const dmEmbed = createEmbed({
-                    title: `${reviewStatus.statusEmoji} Application ${reviewStatus.statusLabel}`,
-                    description: `Je sollicitatie voor **${application.roleName}** is **${status}**\n` +
-                        `**Note:** ${reason}\n\n` +
+                    title: `${reviewStatus.statusEmoji} Sollicitatie: ${reviewStatus.statusLabel}`,
+                    description: `Je sollicitatie voor **${application.roleName}** is **${reviewStatus.statusLabel.toLowerCase()}**\n` +
+                        `**Toelichting:** ${reason}\n\n` +
                         `Gebruik \`/apply status id:${appId}\` voor details.`
                 }).setColor(statusColor);
 
@@ -451,8 +515,8 @@ async function handleReview(interaction) {
             await reasonSubmit.reply({
                 embeds: [
                     successEmbed(
-                        `Sollicitatie ${status}`,
-                        `De sollicitatie is **${status}**.`,
+                        'Sollicitatie beoordeeld',
+                        `De sollicitatie is **${getApplicationStatusPresentation(status).statusLabel.toLowerCase()}**.`,
                     ),
                 ],
                 flags: ["Ephemeral"],
@@ -570,7 +634,7 @@ async function handleList(interaction) {
             value:
                 `**ID:** \`${app.id}\`\n` +
                 `**Status:** ${statusView.statusEmoji} ${statusView.statusLabel}\n` +
-                `**Date:** ${createdAtDisplay}`,
+                `**Datum:** ${createdAtDisplay}`,
             inline: true,
         });
     });
