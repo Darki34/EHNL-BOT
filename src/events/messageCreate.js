@@ -18,6 +18,7 @@ import {
   isValidCountingMessage,
   recordCorrectCount,
 } from '../services/countingGameService.js';
+import { askAI } from '../services/aiService.js';
 
 const MESSAGE_XP_RATE_LIMIT_ATTEMPTS = 12;
 const MESSAGE_XP_RATE_LIMIT_WINDOW_MS = 10000;
@@ -36,6 +37,9 @@ export default {
       }
 
       await handlePrefixCommand(message, client);
+
+      // Not awaited, so a slow AI answer does not delay XP.
+      handleAIMention(message, client);
 
       await handleLeveling(message, client);
     } catch (error) {
@@ -143,6 +147,33 @@ async function handlePrefixCommand(message, client) {
     await executePrefixCommand(command, message, args, client, prefix, guildConfig);
   } catch (error) {
     logger.error('Error handling prefix command:', error);
+  }
+}
+
+async function handleAIMention(message, client) {
+  try {
+    // Direct mentions and replies to the bot only, never @everyone or role pings.
+    if (!message.mentions.users.has(client.user.id)) return;
+
+    const prompt = message.content.replace(new RegExp(`<@!?${client.user.id}>`, 'g'), '').trim();
+    if (!prompt) return;
+
+    const guildConfig = await getGuildConfig(client, message.guild.id);
+    if (parsePrefixCommand(message.content, guildConfig?.prefix || getCommandPrefix())) return;
+    if (isMaintenanceMode() && !isBotOwner(message.author.id)) return;
+    if (!isCommandCategoryEnabled('Utility')) return;
+    if (!(await isCommandEnabled(client, message.guild.id, 'ask', 'Utility'))) return;
+
+    await message.channel.sendTyping().catch(() => {});
+    const content = await askAI({
+      guildId: message.guild.id,
+      channelId: message.channel.id,
+      userId: message.author.id,
+      prompt,
+    });
+    await message.reply({ content, allowedMentions: { parse: [], repliedUser: true } });
+  } catch (error) {
+    logger.error('Error handling AI mention:', error);
   }
 }
 
