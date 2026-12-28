@@ -1,12 +1,11 @@
-import { getColor, getDefaultApplicationQuestions } from '../../config/bot.js';
-import { SlashCommandBuilder, ActionRowBuilder, ModalBuilder, TextInputBuilder, TextInputStyle } from 'discord.js';
+import { SlashCommandBuilder } from 'discord.js';
 import { createEmbed, successEmbed } from '../../utils/embeds.js';
 import { logger } from '../../utils/logger.js';
 import { handleInteractionError, withErrorHandling, createError, ErrorTypes, replyUserError } from '../../utils/errorHandler.js';
 import ApplicationService from '../../services/applicationService.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
-import { logEvent, EVENT_TYPES, resolveApplicationLogChannel } from '../../services/loggingService.js';
-import { formatLogLine, resolveUserAuthor } from '../../utils/logging/logEmbeds.js';
+import { resolveApplicationLogChannel } from '../../services/loggingService.js';
+import { buildApplicationModal, buildReviewMessage, findBlocker, getQuestions } from '../../services/applicationPanelService.js';
 import { getGuildConfig } from '../../services/config/guildConfig.js';
 import { 
     getApplicationSettings, 
@@ -22,8 +21,8 @@ function getApplicationStatusPresentation(statusValue) {
     const normalized = typeof statusValue === 'string' ? statusValue.trim().toLowerCase() : 'unknown';
     const statusLabel =
         normalized === 'pending' ? 'Bezig' :
-        normalized === 'approved' ? 'Accepted' :
-        normalized === 'denied' ? 'Denied' :
+        normalized === 'approved' ? 'Aangenomen' :
+        normalized === 'denied' ? 'Afgewezen' :
         'Onbekend';
     const statusEmoji =
         normalized === 'pending' ? '🟡' :
@@ -134,14 +133,10 @@ export async function handleApplicationModal(interaction) {
         return await replyUserError(interaction, { type: ErrorTypes.USER_INPUT, message: 'Rol niet gevonden.' });
     }
     
-    const answers = [];
-    const settings = await getApplicationSettings(interaction.client, interaction.guild.id);
+    await InteractionHelper.safeDefer(interaction, { flags: ["Ephemeral"] });
 
-    let questions = settings.questions?.length ? settings.questions : getDefaultApplicationQuestions();
-    const roleSettings = await getApplicationRoleSettings(interaction.client, interaction.guild.id, roleId);
-    if (roleSettings.questions && roleSettings.questions.length > 0) {
-        questions = roleSettings.questions;
-    }
+    const answers = [];
+    const questions = await getQuestions(interaction.client, interaction.guild.id, roleId);
     
     for (let i = 0; i < questions.length; i++) {
         const answer = interaction.fields.getTextInputValue(`q${i}`);
@@ -178,25 +173,13 @@ export async function handleApplicationModal(interaction) {
         const logChannelId = resolveApplicationLogChannel(guildConfig, roleSettings, settings);
 
         if (logChannelId) {
-            const logMessage = await logEvent({
-                client: interaction.client,
-                guildId: interaction.guild.id,
-                eventType: EVENT_TYPES.APPLICATION_SUBMIT,
-                channelId: logChannelId,
-                data: {
-                    title: 'Sollicitatie ingediend',
-                    lines: [
-                        formatLogLine('Applicant', `<@${interaction.user.id}> (${interaction.user.tag})`),
-                        formatLogLine('Application', applicationRole.name),
-                        formatLogLine('Role', role.name),
-                        formatLogLine('Sollicitatie-ID', `\`${application.id}\``),
-                    ],
-                    inlineFields: [
-                        { name: 'Status', value: '🟡 Bezig', inline: true },
-                    ],
-                    author: await resolveUserAuthor(interaction.client, interaction.user.id),
-                },
-            });
+            const channel = await interaction.guild.channels.fetch(logChannelId).catch(() => null);
+            const logMessage = channel?.isTextBased()
+                ? await channel.send(buildReviewMessage(application, interaction.member)).catch((error) => {
+                    logger.warn(`Could not post application for review: ${error.message}`);
+                    return null;
+                })
+                : null;
 
             if (logMessage) {
                 await updateApplication(interaction.client, interaction.guild.id, application.id, {
@@ -280,49 +263,13 @@ async function handleSubmit(interaction, settings) {
         return await replyUserError(interaction, { type: ErrorTypes.USER_INPUT, message: 'Gebruik `/apply list` om de beschikbare sollicitaties te zien.' });
     }
 
-    const userApps = await getUserApplications(
-        interaction.client,
-        interaction.guild.id,
-        interaction.user.id,
-    );
-    const pendingApp = userApps.find((app) => app.status === "pending");
-
-    if (pendingApp) {
-        return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Je hebt al een open sollicitatie. Wacht tot die is beoordeeld.' });
+    const blocker = await findBlocker(interaction.client, member, applicationRole);
+    if (blocker) {
+        return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: blocker });
     }
 
-    const role = interaction.guild.roles.cache.get(applicationRole.roleId);
-    if (!role) {
-        return await replyUserError(interaction, { type: ErrorTypes.USER_INPUT, message: 'De rol van deze sollicitatie bestaat niet meer.' });
-    }
-
-    const modal = new ModalBuilder()
-        .setCustomId(`app_modal_${applicationRole.roleId}`)
-        .setTitle(`Sollicitatie voor ${applicationRole.name}`);
-
-    let questions = settings.questions?.length ? settings.questions : getDefaultApplicationQuestions();
-    const roleSettings = await getApplicationRoleSettings(interaction.client, interaction.guild.id, applicationRole.roleId);
-    if (roleSettings.questions && roleSettings.questions.length > 0) {
-        questions = roleSettings.questions;
-    }
-
-    questions.forEach((question, index) => {
-        const input = new TextInputBuilder()
-            .setCustomId(`q${index}`)
-            .setLabel(
-                question.length > 45
-                    ? `${question.substring(0, 42)}...`
-                    : question,
-            )
-            .setStyle(TextInputStyle.Paragraph)
-            .setRequired(true)
-            .setMaxLength(1000);
-
-        const row = new ActionRowBuilder().addComponents(input);
-        modal.addComponents(row);
-    });
-
-    await interaction.showModal(modal);
+    const questions = await getQuestions(interaction.client, interaction.guild.id, applicationRole.roleId);
+    await interaction.showModal(buildApplicationModal(applicationRole, questions));
 }
 
 async function handleStatus(interaction) {
@@ -349,7 +296,7 @@ async function handleStatus(interaction) {
             description:
                 `**Sollicitatie-ID:** \`${application.id}\`\n` +
                 `**Status:** ${statusView.statusEmoji} ${statusView.statusLabel}\n` +
-                `**Submitted:** ${submittedAtDisplay}`
+                `**Ingediend:** ${submittedAtDisplay}`
         });
 
         return InteractionHelper.safeEditReply(interaction, { embeds: [embed], flags: ["Ephemeral"] });
@@ -385,7 +332,7 @@ async function handleStatus(interaction) {
                 value:
                     `**ID:** \`${application.id}\`\n` +
                     `**Status:** ${statusView.statusEmoji} ${statusView.statusLabel}\n` +
-                    `**Submitted:** ${submittedAtDisplay}`,
+                    `**Ingediend:** ${submittedAtDisplay}`,
                 inline: true,
             });
         });
