@@ -15,13 +15,12 @@ export const COUNTER_TYPE_CONFIG = {
   members_only: {
     label: 'Members Only',
     baseName: 'Members',
-    emoji: 'EHNL🇳🇱 LEDEN
-    '
+    emoji: '👤'
   },
   bots: {
     label: 'Bots Only',
     baseName: 'Bots',
-    emoji: 'EHNL🇳🇱 BOTS'
+    emoji: '🤖'
   }
 };
 
