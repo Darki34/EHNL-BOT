@@ -7,6 +7,7 @@ import { logEvent, EVENT_TYPES } from '../services/loggingService.js';
 import { getServerCounters, updateCounter } from '../services/serverstatsService.js';
 import { setBirthday as dbSetBirthday } from '../utils/database.js';
 import { logger } from '../utils/logger.js';
+import { checkJoin } from '../services/securityService.js';
 
 export default {
   name: Events.GuildMemberAdd,
@@ -15,6 +16,8 @@ export default {
   async execute(member) {
     try {
         const { guild, user } = member;
+
+        await checkJoin(member).catch((error) => logger.error('Raid check failed:', error));
         
         const config = await getGuildConfig(member.client, guild.id);
         
