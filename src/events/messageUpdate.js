@@ -16,14 +16,14 @@ export default {
       if (oldMessage.content === newMessage.content) return;
 
       const metaLines = [
-        formatLogLine('Channel', newMessage.channel ? `${newMessage.channel.name} ${newMessage.channel.toString()}` : 'Unknown'),
-        formatLogLine('Message ID', `\`${newMessage.id}\``),
-        formatLogLine('Message author', newMessage.author ? newMessage.author.toString() : 'Unknown'),
-        formatLogLine('Message created', `<t:${Math.floor(newMessage.createdTimestamp / 1000)}:R>`),
+        formatLogLine('Channel', newMessage.channel ? `${newMessage.channel.name} ${newMessage.channel.toString()}` : 'Onbekend'),
+        formatLogLine('Bericht-ID', `\`${newMessage.id}\``),
+        formatLogLine('Auteur van bericht', newMessage.author ? newMessage.author.toString() : 'Onbekend'),
+        formatLogLine('Bericht gemaakt', `<t:${Math.floor(newMessage.createdTimestamp / 1000)}:R>`),
       ];
 
-      const oldContent = oldMessage.content || '*(empty message)*';
-      const newContent = newMessage.content || '*(empty message)*';
+      const oldContent = oldMessage.content || '*(leeg bericht)*';
+      const newContent = newMessage.content || '*(leeg bericht)*';
       const oldContentTruncated = oldContent.length > MAX_LOGGED_EDIT_CONTENT_LENGTH
         ? `${oldContent.substring(0, MAX_LOGGED_EDIT_CONTENT_LENGTH - 3)}...`
         : oldContent;
@@ -36,12 +36,12 @@ export default {
         guildId: newMessage.guild.id,
         eventType: EVENT_TYPES.MESSAGE_EDIT,
         data: {
-          title: 'Message edited',
+          title: 'Bericht bewerkt',
           lines: metaLines,
           quoted: true,
           fields: [
-            { name: 'Before', value: oldContentTruncated, inline: true },
-            { name: 'After', value: newContentTruncated, inline: true },
+            { name: 'Voor', value: oldContentTruncated, inline: true },
+            { name: 'Na', value: newContentTruncated, inline: true },
           ],
           userId: newMessage.author?.id,
           channelId: newMessage.channel.id,

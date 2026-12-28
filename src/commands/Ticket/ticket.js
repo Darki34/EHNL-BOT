@@ -109,7 +109,7 @@ export default {
                 guildId: interaction.guildId,
                 commandName: 'ticket'
             });
-            return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'You need the `Manage Channels` permission for this action.' });
+            return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'Je hebt `Kanalen beheren` nodig voor deze actie.' });
         }
 
         const subcommand = interaction.options.getSubcommand();
@@ -121,7 +121,7 @@ export default {
         if (subcommand === "setup") {
             const existingConfig = await getGuildConfig(client, interaction.guildId);
             if (existingConfig?.ticketPanelChannelId) {
-                return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: `This server already has a ticket system set up (panel in <#${existingConfig.ticketPanelChannelId}>).\n\nOnly one ticket system is supported per server. Use \`/ticket dashboard\` to edit or update the existing setup, or select **Delete System** from the dashboard to remove it and start fresh.` });
+                return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: `Deze server heeft al een ticketsysteem (paneel in <#${existingConfig.ticketPanelChannelId}>).\n\nPer server kan er maar één. Gebruik \`/ticket dashboard\` om het aan te passen, of kies daar **Systeem verwijderen** om opnieuw te beginnen.` });
             }
 
             const panelChannel =
@@ -129,15 +129,15 @@ export default {
             const categoryChannel = interaction.options.getChannel("category");
             const closedCategoryChannel = interaction.options.getChannel("closed_category");
             const staffRole = interaction.options.getRole("staff_role");
-const panelMessage = interaction.options.getString("panel_message") || "Click the button below to create a support ticket.";
+const panelMessage = interaction.options.getString("panel_message") || "Klik op de knop hieronder om een supportticket te maken.";
             const buttonLabel =
                 interaction.options.getString("button_label") ||
-"Create Ticket";
+"Ticket maken";
             const maxTicketsPerUser = interaction.options.getInteger("max_tickets_per_user") || 3;
 const dmOnClose = interaction.options.getBoolean("dm_on_close") !== false;
 
             const setupEmbed = createEmbed({ 
-                title: "Support Tickets", 
+                title: "Supporttickets", 
 description: panelMessage,
                 color: getColor('info')
             });
@@ -183,28 +183,28 @@ description: panelMessage,
                     });
                 }
 
-                let successMessage = `The ticket creation panel has been sent to ${panelChannel}.`;
+                let successMessage = `Het ticketpaneel is naar ${panelChannel} gestuurd.`;
                 
                 if (categoryChannel) {
-                    successMessage += `New tickets will be created in the **${categoryChannel.name}** category.`;
+                    successMessage += `Nieuwe tickets komen in de categorie **${categoryChannel.name}**.`;
                 } else {
-                    successMessage += 'New tickets will be created in a new "Tickets" category.';
+                    successMessage += 'Nieuwe tickets komen in een nieuwe categorie "Tickets".';
                 }
                 
                 if (closedCategoryChannel) {
-                    successMessage += `Closed tickets will be moved to **${closedCategoryChannel.name}**.`;
+                    successMessage += `Gesloten tickets gaan naar **${closedCategoryChannel.name}**.`;
                 }
                 
                 if (staffRole) {
-                    successMessage += `**${staffRole.name}** role will have access to tickets.`;
+                    successMessage += `De rol **${staffRole.name}** krijgt toegang tot tickets.`;
                 }
                 
-                successMessage += `\n\n**Max Tickets Per User:** ${maxTicketsPerUser}\n**DM on Close:** ${dmOnClose ? 'Enabled' : 'Disabled'}`;
+                successMessage += `\n\n**Max. tickets per gebruiker:** ${maxTicketsPerUser}\n**Privébericht bij sluiten:** ${dmOnClose ? 'Aan' : 'Uit'}`;
 
                 await InteractionHelper.safeEditReply(interaction, {
                     embeds: [
                         successEmbed(
-                            "Ticket Panel Set Up",
+                            "Ticketpaneel ingesteld",
                             successMessage,
                         ),
                     ],
@@ -224,45 +224,45 @@ description: panelMessage,
                 });
 
                 const logEmbed = createEmbed({
-                    title: "Ticket System Setup (Configuration Log)",
-                    description: `The ticket panel was set up in ${panelChannel} by ${interaction.user}.`,
+                    title: "Ticketsysteem ingesteld (configuratielog)",
+                    description: `Het ticketpaneel is in ${panelChannel} ingesteld door ${interaction.user}.`,
                     color: getColor('warning')
                 })
                     .addFields(
                         {
-                            name: "Panel Channel",
+                            name: "Paneelkanaal",
                             value: panelChannel.toString(),
                             inline: true,
                         },
                         {
-                            name: "Ticket Category",
+                            name: "Ticketcategorie",
                             value: categoryChannel
                                 ? categoryChannel.toString()
-                                : "None specified.",
+                                : "Niet opgegeven.",
                             inline: true,
                         },
                         {
-                            name: "Closed Category",
+                            name: "Categorie gesloten",
                             value: closedCategoryChannel
                                 ? closedCategoryChannel.toString()
-                                : "None specified.",
+                                : "Niet opgegeven.",
                             inline: true,
                         },
                         {
-                            name: "Staff Role",
+                            name: "Staffrol",
                             value: staffRole
                                 ? staffRole.toString()
-                                : "None specified.",
+                                : "Niet opgegeven.",
                             inline: true,
                         },
                         {
-                            name: "Max Tickets Per User",
+                            name: "Max. tickets per gebruiker",
                             value: maxTicketsPerUser.toString(),
                             inline: true,
                         },
                         {
-                            name: "DM on Close",
-                            value: dmOnClose ? 'Enabled' : 'Disabled',
+                            name: "Privébericht bij sluiten",
+                            value: dmOnClose ? 'Aan' : 'Uit',
                             inline: true,
                         },
                         {
@@ -281,7 +281,7 @@ description: panelMessage,
                     commandName: 'ticket_setup'
                 });
                 if (interaction.deferred || interaction.replied) {
-                    await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Could not send the ticket panel or save configuration. Check the bot\'s permissions (especially the ability to send messages in the target channel) and database connection.' }).catch(err => {
+                    await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Kon het paneel niet sturen of de instellingen niet opslaan. Controleer de rechten van de bot en de databaseverbinding.' }).catch(err => {
                         logger.error('Failed to send error reply', {
                             error: err.message,
                             guildId: interaction.guildId

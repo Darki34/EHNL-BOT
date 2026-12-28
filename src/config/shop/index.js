@@ -4,7 +4,7 @@ import { botConfig } from '../bot.js';
 const { currency } = botConfig.economy;
 
 export const shopConfig = {
-    name: 'TitanBot Shop',
+    name: 'TitanBot Winkel',
     currency: currency.name,
     currencyName: currency.name,
     currencyNamePlural: currency.namePlural || `${currency.name}s`,
@@ -13,29 +13,29 @@ export const shopConfig = {
     categories: [
         {
             id: 'consumables',
-            name: 'Consumables',
-            description: 'One-time use items that provide temporary benefits',
+            name: 'Verbruiksartikelen',
+            description: 'Eenmalige items met een tijdelijk voordeel',
             icon: '🍯',
             itemTypes: ['consumable']
         },
         {
             id: 'upgrades',
             name: 'Upgrades',
-            description: 'Permanent upgrades that enhance your abilities',
+            description: 'Permanente upgrades die je vaardigheden versterken',
             icon: '⚡',
             itemTypes: ['upgrade']
         },
         {
             id: 'tools',
-            name: 'Tools',
-            description: 'Equipment that helps you gather resources more efficiently',
+            name: 'Gereedschap',
+            description: 'Uitrusting waarmee je efficiënter grondstoffen verzamelt',
             icon: '⛏️',
             itemTypes: ['tool']
         },
         {
             id: 'roles',
-            name: 'Roles',
-            description: 'Special roles with unique perks',
+            name: 'Rollen',
+            description: 'Speciale rollen met unieke voordelen',
             icon: '🎭',
             itemTypes: ['role']
         }
@@ -97,7 +97,7 @@ mythic: '#E74C3C'
             enabled: true,
 interval: 86400000,
 announcementChannel: null,
-            message: '🛒 **Shop Restocked!** New items are now available!'
+            message: '🛒 **Winkel aangevuld!** Er zijn nieuwe items!'
         },
         
         sales: {
@@ -106,7 +106,7 @@ announcementChannel: null,
                 {
 day: 0,
 discount: 0.2,
-                    message: '🔥 **Weekend Sale!** 20% off all items!'
+                    message: '🔥 **Weekendactie!** 20% korting op alles!'
                 },
             ]
         }
@@ -155,8 +155,8 @@ export function getCategoryForItem(itemType) {
         cat.itemTypes.includes(itemType)
     ) || {
         id: 'other',
-        name: 'Other',
-        description: 'Miscellaneous items',
+        name: 'Overig',
+        description: 'Diverse items',
         icon: '📦'
     };
 }

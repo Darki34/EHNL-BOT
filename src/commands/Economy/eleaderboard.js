@@ -29,9 +29,9 @@ export default {
 
             if (allKeys.length === 0) {
                 throw createError(
-                    "No economy data found",
+                    "Geen economiegegevens gevonden",
                     ErrorTypes.VALIDATION,
-                    "No economy data found for this server."
+                    "Geen economiegegevens gevonden voor deze server."
                 );
             }
 
@@ -76,12 +76,12 @@ export default {
 
             const description = leaderboardEntries.length > 0
                 ? leaderboardEntries.join("\n")
-                : "No economy data is available for this server yet.";
+                : "Er zijn nog geen economiegegevens voor deze server.";
 
             const embed = createEmbed({
-                title: `Economy Leaderboard`,
+                title: `Ranglijst van de economie`,
                 description,
-                footer: `Your Rank: ${userRank > 0 ?`#${userRank}`: "No ranking data available"}`,
+                footer: `Jouw positie: ${userRank > 0 ?`#${userRank}`: "Geen ranglijstgegevens"}`,
             });
 
             await InteractionHelper.safeEditReply(interaction, { embeds: [embed] });

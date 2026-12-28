@@ -32,7 +32,7 @@ export default {
             throw createError(
                 "Bot user queried for balance",
                 ErrorTypes.VALIDATION,
-                "Bots don't have an economy balance."
+                "Bots hebben geen saldo."
             );
         }
 
@@ -42,9 +42,9 @@ export default {
 
         if (!userData) {
             throw createError(
-                "Failed to load economy data",
+                "Economiegegevens laden mislukt",
                 ErrorTypes.DATABASE,
-                "Failed to load economy data. Please try again later.",
+                "Economiegegevens laden mislukt. Probeer het later opnieuw.",
                 { userId: targetUser.id, guildId }
             );
         }
@@ -56,11 +56,11 @@ export default {
 
             const embed = createEmbed({
                 title: `${targetUser.username}'s Balance`,
-                description: `Here is the current financial status for ${targetUser.username}.`,
+                description: `Dit is het huidige saldo van ${targetUser.username}.`,
             })
                 .addFields(
                     {
-                        name: "💵 Cash",
+                        name: "💵 Contant",
                         value: `$${wallet.toLocaleString()}`,
                         inline: true,
                     },
@@ -70,13 +70,13 @@ export default {
                         inline: true,
                     },
                     {
-                        name: "💰 Total",
+                        name: "💰 Totaal",
                         value: `$${(wallet + bank).toLocaleString()}`,
                         inline: true,
                     }
                 )
                 .setFooter({
-                    text: `Requested by ${interaction.user.tag}`,
+                    text: `Aangevraagd door ${interaction.user.tag}`,
                     iconURL: interaction.user.displayAvatarURL(),
                 });
 

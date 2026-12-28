@@ -37,7 +37,7 @@ async function updateLivePanel(guild, cfg) {
         if (!msg) return;
 
         const verifyEmbed = new EmbedBuilder()
-            .setTitle('Server Verification')
+            .setTitle('Serververificatie')
             .setDescription(cfg.message || botConfig.verification.defaultMessage)
             .setColor(getColor('success'));
 
@@ -56,59 +56,59 @@ async function updateLivePanel(guild, cfg) {
 }
 
 function buildDashboardEmbed(cfg, guild, verifiedUserCount = 0, conflictSummary = '', panelStatus = null) {
-    const channel = cfg.channelId ? `<#${cfg.channelId}>` : '`Not set`';
-    const role = cfg.roleId ? `<@&${cfg.roleId}>` : '`Not set`';
+    const channel = cfg.channelId ? `<#${cfg.channelId}>` : '`Niet ingesteld`';
+    const role = cfg.roleId ? `<@&${cfg.roleId}>` : '`Niet ingesteld`';
     const rawMsg = cfg.message || botConfig.verification.defaultMessage;
     const msgPreview = `\`${rawMsg.length > 60 ? rawMsg.substring(0, 60) + '…' : rawMsg}\``;
     const buttonText = cfg.buttonText || botConfig.verification.defaultButtonText;
-    const panelStatusValue = cfg.channelId ? formatPanelStatusField(panelStatus) : '`Not configured`';
+    const panelStatusValue = cfg.channelId ? formatPanelStatusField(panelStatus) : '`Niet ingesteld`';
 
     const embed = new EmbedBuilder()
-        .setTitle('✅ Verification System Dashboard')
+        .setTitle('✅ Dashboard verificatiesysteem')
         .setDescription(`Beheer de verificatie-instellingen van **${guild.name}**.\nKies hieronder een optie.`)
         .setColor(getColor('info'))
         .addFields(
-            { name: 'Panel Status', value: panelStatusValue, inline: false },
-            { name: 'Verification Channel', value: channel, inline: true },
-            { name: 'Verified Role', value: role, inline: true },
-            { name: 'System Status', value: cfg.enabled !== false ? 'Enabled' : 'Disabled', inline: true },
-            { name: 'Button Text', value: `\`${buttonText}\``, inline: true },
-            { name: 'Verified Users', value: `${verifiedUserCount} users`, inline: true },
+            { name: 'Status van paneel', value: panelStatusValue, inline: false },
+            { name: 'Verificatiekanaal', value: channel, inline: true },
+            { name: 'Geverifieerde rol', value: role, inline: true },
+            { name: 'Systeemstatus', value: cfg.enabled !== false ? 'Aan' : 'Uit', inline: true },
+            { name: 'Knoptekst', value: `\`${buttonText}\``, inline: true },
+            { name: 'Geverifieerde gebruikers', value: `${verifiedUserCount} users`, inline: true },
             { name: '\u200B', value: '\u200B', inline: true },
-            { name: 'Verification Message', value: msgPreview, inline: false },
+            { name: 'Verificatiebericht', value: msgPreview, inline: false },
         );
 
     if (conflictSummary) {
-        embed.addFields({ name: 'Setup Conflicts', value: conflictSummary, inline: false });
+        embed.addFields({ name: 'Conflicten', value: conflictSummary, inline: false });
     }
 
     return embed
-        .setFooter({ text: 'Dashboard closes after 10 minutes of inactivity' })
+        .setFooter({ text: 'Dashboard sluit na 10 minuten inactiviteit' })
         .setTimestamp();
 }
 
 function buildSelectMenu(guildId) {
     return new StringSelectMenuBuilder()
         .setCustomId(`verif_cfg_${guildId}`)
-        .setPlaceholder('Select a setting to configure...')
+        .setPlaceholder('Kies een instelling...')
         .addOptions(
             new StringSelectMenuOptionBuilder()
-                .setLabel('Change Verification Channel')
+                .setLabel('Verificatiekanaal wijzigen')
                 .setDescription('Stel het kanaal voor het verificatiepaneel in')
                 .setValue('channel')
                 .setEmoji('📢'),
             new StringSelectMenuOptionBuilder()
-                .setLabel('Change Verified Role')
+                .setLabel('Geverifieerde rol wijzigen')
                 .setDescription('Stel de rol na verificatie in')
                 .setValue('role')
                 .setEmoji('🏷️'),
             new StringSelectMenuOptionBuilder()
-                .setLabel('Edit Verification Message')
+                .setLabel('Verificatiebericht bewerken')
                 .setDescription('Pas het bericht op het verificatiepaneel aan')
                 .setValue('message')
                 .setEmoji('💬'),
             new StringSelectMenuOptionBuilder()
-                .setLabel('Edit Button Text')
+                .setLabel('Knoptekst bewerken')
                 .setDescription('Wijzig de tekst op de verificatieknop')
                 .setValue('button_text')
                 .setEmoji('🔘'),
@@ -126,7 +126,7 @@ function buildButtonRow(cfg, guildId, disabled = false, panelStatus = null) {
         buttons.push(
             new ButtonBuilder()
                 .setCustomId(`verif_cfg_repost_${guildId}`)
-                .setLabel('Repost Panel')
+                .setLabel('Paneel opnieuw plaatsen')
                 .setStyle(ButtonStyle.Primary)
                 .setEmoji('📌')
                 .setDisabled(disabled),
@@ -136,7 +136,7 @@ function buildButtonRow(cfg, guildId, disabled = false, panelStatus = null) {
     buttons.push(
         new ButtonBuilder()
             .setCustomId(`verif_cfg_toggle_${guildId}`)
-            .setLabel('Verification')
+            .setLabel('Verificatie')
             .setStyle(systemOn ? ButtonStyle.Success : ButtonStyle.Danger)
             .setEmoji('🔒')
             .setDisabled(disabled),
@@ -149,14 +149,14 @@ async function repostVerificationPanel(guild, cfg) {
     const channel = await guild.channels.fetch(cfg.channelId).catch(() => null);
     if (!channel) {
         throw new TitanBotError(
-            'Panel channel missing',
+            'Paneelkanaal ontbreekt',
             ErrorTypes.CONFIGURATION,
-            'The configured verification channel no longer exists. Set a new channel from the dashboard.',
+            'Het ingestelde verificatiekanaal bestaat niet meer. Kies een nieuw kanaal in het dashboard.',
         );
     }
 
     const verifyEmbed = new EmbedBuilder()
-        .setTitle('Server Verification')
+        .setTitle('Serververificatie')
         .setDescription(cfg.message || botConfig.verification.defaultMessage)
         .setColor(getColor('success'));
 
@@ -201,8 +201,8 @@ async function refreshDashboard(rootInteraction, cfg, guildId, client) {
             const autoRoleConfigured = Boolean(guildConfig.autoRole) || (Array.isArray(welcomeConfig.roleIds) && welcomeConfig.roleIds.length > 0);
             
             const conflicts = [
-                autoVerifyEnabled ? 'AutoVerify is enabled' : null,
-                autoRoleConfigured ? 'AutoRole is configured' : null
+                autoVerifyEnabled ? 'AutoVerify staat aan' : null,
+                autoRoleConfigured ? 'AutoRole is ingesteld' : null
             ].filter(Boolean);
             
             if (conflicts.length > 0) {
@@ -235,9 +235,9 @@ export default {
 
             if (!cfg?.channelId) {
                 throw new TitanBotError(
-                    'Verification not configured',
+                    'Verificatie niet ingesteld',
                     ErrorTypes.CONFIGURATION,
-                    'The verification system has not been set up yet. Run `/verification setup` first.',
+                    'Het verificatiesysteem is nog niet ingesteld. Voer eerst `/verification setup` uit.',
                 );
             }
 
@@ -267,8 +267,8 @@ export default {
                 const autoRoleConfigured = Boolean(guildConfig.autoRole) || (Array.isArray(welcomeConfig.roleIds) && welcomeConfig.roleIds.length > 0);
                 
                 const conflicts = [
-                    autoVerifyEnabled ? 'AutoVerify is enabled' : null,
-                    autoRoleConfigured ? 'AutoRole is configured' : null
+                    autoVerifyEnabled ? 'AutoVerify staat aan' : null,
+                    autoRoleConfigured ? 'AutoRole is ingesteld' : null
                 ].filter(Boolean);
                 
                 if (conflicts.length > 0) {
@@ -315,7 +315,7 @@ export default {
                         latestConfig.verification = cfg;
                         await setGuildConfig(client, guildId, latestConfig);
                         await btnInteraction.followUp({
-                            embeds: [successEmbed('Panel Reposted', `Verification panel restored in ${newMsg.channel}.`)],
+                            embeds: [successEmbed('Paneel opnieuw geplaatst', `Verificatiepaneel hersteld in ${newMsg.channel}.`)],
                             flags: MessageFlags.Ephemeral,
                         });
                         await refreshDashboard(interaction, cfg, guildId, client);
@@ -330,7 +330,7 @@ export default {
                     if (!wasEnabled && autoVerifyEnabled) {
                         await replyUserError(btnInteraction, {
                             type: ErrorTypes.CONFIGURATION,
-                            message: 'AutoVerify is currently enabled. Please disable AutoVerify first before enabling the manual Verification system.\n\nRun `/autoverify` to access the AutoVerify dashboard.',
+                            message: 'AutoVerify staat aan. Zet dat eerst uit voor je handmatige verificatie aanzet.\n\nGebruik `/autoverify` voor het dashboard.',
                         });
                         return;
                     }
@@ -361,8 +361,8 @@ export default {
                     await btnInteraction.followUp({
                         embeds: [
                             successEmbed(
-                                '✅ System Updated',
-                                `The verification system is now **${cfg.enabled ? 'enabled' : 'disabled'}**.`,
+                                '✅ Systeem bijgewerkt',
+                                `Het verificatiesysteem staat nu **${cfg.enabled ? 'aan' : 'uit'}**.`,
                             ),
                         ],
                         flags: MessageFlags.Ephemeral,
@@ -374,7 +374,7 @@ export default {
                     await InteractionHelper.safeEditReply(rootInteraction, {
                         embeds: [
                             new EmbedBuilder()
-                                .setTitle('Dashboard Timed Out')
+                                .setTitle('Dashboard verlopen')
                                 .setDescription('Dit dashboard is gesloten wegens inactiviteit. Voer het commando opnieuw uit om door te gaan.')
                                 .setColor(getColor('error')),
                         ],
@@ -387,9 +387,9 @@ export default {
             if (error instanceof TitanBotError) throw error;
             logger.error('Unexpected error in verification_dashboard:', error);
             throw new TitanBotError(
-                `Verification dashboard failed: ${error.message}`,
+                `Verificatiedashboard mislukt: ${error.message}`,
                 ErrorTypes.UNKNOWN,
-                'Failed to open the verification dashboard.',
+                'Verificatiedashboard openen mislukt.',
             );
         }
     },
@@ -400,16 +400,16 @@ async function handleChannel(selectInteraction, rootInteraction, cfg, guildId, c
 
     const channelSelect = new ChannelSelectMenuBuilder()
         .setCustomId('verif_cfg_channel')
-        .setPlaceholder('Select a text channel...')
+        .setPlaceholder('Kies een tekstkanaal...')
         .addChannelTypes(ChannelType.GuildText)
         .setMaxValues(1);
 
     await selectInteraction.followUp({
         embeds: [
             new EmbedBuilder()
-                .setTitle('Change Verification Channel')
+                .setTitle('Verificatiekanaal wijzigen')
                 .setDescription(
-                    `**Current:** ${cfg.channelId ?`<#${cfg.channelId}>`: '`Not set`'}\n\nSelect the channel where the verification panel will be posted.\n\n> ⚠️ The existing panel will be deleted and re-posted in the new channel.`,
+                    `**Huidig:** ${cfg.channelId ?`<#${cfg.channelId}>`: '`Niet ingesteld`'}\n\nKies het kanaal voor het verificatiepaneel.\n\n> ⚠️ Het bestaande paneel wordt verwijderd en in het nieuwe kanaal opnieuw geplaatst.`,
                 )
                 .setColor(getColor('info')),
         ],
@@ -432,7 +432,7 @@ async function handleChannel(selectInteraction, rootInteraction, cfg, guildId, c
         if (!botHasPermission(newChannel, ['ViewChannel', 'SendMessages', 'EmbedLinks'])) {
             await replyUserError(chanInteraction, {
                 type: ErrorTypes.PERMISSION,
-                message: `I need **View Channel**, **Send Messages**, and **Embed Links** permissions in ${newChannel}.`,
+                message: `Ik heb **Kanaal bekijken**, **Berichten sturen** en **Links insluiten** nodig in ${newChannel}.`,
             });
             return;
         }
@@ -452,7 +452,7 @@ async function handleChannel(selectInteraction, rootInteraction, cfg, guildId, c
         if (cfg.enabled !== false) {
             try {
                 const verifyEmbed = new EmbedBuilder()
-                    .setTitle('Server Verification')
+                    .setTitle('Serververificatie')
                     .setDescription(cfg.message || botConfig.verification.defaultMessage)
                     .setColor(getColor('success'));
 
@@ -477,7 +477,7 @@ async function handleChannel(selectInteraction, rootInteraction, cfg, guildId, c
         await setGuildConfig(client, guildId, latestConfig);
 
         await chanInteraction.followUp({
-            embeds: [successEmbed('Channel Updated', `Verification panel moved to ${newChannel}.`)],
+            embeds: [successEmbed('Kanaal bijgewerkt', `Verificatiepaneel verplaatst naar ${newChannel}.`)],
             flags: MessageFlags.Ephemeral,
         });
 
@@ -488,7 +488,7 @@ async function handleChannel(selectInteraction, rootInteraction, cfg, guildId, c
         if (reason === 'time' && collected.size === 0) {
             replyUserError(selectInteraction, {
                 type: ErrorTypes.RATE_LIMIT,
-                message: 'No channel was selected. The setting was not changed.',
+                message: 'Geen kanaal gekozen. Er is niets gewijzigd.',
             }).catch(() => {});
         }
     });
@@ -499,15 +499,15 @@ async function handleRole(selectInteraction, rootInteraction, cfg, guildId, clie
 
     const roleSelect = new RoleSelectMenuBuilder()
         .setCustomId('verif_cfg_role')
-        .setPlaceholder('Select a role...')
+        .setPlaceholder('Kies een rol...')
         .setMaxValues(1);
 
     await selectInteraction.followUp({
         embeds: [
             new EmbedBuilder()
-                .setTitle('Change Verified Role')
+                .setTitle('Geverifieerde rol wijzigen')
                 .setDescription(
-                    `**Current:** ${cfg.roleId ?`<@&${cfg.roleId}>`: '`Not set`'}\n\nSelect the role to assign when a user verifies.`,
+                    `**Huidig:** ${cfg.roleId ?`<@&${cfg.roleId}>`: '`Niet ingesteld`'}\n\nKies de rol die iemand na verificatie krijgt.`,
                 )
                 .setColor(getColor('info')),
         ],
@@ -532,7 +532,7 @@ async function handleRole(selectInteraction, rootInteraction, cfg, guildId, clie
         if (role.id === guild.id || role.managed) {
             await replyUserError(roleInteraction, {
                 type: ErrorTypes.VALIDATION,
-                message: 'Please choose a normal assignable role (not @everyone or a bot-managed role).',
+                message: 'Kies een gewone rol (niet @everyone of een botrol).',
             });
             return;
         }
@@ -540,7 +540,7 @@ async function handleRole(selectInteraction, rootInteraction, cfg, guildId, clie
         if (role.position >= botMember.roles.highest.position) {
             await replyUserError(roleInteraction, {
                 type: ErrorTypes.PERMISSION,
-                message: 'The verified role must be below my highest role in the server role hierarchy.',
+                message: 'De geverifieerde rol moet onder mijn hoogste rol staan.',
             });
             return;
         }
@@ -551,7 +551,7 @@ async function handleRole(selectInteraction, rootInteraction, cfg, guildId, clie
         await setGuildConfig(client, guildId, latestConfig);
 
         await roleInteraction.followUp({
-            embeds: [successEmbed('Role Updated', `Verified role set to ${role}.`)],
+            embeds: [successEmbed('Rol bijgewerkt', `Geverifieerde rol ingesteld op ${role}.`)],
             flags: MessageFlags.Ephemeral,
         });
 
@@ -562,7 +562,7 @@ async function handleRole(selectInteraction, rootInteraction, cfg, guildId, clie
         if (reason === 'time' && collected.size === 0) {
             replyUserError(selectInteraction, {
                 type: ErrorTypes.RATE_LIMIT,
-                message: 'No role was selected. The setting was not changed.',
+                message: 'Geen rol gekozen. Er is niets gewijzigd.',
             }).catch(() => {});
         }
     });
@@ -572,12 +572,12 @@ async function handleMessage(selectInteraction, rootInteraction, cfg, guildId, c
     try {
         const modal = new ModalBuilder()
             .setCustomId('verif_cfg_message')
-            .setTitle('Edit Verification Message')
+            .setTitle('Verificatiebericht bewerken')
             .addComponents(
                 new ActionRowBuilder().addComponents(
                     new TextInputBuilder()
                         .setCustomId('message_input')
-                        .setLabel('Message shown on the verification panel embed')
+                        .setLabel('Bericht op het verificatiepaneel')
                         .setStyle(TextInputStyle.Paragraph)
                         .setValue(cfg.message || botConfig.verification.defaultMessage)
                         .setMaxLength(2000)
@@ -607,7 +607,7 @@ async function handleMessage(selectInteraction, rootInteraction, cfg, guildId, c
         await updateLivePanel(rootInteraction.guild, cfg);
 
         await submitted.reply({
-            embeds: [successEmbed('Message Updated', 'The verification panel has been updated with the new message.')],
+            embeds: [successEmbed('Bericht bijgewerkt', 'Het verificatiepaneel toont nu het nieuwe bericht.')],
             flags: MessageFlags.Ephemeral,
         });
 
@@ -622,12 +622,12 @@ async function handleButtonText(selectInteraction, rootInteraction, cfg, guildId
     try {
         const modal = new ModalBuilder()
             .setCustomId('verif_cfg_button_text')
-            .setTitle('Edit Button Text')
+            .setTitle('Knoptekst bewerken')
             .addComponents(
                 new ActionRowBuilder().addComponents(
                     new TextInputBuilder()
                         .setCustomId('button_text_input')
-                        .setLabel('Button label (max 80 characters)')
+                        .setLabel('Knoptekst (max. 80 tekens)')
                         .setStyle(TextInputStyle.Short)
                         .setValue(cfg.buttonText || botConfig.verification.defaultButtonText)
                         .setMaxLength(80)
@@ -657,7 +657,7 @@ async function handleButtonText(selectInteraction, rootInteraction, cfg, guildId
         await updateLivePanel(rootInteraction.guild, cfg);
 
         await submitted.reply({
-            embeds: [successEmbed('Button Text Updated', `The verify button now reads **${cfg.buttonText}**.`)],
+            embeds: [successEmbed('Knoptekst bijgewerkt', `Op de knop staat nu **${cfg.buttonText}**.`)],
             flags: MessageFlags.Ephemeral,
         });
 

@@ -15,7 +15,7 @@ export default {
 
         const embed = new EmbedBuilder()
             .setColor(0x00FF00)
-            .setTitle('Birthday Set!')
+            .setTitle('Verjaardag ingesteld!')
             .setDescription(`Je verjaardag is ingesteld op **${result.data.monthName} ${result.data.day}**!`);
 
         await InteractionHelper.safeEditReply(interaction, {

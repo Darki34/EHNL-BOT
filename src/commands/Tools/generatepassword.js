@@ -48,7 +48,7 @@ export default {
         const includeSymbols = interaction.options.getBoolean('symbols') ?? true;
 
         if (length < 8 || length > 50) {
-            await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: `Password must be 8-50 characters. You provided: ${length}` });
+            await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: `Een wachtwoord moet 8-50 tekens zijn. Jij gaf: ${length}` });
             return;
         }
 
@@ -114,7 +114,7 @@ export default {
         if (hasSymbol) score *= 1.3;
 
         if (score > 80) {
-            strength = 'Very Strong';
+            strength = 'Zeer sterk';
             strengthEmoji = '🟢';
             strengthColor = getColor('success');
         } else if (score > 60) {
@@ -132,7 +132,7 @@ export default {
         }
 
         const embed = successEmbed(
-            '🔑 Generated Password',
+            '🔑 Gemaakt wachtwoord',
             `**Password:** ||\`${password}\`||\n` +
             `**Length:** ${password.length} characters\n` +
             `**Strength:** ${strengthEmoji} ${strength}\n` +

@@ -63,7 +63,7 @@ export async function writeGuildConfig(client, guildId, config, context = {}) {
         throw createError(
             'Database client unavailable for guild config write',
             ErrorTypes.DATABASE,
-            'Failed to save server configuration. The database is unavailable.',
+            'Serverconfiguratie opslaan mislukt. De database is niet beschikbaar.',
             { guildId, ...context },
         );
     }
@@ -75,7 +75,7 @@ export async function writeGuildConfig(client, guildId, config, context = {}) {
         throw createError(
             'Guild config write rejected by database layer',
             ErrorTypes.DATABASE,
-            'Failed to save server configuration. Please try again.',
+            'Serverconfiguratie opslaan mislukt. Probeer het opnieuw.',
             { guildId, ...context },
         );
     }

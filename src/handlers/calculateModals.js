@@ -14,14 +14,14 @@ async function calculateModalHandler(interaction, client, args) {
         const contextKey = operandInput?.customId?.split(':')[1];
         
         if (!contextKey) {
-            return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Failed to retrieve calculation context.' });
+            return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Kon de berekening niet ophalen.' });
         }
 
         const { calculationContexts } = await import('../commands/Tools/calculate.js');
         const context = calculationContexts.get(contextKey);
         
         if (!context) {
-            return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'This calculation has expired. Please start a new calculation.' });
+            return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Deze berekening is verlopen. Start een nieuwe.' });
         }
 
         await interaction.deferReply({ ephemeral: false });
@@ -29,7 +29,7 @@ async function calculateModalHandler(interaction, client, args) {
         const operand = interaction.fields.getTextInputValue(operandInput.customId);
         
         if (!operand || isNaN(operand)) {
-            return await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'Please provide a valid number.' });
+            return await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'Geef een geldig getal.' });
         }
 
         const { expression, formattedResult, operator } = context;
@@ -56,10 +56,10 @@ async function calculateModalHandler(interaction, client, args) {
             }
 
             const updatedEmbed = successEmbed(
-                "🧮 Calculation Result",
+                "🧮 Resultaat",
                 `**Expression:** \`${newExpression.replace(/`/g, "\`")}\`\n` +
                     `**Result:** \`${formattedNewResult}\`\n\n` +
-                    `*Use the buttons in the channel message to perform more operations.*`,
+                    `*Gebruik de knoppen in het kanaalbericht voor meer bewerkingen.*`,
             );
 
             try {
@@ -77,20 +77,20 @@ async function calculateModalHandler(interaction, client, args) {
             calculationContexts.delete(contextKey);
 
             await interaction.editReply({
-                embeds: [successEmbed('✅ Calculated', `\`${newExpression}\` = \`${formattedNewResult}\``)],
+                embeds: [successEmbed('✅ Berekend', `\`${newExpression}\` = \`${formattedNewResult}\``)],
             });
 
         } catch (calcError) {
             logger.error('Calculate evaluation error:', calcError);
-            await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Failed to evaluate the expression.' });
+            await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'De som kon niet worden berekend.' });
         }
     } catch (error) {
         logger.error('Calculate modal handler error:', error);
         try {
             if (!interaction.replied && !interaction.deferred) {
-                await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'An error occurred processing your calculation.' });
+                await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Er ging iets mis bij het verwerken van je berekening.' });
             } else {
-                await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'An error occurred processing your calculation.' });
+                await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Er ging iets mis bij het verwerken van je berekening.' });
             }
         } catch (err) {
             logger.error('Failed to send error message:', err);

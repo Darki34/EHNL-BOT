@@ -20,7 +20,7 @@ export function parseDuration(durationString) {
         throw new TitanBotError(
             'Invalid duration format provided',
             ErrorTypes.VALIDATION,
-            'Please provide a valid duration (e.g., 1h, 30m, 5d, 10s).',
+            'Geef een geldige duur (bijv. 1h, 30m, 5d, 10s).',
             { durationString }
         );
     }
@@ -32,7 +32,7 @@ export function parseDuration(durationString) {
         throw new TitanBotError(
             `Invalid duration format: ${durationString}`,
             ErrorTypes.VALIDATION,
-            'Invalid duration format. Use: 1h, 30m, 5d, 10s (min: 10s, max: 30d)',
+            'Ongeldige duur. Gebruik: 1h, 30m, 5d, 10s (min: 10s, max: 30d)',
             { input: durationString }
         );
     }
@@ -44,7 +44,7 @@ export function parseDuration(durationString) {
         throw new TitanBotError(
             `Duration amount out of range: ${amount}`,
             ErrorTypes.VALIDATION,
-            'Duration amount must be between 1 and 999.',
+            'De duur moet tussen 1 en 999 zijn.',
             { amount, unit }
         );
     }
@@ -67,7 +67,7 @@ export function parseDuration(durationString) {
             throw new TitanBotError(
                 `Unknown duration unit: ${unit}`,
                 ErrorTypes.VALIDATION,
-                'Please use s (seconds), m (minutes), h (hours), or d (days).',
+                'Gebruik s (seconden), m (minuten), h (uren) of d (dagen).',
                 { unit }
             );
     }
@@ -77,7 +77,7 @@ export function parseDuration(durationString) {
         throw new TitanBotError(
             `Duration exceeds maximum: ${ms}ms > ${maxDuration}ms`,
             ErrorTypes.VALIDATION,
-            `Maximum duration is ${Math.floor(maxDuration / (24 * 60 * 60 * 1000))} days.`,
+            `De maximale duur is ${Math.floor(maxDuration / (24 * 60 * 60 * 1000))} dagen.`,
             { requestedMs: ms, maxMs: maxDuration }
         );
     }
@@ -87,7 +87,7 @@ export function parseDuration(durationString) {
         throw new TitanBotError(
             `Duration below minimum: ${ms}ms < ${minDuration}ms`,
             ErrorTypes.VALIDATION,
-            `Minimum duration is ${Math.ceil(minDuration / 1000)} seconds.`,
+            `De minimale duur is ${Math.ceil(minDuration / 1000)} seconden.`,
             { requestedMs: ms, minMs: minDuration }
         );
     }
@@ -100,7 +100,7 @@ export function validatePrize(prize) {
         throw new TitanBotError(
             'Prize must be a non-empty string',
             ErrorTypes.VALIDATION,
-            'Please provide a valid prize description.',
+            'Geef een geldige omschrijving van de prijs.',
             { prize }
         );
     }
@@ -110,7 +110,7 @@ export function validatePrize(prize) {
         throw new TitanBotError(
             `Prize length out of range: ${trimmed.length}`,
             ErrorTypes.VALIDATION,
-            'Prize must be between 1 and 256 characters.',
+            'De prijs moet 1 tot 256 tekens zijn.',
             { length: trimmed.length }
         );
     }
@@ -126,7 +126,7 @@ export function validateWinnerCount(winnerCount) {
         throw new TitanBotError(
             `Invalid winner count: ${winnerCount}`,
             ErrorTypes.VALIDATION,
-            `Winner count must be between ${minimumWinners} and ${maximumWinners}.`,
+            `Het aantal winnaars moet tussen ${minimumWinners} en ${maximumWinners} liggen.`,
             { winnerCount, minimumWinners, maximumWinners }
         );
     }
@@ -140,22 +140,22 @@ export function createGiveawayEmbed(giveaway, status, winners = []) {
         
         const embed = new EmbedBuilder()
             .setTitle(`${statusEmoji} ${giveaway.prize}`)
-            .setDescription('React with the button below to enter!')
+            .setDescription('Klik op de knop hieronder om mee te doen!')
             .setColor(color)
             .addFields(
-                { name: '👤 Hosted by', value: `<@${giveaway.hostId}>`, inline: true },
-                { name: '🏆 Winners', value: giveaway.winnerCount.toString(), inline: true },
-                { name: '👥 Entries', value: giveaway.participants?.length?.toString() || '0', inline: true }
+                { name: '👤 Georganiseerd door', value: `<@${giveaway.hostId}>`, inline: true },
+                { name: '🏆 Winnaars', value: giveaway.winnerCount.toString(), inline: true },
+                { name: '👥 Deelnames', value: giveaway.participants?.length?.toString() || '0', inline: true }
             );
 
         if (isEnded) {
             const winnerDisplay = winners.length > 0 
                 ? winners.map(id => `<@${id}>`).join(', ')
-                : 'No valid entries';
-            embed.addFields({ name: '🎯 Winners', value: winnerDisplay, inline: false });
+                : 'Geen geldige deelnames';
+            embed.addFields({ name: '🎯 Winnaars', value: winnerDisplay, inline: false });
         } else {
             const endTime = giveaway.endsAt || giveaway.endTime;
-            embed.addFields({ name: '⏰ Ends', value: `<t:${Math.floor(endTime / 1000)}:R>`, inline: false });
+            embed.addFields({ name: '⏰ Eindigt', value: `<t:${Math.floor(endTime / 1000)}:R>`, inline: false });
         }
 
         embed.setTimestamp();
@@ -166,7 +166,7 @@ export function createGiveawayEmbed(giveaway, status, winners = []) {
         throw new TitanBotError(
             'Failed to create giveaway embed',
             ErrorTypes.UNKNOWN,
-            'An internal error occurred while formatting the giveaway.',
+            'Er ging intern iets mis bij het opmaken van de giveaway.',
             { error: error.message }
         );
     }
@@ -180,12 +180,12 @@ export function createGiveawayButtons(ended = false) {
             row.addComponents(
                 new ButtonBuilder()
                     .setCustomId('giveaway_reroll')
-                    .setLabel('🎲 Reroll')
+                    .setLabel('🎲 Opnieuw trekken')
                     .setStyle(ButtonStyle.Secondary)
                     .setDisabled(false),
                 new ButtonBuilder()
                     .setCustomId('giveaway_view')
-                    .setLabel('👁️ View Winners')
+                    .setLabel('👁️ Winnaars bekijken')
                     .setStyle(ButtonStyle.Primary)
                     .setDisabled(false)
             );
@@ -193,12 +193,12 @@ export function createGiveawayButtons(ended = false) {
             row.addComponents(
                 new ButtonBuilder()
                     .setCustomId('giveaway_join')
-                    .setLabel('🎉 Join')
+                    .setLabel('🎉 Meedoen')
                     .setStyle(ButtonStyle.Primary)
                     .setDisabled(false),
                 new ButtonBuilder()
                     .setCustomId('giveaway_end')
-                    .setLabel('🛑 End')
+                    .setLabel('🛑 Beëindigen')
                     .setStyle(ButtonStyle.Danger)
                     .setDisabled(false)
             );
@@ -210,7 +210,7 @@ export function createGiveawayButtons(ended = false) {
         throw new TitanBotError(
             'Failed to create giveaway buttons',
             ErrorTypes.UNKNOWN,
-            'An internal error occurred while creating interactive buttons.',
+            'Er ging intern iets mis bij het maken van de knoppen.',
             { error: error.message }
         );
     }
@@ -227,7 +227,7 @@ export function selectWinners(participants, winnerCount) {
         throw new TitanBotError(
             'Invalid winner count for selection',
             ErrorTypes.VALIDATION,
-            'Winner count must be at least 1.',
+            'Er moet minstens 1 winnaar zijn.',
             { winnerCount }
         );
     }
@@ -247,7 +247,7 @@ export function selectWinners(participants, winnerCount) {
         throw new TitanBotError(
             'Failed to select winners',
             ErrorTypes.UNKNOWN,
-            'An error occurred while selecting winners.',
+            'Er ging iets mis bij het kiezen van de winnaars.',
             { error: error.message, participantCount: participants.length }
         );
     }
@@ -275,7 +275,7 @@ export async function endGiveaway(client, giveaway, guildId, endedBy) {
             throw new TitanBotError(
                 'Giveaway object is null or undefined',
                 ErrorTypes.VALIDATION,
-                'Cannot end a non-existent giveaway.',
+                'Een giveaway die niet bestaat kan niet worden beëindigd.',
                 { giveaway }
             );
         }
@@ -284,7 +284,7 @@ export async function endGiveaway(client, giveaway, guildId, endedBy) {
             throw new TitanBotError(
                 `Giveaway ${giveaway.messageId} is already ended`,
                 ErrorTypes.VALIDATION,
-                'This giveaway has already ended.',
+                'Deze giveaway is al afgelopen.',
                 { giveawayId: giveaway.messageId, status: 'already_ended' }
             );
         }
@@ -318,7 +318,7 @@ export async function endGiveaway(client, giveaway, guildId, endedBy) {
         throw new TitanBotError(
             'Failed to end giveaway',
             ErrorTypes.UNKNOWN,
-            'An error occurred while ending the giveaway.',
+            'Er ging iets mis bij het beëindigen van de giveaway.',
             { error: error.message, giveawayId: giveaway?.messageId }
         );
     }
@@ -367,7 +367,7 @@ export async function checkGiveaways(client) {
 
         const winnerMentions = winners.length > 0
           ? winners.map(id => `<@${id}>`).join(', ')
-          : 'No valid entries!';
+          : 'Geen geldige deelnames!';
 
         const endedEmbed = createGiveawayEmbed(giveaway, 'ended', winners);
 
@@ -387,7 +387,7 @@ export async function checkGiveaways(client) {
         }
 
         if (winners.length > 0) {
-          const winnerAnnouncement = `🎉 Congratulations ${winnerMentions}! You won the **${giveaway.prize || 'giveaway'}**! Please contact <@${giveaway.hostId}> to claim your prize.`;
+          const winnerAnnouncement = `🎉 Gefeliciteerd ${winnerMentions}! Je hebt **${giveaway.prize || 'giveaway'}** gewonnen! Neem contact op met <@${giveaway.hostId}> om je prijs te claimen.`;
           const winnerPingMsg = await channel.send({ content: winnerAnnouncement });
           giveaway.winnerPingMessageId = winnerPingMsg.id;
           await markGiveawayEnded(client, giveawayId, giveaway);
@@ -398,21 +398,21 @@ export async function checkGiveaways(client) {
               guildId,
               eventType: EVENT_TYPES.GIVEAWAY_WINNER,
               data: {
-                description: `Giveaway ended with ${winners.length} winner(s)`,
+                description: `Giveaway afgelopen met ${winners.length} winnaar(s)`,
                 channelId: channel.id,
                 fields: [
                   {
-                    name: '🎁 Prize',
-                    value: giveaway.prize || 'Mystery Prize!',
+                    name: '🎁 Prijs',
+                    value: giveaway.prize || 'Geheime prijs!',
                     inline: true
                   },
                   {
-                    name: '🏆 Winners',
+                    name: '🏆 Winnaars',
                     value: winners.map(id => `<@${id}>`).join(', '),
                     inline: false
                   },
                   {
-                    name: '👥 Entries',
+                    name: '👥 Deelnames',
                     value: participants.length.toString(),
                     inline: true
                   }
@@ -423,7 +423,7 @@ export async function checkGiveaways(client) {
             logger.debug('Error logging giveaway winner:', error);
           }
         } else {
-          await channel.send({ content: `The giveaway for **${giveaway.prize}** has ended with no valid entries.` });
+          await channel.send({ content: `De giveaway voor **${giveaway.prize}** is afgelopen zonder geldige deelnames.` });
         }
 
         logger.info(`Ended giveaway ${messageId} in guild ${guildId}`);

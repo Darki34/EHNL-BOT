@@ -8,17 +8,17 @@ import botConfig from '../config/bot.js';
 
 export const COUNTER_TYPE_CONFIG = {
   members: {
-    label: 'Members + Bots',
+    label: 'Leden + bots',
     baseName: 'Members & Bots',
     emoji: '👥'
   },
   members_only: {
-    label: 'Members Only',
+    label: 'Alleen leden',
     baseName: 'Members',
     emoji: '👤'
   },
   bots: {
-    label: 'Bots Only',
+    label: 'Alleen bots',
     baseName: 'Bots',
     emoji: '🤖'
   }
@@ -26,7 +26,7 @@ export const COUNTER_TYPE_CONFIG = {
 
 function getCounterConfig(type) {
   return COUNTER_TYPE_CONFIG[type] || {
-    label: 'Unknown',
+    label: 'Onbekend',
     baseName: 'Counter',
     emoji: '❓'
   };
@@ -190,7 +190,7 @@ export async function updateCounter(client, guild, counter) {
             guildId: guild.id,
             eventType: EVENT_TYPES.COUNTER_UPDATE,
             data: {
-              title: 'Counter Updated',
+              title: 'Teller bijgewerkt',
               lines: [
                 formatLogLine('Type', getCounterTypeLabel(type)),
                 formatLogLine('Count', count.toString()),

@@ -15,7 +15,7 @@ export async function handleReactionRolesSelectMenu(interaction, client) {
             throw createError(
                 'Reaction role interaction used outside a guild context',
                 ErrorTypes.VALIDATION,
-                'This reaction role menu can only be used inside a server.',
+                'Dit reactierolmenu werkt alleen in een server.',
                 { userId: interaction.user.id }
             );
         }
@@ -29,7 +29,7 @@ export async function handleReactionRolesSelectMenu(interaction, client) {
             return interaction.editReply({
                 embeds: [
                     new EmbedBuilder()
-                        .setDescription('❌ This reaction role message is no longer active.')
+                        .setDescription('❌ Dit reactierolbericht is niet meer actief.')
                         .setColor(getColor('error'))
                 ]
             });
@@ -44,7 +44,7 @@ export async function handleReactionRolesSelectMenu(interaction, client) {
             throw createError(
                 'Unable to fetch bot member for permission validation',
                 ErrorTypes.PERMISSION,
-                'I could not verify my server permissions. Please try again.',
+                'Ik kon mijn serverrechten niet controleren. Probeer het opnieuw.',
                 { guildId: interaction.guildId }
             );
         }
@@ -53,7 +53,7 @@ export async function handleReactionRolesSelectMenu(interaction, client) {
             throw createError(
                 'Bot missing ManageRoles permission',
                 ErrorTypes.PERMISSION,
-                'I do not have permission to manage roles in this server.',
+                'Ik mag in deze server geen rollen beheren.',
                 { guildId: interaction.guildId }
             );
         }
@@ -135,7 +135,7 @@ export async function handleReactionRolesSelectMenu(interaction, client) {
             }
         }
 
-        let description = '🎭 **Roles updated successfully!**\n\n';
+        let description = '🎭 **Rollen bijgewerkt!**\n\n';
 
         if (addedRoles.length > 0) {
             description += `✅ **Added:** ${addedRoles.map(name => `**${name}**`).join(', ')}\n`;
@@ -146,11 +146,11 @@ export async function handleReactionRolesSelectMenu(interaction, client) {
         }
 
         if (addedRoles.length === 0 && removedRoles.length === 0) {
-            description += 'No changes were made to your roles.';
+            description += 'Er is niets aan je rollen gewijzigd.';
         }
 
         if (skippedRoles.length > 0) {
-            description += `\n⚠️ **Skipped:** ${skippedRoles.length} role${skippedRoles.length !== 1 ? 's' : ''} (permission issues)`;
+            description += `\n⚠️ **Overgeslagen:** ${skippedRoles.length} rol${skippedRoles.length !== 1 ? 'len' : ''} (rechtenproblemen)`;
         }
 
         const responseEmbed = new EmbedBuilder()
@@ -167,22 +167,22 @@ export async function handleReactionRolesSelectMenu(interaction, client) {
                     guildId: interaction.guildId,
                     eventType: EVENT_TYPES.REACTION_ROLE_UPDATE,
                     data: {
-                        description: `Reaction roles updated for ${member.user.tag}`,
+                        description: `Reactierollen bijgewerkt voor ${member.user.tag}`,
                         userId: member.user.id,
                         channelId: interaction.channelId,
                         fields: [
                             {
-                                name: '👤 Member',
+                                name: '👤 Lid',
                                 value: `${member.user.tag} (${member.user.id})`,
                                 inline: false
                             },
                             ...(addedRoles.length > 0 ? [{
-                                name: '✅ Roles Added',
+                                name: '✅ Rollen toegevoegd',
                                 value: addedRoles.join(', '),
                                 inline: false
                             }] : []),
                             ...(removedRoles.length > 0 ? [{
-                                name: '❌ Roles Removed',
+                                name: '❌ Rollen verwijderd',
                                 value: removedRoles.join(', '),
                                 inline: false
                             }] : [])
@@ -194,7 +194,7 @@ export async function handleReactionRolesSelectMenu(interaction, client) {
             }
         }
 
-        logger.info(`Reaction roles updated for ${member.user.tag}: +${addedRoles.length}, -${removedRoles.length}`);
+        logger.info(`Reactierollen bijgewerkt voor ${member.user.tag}: +${addedRoles.length}, -${removedRoles.length}`);
 
     } catch (error) {
         await handleInteractionError(interaction, error, {

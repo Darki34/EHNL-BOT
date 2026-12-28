@@ -30,7 +30,7 @@ class ApplicationService {
             throw createError(
                 'Missing required fields for application submission',
                 ErrorTypes.VALIDATION,
-                'Invalid application data. Please try again.',
+                'Ongeldige gegevens in de sollicitatie. Probeer het opnieuw.',
                 { data }
             );
         }
@@ -39,7 +39,7 @@ class ApplicationService {
             throw createError(
                 'Application must have answers',
                 ErrorTypes.VALIDATION,
-                'You must answer all application questions.',
+                'Je moet alle vragen beantwoorden.',
                 { data }
             );
         }
@@ -52,7 +52,7 @@ class ApplicationService {
                 throw createError(
                     'Invalid answer format',
                     ErrorTypes.VALIDATION,
-                    'All questions must have answers.',
+                    'Alle vragen moeten beantwoord zijn.',
                     { answer }
                 );
             }
@@ -61,7 +61,7 @@ class ApplicationService {
                 throw createError(
                     'Answer too long',
                     ErrorTypes.VALIDATION,
-                    'Each answer must be less than 1000 characters.',
+                    'Elk antwoord moet korter zijn dan 1000 tekens.',
                     { length: sanitizedAnswer.length }
                 );
             }
@@ -70,7 +70,7 @@ class ApplicationService {
                 throw createError(
                     'Answer too short',
                     ErrorTypes.VALIDATION,
-                    'Please provide meaningful answers (at least 10 characters).',
+                    'Geef een inhoudelijk antwoord (minstens 10 tekens).',
                     { length: sanitizedAnswer.length }
                 );
             }
@@ -89,7 +89,7 @@ class ApplicationService {
             throw createError(
                 'Application submission on cooldown',
                 ErrorTypes.RATE_LIMIT,
-                `Please wait ${Math.ceil(remainingTime / 60)} minute(s) before submitting another application.`,
+                `Wacht ${Math.ceil(remainingTime / 60)} minuut/minuten voor je weer solliciteert.`,
                 { remainingTime, userId }
             );
         }
@@ -110,7 +110,7 @@ class ApplicationService {
             throw createError(
                 'User lacks permission to manage applications',
                 ErrorTypes.PERMISSION,
-                'You do not have permission to manage applications.',
+                'Je mag geen sollicitaties beheren.',
                 { userId: member.id, guildId }
             );
         }
@@ -128,9 +128,9 @@ class ApplicationService {
             const settings = await getApplicationSettings(client, data.guildId);
             if (!settings.enabled) {
                 throw createError(
-                    'Applications are disabled',
+                    'Sollicitaties staan uit',
                     ErrorTypes.CONFIGURATION,
-                    'Applications are currently disabled in this server.',
+                    'Sollicitaties staan momenteel uit in deze server.',
                     { guildId: data.guildId }
                 );
             }
@@ -142,7 +142,7 @@ class ApplicationService {
                 throw createError(
                     'User already has pending application',
                     ErrorTypes.VALIDATION,
-                    'You already have a pending application. Please wait for it to be reviewed.',
+                    'Je hebt al een open sollicitatie. Wacht tot die is beoordeeld.',
                     { userId: data.userId, pendingAppId: pendingApp.id }
                 );
             }
@@ -185,7 +185,7 @@ class ApplicationService {
                 throw createError(
                     'Invalid review action',
                     ErrorTypes.VALIDATION,
-                    'Review action must be either approve or deny.',
+                    'De beoordeling moet goedkeuren of afwijzen zijn.',
                     { action }
                 );
             }
@@ -195,7 +195,7 @@ class ApplicationService {
                 throw createError(
                     'Application not found',
                     ErrorTypes.CONFIGURATION,
-                    'The application you are trying to review does not exist.',
+                    'De sollicitatie die je wilt beoordelen bestaat niet.',
                     { applicationId, guildId }
                 );
             }
@@ -204,13 +204,13 @@ class ApplicationService {
                 throw createError(
                     'Application already processed',
                     ErrorTypes.VALIDATION,
-                    'This application has already been reviewed.',
+                    'Deze sollicitatie is al beoordeeld.',
                     { applicationId, status: application.status }
                 );
             }
 
             const status = action === 'approve' ? 'approved' : 'denied';
-            const sanitizedReason = reason ? reason.trim().substring(0, 500) : 'No reason provided.';
+            const sanitizedReason = reason ? reason.trim().substring(0, 500) : 'Geen reden opgegeven.';
 
             const updatedApplication = await updateApplication(client, guildId, applicationId, {
                 status,
@@ -260,7 +260,7 @@ class ApplicationService {
             throw createError(
                 'Failed to retrieve applications',
                 ErrorTypes.DATABASE,
-                'An error occurred while retrieving applications.',
+                'Er ging iets mis bij het ophalen van de sollicitaties.',
                 { guildId, filters }
             );
         }
@@ -273,7 +273,7 @@ class ApplicationService {
                 throw createError(
                     'Invalid log channel ID',
                     ErrorTypes.VALIDATION,
-                    'Invalid channel ID provided.',
+                    'Ongeldige kanaal-ID opgegeven.',
                     { logChannelId: updates.logChannelId }
                 );
             }
@@ -282,7 +282,7 @@ class ApplicationService {
                 throw createError(
                     'Invalid manager roles format',
                     ErrorTypes.VALIDATION,
-                    'Manager roles must be an array.',
+                    'Beheerdersrollen moeten een lijst zijn.',
                     { managerRoles: updates.managerRoles }
                 );
             }
@@ -292,7 +292,7 @@ class ApplicationService {
                     throw createError(
                         'Invalid questions format',
                         ErrorTypes.VALIDATION,
-                        'Questions must be a non-empty array.',
+                        'Er moet minstens één vraag zijn.',
                         { questions: updates.questions }
                     );
                 }
@@ -333,7 +333,7 @@ class ApplicationService {
                     throw createError(
                         'Missing role ID',
                         ErrorTypes.VALIDATION,
-                        'You must specify a role to add.',
+                        'Kies een rol om toe te voegen.',
                         { action }
                     );
                 }
@@ -342,14 +342,14 @@ class ApplicationService {
                     throw createError(
                         'Role already configured',
                         ErrorTypes.VALIDATION,
-                        'This role is already configured for applications.',
+                        'Deze rol is al ingesteld voor sollicitaties.',
                         { roleId }
                     );
                 }
 
                 currentRoles.push({
                     roleId,
-                    name: name ? name.trim().substring(0, 50) : 'Application Role'
+                    name: name ? name.trim().substring(0, 50) : 'Sollicitatierol'
                 });
 
                 await saveApplicationRoles(client, guildId, currentRoles);
@@ -364,7 +364,7 @@ class ApplicationService {
                     throw createError(
                         'Missing role ID',
                         ErrorTypes.VALIDATION,
-                        'You must specify a role to remove.',
+                        'Kies een rol om te verwijderen.',
                         { action }
                     );
                 }
@@ -374,7 +374,7 @@ class ApplicationService {
                     throw createError(
                         'Role not configured',
                         ErrorTypes.VALIDATION,
-                        'This role is not configured for applications.',
+                        'Deze rol is niet ingesteld voor sollicitaties.',
                         { roleId }
                     );
                 }
@@ -421,7 +421,7 @@ class ApplicationService {
             throw createError(
                 'Failed to retrieve your applications',
                 ErrorTypes.DATABASE,
-                'An error occurred while retrieving your applications.',
+                'Er ging iets mis bij het ophalen van je sollicitaties.',
                 { guildId, userId }
             );
         }
@@ -435,7 +435,7 @@ class ApplicationService {
                 throw createError(
                     'Application not found',
                     ErrorTypes.CONFIGURATION,
-                    'The application you are looking for does not exist.',
+                    'De sollicitatie die je zoekt bestaat niet.',
                     { applicationId, guildId }
                 );
             }

@@ -46,7 +46,7 @@ export default {
             throw new TitanBotError(
                 'Missing target user',
                 ErrorTypes.USER_INPUT,
-                'You must specify a user to warn.',
+                'Geef een gebruiker op om te waarschuwen.',
                 { subtype: 'invalid_user' },
             );
         }
@@ -55,7 +55,7 @@ export default {
             throw new TitanBotError(
                 'Missing warning reason',
                 ErrorTypes.VALIDATION,
-                'You must provide a reason for the warning.',
+                'Geef een reden voor de waarschuwing.',
                 { subtype: 'missing_required' },
             );
         }
@@ -64,7 +64,7 @@ export default {
             throw new TitanBotError(
                 "Target not found",
                 ErrorTypes.USER_INPUT,
-                "The target user is not currently in this server."
+                "Deze gebruiker zit niet in de server."
             );
         }
 
@@ -82,7 +82,7 @@ export default {
             client,
             guild: interaction.guild,
             event: {
-                action: "User Warned",
+                action: "Gebruiker gewaarschuwd",
                 target: `${target.tag} (${target.id})`,
                 executor: `${moderator.tag} (${moderator.id})`,
                 reason,
@@ -99,8 +99,8 @@ export default {
         await InteractionHelper.safeEditReply(interaction, {
             embeds: [
                 successEmbed(
-                    `⚠️ **Warned** ${target.tag}`,
-                    `**Reason:** ${reason}\n**Total Warns:** ${totalCount}`,
+                    `⚠️ **Gewaarschuwd:** ${target.tag}`,
+                    `**Reden:** ${reason}\n**Aantal waarschuwingen:** ${totalCount}`,
                 ),
             ],
         });

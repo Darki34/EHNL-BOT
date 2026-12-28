@@ -81,6 +81,7 @@ const TECHNICAL_ERROR_PATTERNS = [
 ];
 
 const USER_FACING_ERROR_HINTS = [
+    /^(je|jij|geef|kies|voer|selecteer|typ|dit|deze|die|dat|ongeldig|ongeldige|onbekend|onbekende|ontbrekende|kon|ik kan|ik kon|ik heb|wacht)\b/i,
     /^please\b/i,
     /^you must\b/i,
     /^provide\b/i,
@@ -124,7 +125,7 @@ function isUserFacingPlainError(error) {
         || lowerMessage.includes('must be ')
         || lowerMessage.includes('at least ')
         || lowerMessage.includes('no longer than ')
-        || lowerMessage.includes('at most ')) {
+        || lowerMessage.includes('at most ') || lowerMessage.includes('niet gevonden') || lowerMessage.includes('niet ingesteld') || lowerMessage.includes('niet beschikbaar') || lowerMessage.includes('toestemming') || lowerMessage.includes('rechten') || lowerMessage.includes(' moet ') || lowerMessage.includes('minstens') || lowerMessage.includes('maximaal') || lowerMessage.includes('niet langer')) {
         return true;
     }
 
@@ -134,11 +135,11 @@ function isUserFacingPlainError(error) {
 function inferErrorTypeFromUserMessage(message = '') {
     const lowerMessage = message.toLowerCase();
 
-    if (lowerMessage.includes('permission') || lowerMessage.includes('not allowed')) {
+    if (lowerMessage.includes('permission') || lowerMessage.includes('not allowed') || lowerMessage.includes('toestemming') || lowerMessage.includes('rechten') || lowerMessage.includes('niet toegestaan')) {
         return ErrorTypes.PERMISSION;
     }
 
-    if (lowerMessage.includes('rate limit') || lowerMessage.includes('cooldown') || lowerMessage.includes('too quickly')) {
+    if (lowerMessage.includes('rate limit') || lowerMessage.includes('cooldown') || lowerMessage.includes('too quickly') || lowerMessage.includes('wachttijd') || lowerMessage.includes('te snel')) {
         return ErrorTypes.RATE_LIMIT;
     }
 
@@ -151,11 +152,11 @@ function inferErrorTypeFromUserMessage(message = '') {
         || lowerMessage.includes('not set up')
         || lowerMessage.includes('disabled')
         || lowerMessage.includes('unknown command')
-        || lowerMessage.includes('unknown category')) {
+        || lowerMessage.includes('unknown category') || lowerMessage.includes('niet ingesteld') || lowerMessage.includes('niet gevonden') || lowerMessage.includes('uitgeschakeld') || lowerMessage.includes('onbekend commando')) {
         return ErrorTypes.CONFIGURATION;
     }
 
-    if (lowerMessage.includes('channel') || lowerMessage.includes('user') || lowerMessage.includes('role') || lowerMessage.includes('mention')) {
+    if (lowerMessage.includes('channel') || lowerMessage.includes('user') || lowerMessage.includes('role') || lowerMessage.includes('mention') || /kanaal|gebruiker|\brol|vermelding/.test(lowerMessage)) {
         return ErrorTypes.USER_INPUT;
     }
 
@@ -239,57 +240,57 @@ export function categorizeError(error) {
 
 const UserMessages = {
     [ErrorTypes.VALIDATION]: {
-        default: 'Please check your input and try again.',
-        missing_required: "You're missing some required information. Check the command options and try again.",
-        invalid_format: 'The format you provided is incorrect. Check the command usage and try again.'
+        default: 'Controleer je invoer en probeer het opnieuw.',
+        missing_required: "Er ontbreekt verplichte informatie. Controleer de opties van het commando en probeer het opnieuw.",
+        invalid_format: 'Het formaat klopt niet. Controleer hoe het commando werkt en probeer het opnieuw.'
     },
     [ErrorTypes.PERMISSION]: {
-        default: "You don't have permission to do that.",
-        user_permission: "You don't have permission to use this command.",
-        bot_permission: "I don't have the permissions needed to do that in this channel."
+        default: "Je hebt daar geen toestemming voor.",
+        user_permission: "Je hebt geen toestemming om dit commando te gebruiken.",
+        bot_permission: "Ik heb niet de rechten die hiervoor in dit kanaal nodig zijn."
     },
     [ErrorTypes.CONFIGURATION]: {
-        default: 'This feature is not set up yet. Ask a server administrator to configure it.',
-        missing_config: 'This feature has not been configured yet. Ask a server administrator to set it up.',
-        invalid_config: 'The server configuration for this feature is invalid. Ask a server administrator to review it.'
+        default: 'Deze functie is nog niet ingesteld. Vraag een serverbeheerder om dat te doen.',
+        missing_config: 'Deze functie is nog niet geconfigureerd. Vraag een serverbeheerder om dat te doen.',
+        invalid_config: 'De serverconfiguratie van deze functie is ongeldig. Vraag een serverbeheerder om die na te kijken.'
     },
     [ErrorTypes.DATABASE]: {
-        default: 'Something went wrong while saving data. Please try again in a moment.',
-        connection_failed: 'I could not reach the database. Please try again later.',
-        timeout: 'That took too long to complete. Please try again.'
+        default: 'Er ging iets mis bij het opslaan. Probeer het zo opnieuw.',
+        connection_failed: 'Ik kon de database niet bereiken. Probeer het later opnieuw.',
+        timeout: 'Dat duurde te lang. Probeer het opnieuw.'
     },
     [ErrorTypes.NETWORK]: {
-        default: 'I could not reach an external service. Please try again in a moment.',
-        timeout: 'The request timed out. Please try again.',
-        unreachable: 'The service is unavailable right now. Please try again later.'
+        default: 'Ik kon een externe dienst niet bereiken. Probeer het zo opnieuw.',
+        timeout: 'Het verzoek duurde te lang. Probeer het opnieuw.',
+        unreachable: 'De dienst is nu niet beschikbaar. Probeer het later opnieuw.'
     },
     [ErrorTypes.DISCORD_API]: {
-        default: 'Discord rejected that request. Please try again in a moment.',
-        rate_limit: "You're doing that too quickly. Wait a moment and try again.",
-        forbidden: "I'm not allowed to do that here. Check my role permissions.",
-        interaction_expired: 'That interaction expired. Please run the command again.',
-        already_acknowledged: 'That action was already handled. Run the command again if you still need help.',
-        invalid_form_body: 'Discord rejected the request payload. Try again with different input.'
+        default: 'Discord weigerde dat verzoek. Probeer het zo opnieuw.',
+        rate_limit: "Je doet dat te snel. Wacht even en probeer het opnieuw.",
+        forbidden: "Ik mag dat hier niet doen. Controleer de rechten van mijn rol.",
+        interaction_expired: 'Die interactie is verlopen. Voer het commando opnieuw uit.',
+        already_acknowledged: 'Die actie is al verwerkt. Voer het commando opnieuw uit als je nog hulp nodig hebt.',
+        invalid_form_body: 'Discord weigerde de inhoud van het verzoek. Probeer het met andere invoer.'
     },
     [ErrorTypes.USER_INPUT]: {
-        default: 'There was a problem with your request. Check your input and try again.',
-        invalid_user: 'I could not find that user. Check the mention or ID and try again.',
-        invalid_channel: 'I could not find that channel. Check the mention or ID and try again.'
+        default: 'Er was een probleem met je verzoek. Controleer je invoer en probeer het opnieuw.',
+        invalid_user: 'Ik kon die gebruiker niet vinden. Controleer de vermelding of ID en probeer het opnieuw.',
+        invalid_channel: 'Ik kon dat kanaal niet vinden. Controleer de vermelding of ID en probeer het opnieuw.'
     },
     [ErrorTypes.RATE_LIMIT]: {
-        default: "You're doing that too quickly. Wait a moment and try again.",
-        command_cooldown: 'This command is on cooldown. Wait before using it again.',
-        global_rate_limit: 'Discord is rate limiting requests. Wait a moment and try again.'
+        default: "Je doet dat te snel. Wacht even en probeer het opnieuw.",
+        command_cooldown: 'Dit commando heeft een wachttijd. Wacht even voor je het weer gebruikt.',
+        global_rate_limit: 'Discord beperkt de verzoeken even. Wacht en probeer het opnieuw.'
     },
     [ErrorTypes.UNKNOWN]: {
-        default: 'Something went wrong. Please try again in a moment.',
-        unexpected: 'An unexpected error occurred. Please try again later.',
-        warn_failed: 'I could not warn that member. Check my permissions and role hierarchy, then try again.',
-        kick_failed: 'I could not kick that member. Check my permissions and role hierarchy, then try again.',
-        ban_failed: 'I could not ban that member. Check my permissions and role hierarchy, then try again.',
-        unban_failed: 'I could not unban that user. Check my permissions and try again.',
-        timeout_failed: 'I could not timeout that member. Check my permissions and role hierarchy, then try again.',
-        untimeout_failed: 'I could not remove the timeout. Check my permissions and try again.'
+        default: 'Er ging iets mis. Probeer het zo opnieuw.',
+        unexpected: 'Er ging onverwacht iets mis. Probeer het later opnieuw.',
+        warn_failed: 'Ik kon dat lid niet waarschuwen. Controleer mijn rechten en de rolvolgorde.',
+        kick_failed: 'Ik kon dat lid niet kicken. Controleer mijn rechten en de rolvolgorde.',
+        ban_failed: 'Ik kon dat lid niet verbannen. Controleer mijn rechten en de rolvolgorde.',
+        unban_failed: 'Ik kon de ban niet opheffen. Controleer mijn rechten en probeer het opnieuw.',
+        timeout_failed: 'Ik kon dat lid geen timeout geven. Controleer mijn rechten en de rolvolgorde.',
+        untimeout_failed: 'Ik kon de timeout niet verwijderen. Controleer mijn rechten en probeer het opnieuw.'
     }
 };
 
@@ -474,8 +475,8 @@ export async function replyUserError(interaction, {
 } = {}) {
     const errorType = type || ErrorTypes.UNKNOWN;
     const syntheticError = message
-        ? createError('User error', errorType, message, { expected: true, ...context })
-        : createError('User error', errorType, null, { expected: true, ...context });
+        ? createError('Gebruikersfout', errorType, message, { expected: true, ...context })
+        : createError('Gebruikersfout', errorType, null, { expected: true, ...context });
 
     const userMessage = getUserMessage(syntheticError, { subtype, ...context });
     const { logData, traceId } = buildErrorLogData(interaction, syntheticError, errorType, {

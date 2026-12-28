@@ -21,7 +21,7 @@ function validateGuildId(guildId) {
         throw createError(
             `Invalid guild ID: ${guildId}`,
             ErrorTypes.VALIDATION,
-            'Invalid server ID provided.',
+            'Ongeldige server-ID.',
             { guildId }
         );
     }
@@ -32,7 +32,7 @@ function validateMessageId(messageId) {
         throw createError(
             `Invalid message ID: ${messageId}`,
             ErrorTypes.VALIDATION,
-            'Invalid message ID provided.',
+            'Ongeldige bericht-ID.',
             { messageId }
         );
     }
@@ -43,7 +43,7 @@ function validateRoleId(roleId) {
         throw createError(
             `Invalid role ID: ${roleId}`,
             ErrorTypes.VALIDATION,
-            'Invalid role ID provided.',
+            'Ongeldige rol-ID.',
             { roleId }
         );
     }
@@ -66,7 +66,7 @@ async function validateRoleSafety(client, guildId, roleId) {
         throw createError(
             `Guild not found for role validation: ${guildId}`,
             ErrorTypes.VALIDATION,
-            'Server not found while validating reaction roles.',
+            'Server niet gevonden bij het controleren van de reactierollen.',
             { guildId, roleId }
         );
     }
@@ -76,7 +76,7 @@ async function validateRoleSafety(client, guildId, roleId) {
         throw createError(
             `Role not found: ${roleId}`,
             ErrorTypes.VALIDATION,
-            'One or more selected roles no longer exist.',
+            'Een of meer gekozen rollen bestaan niet meer.',
             { guildId, roleId }
         );
     }
@@ -85,7 +85,7 @@ async function validateRoleSafety(client, guildId, roleId) {
         throw createError(
             `Dangerous role permission detected: ${roleId}`,
             ErrorTypes.PERMISSION,
-            'For security reasons, high-privilege roles cannot be assigned through reaction roles.',
+            'Om veiligheidsredenen kunnen rollen met veel rechten niet via reactierollen worden gegeven.',
             { guildId, roleId, roleName: role.name, dangerousPermissions: DANGEROUS_PERMISSIONS }
         );
     }
@@ -95,7 +95,7 @@ async function validateRoleSafety(client, guildId, roleId) {
         throw createError(
             `Role above bot hierarchy: ${roleId}`,
             ErrorTypes.PERMISSION,
-            'I cannot assign this role because it is equal to or above my highest role.',
+            'Ik kan deze rol niet geven, omdat hij gelijk aan of hoger is dan mijn hoogste rol.',
             { guildId, roleId, rolePosition: role.position, botRolePosition: botHighestRole?.position }
         );
     }
@@ -117,7 +117,7 @@ export async function getReactionRoleMessage(client, guildId, messageId) {
         throw createError(
             `Database error retrieving reaction role message`,
             ErrorTypes.DATABASE,
-            'Failed to retrieve reaction role data. Please try again.',
+            'Reactierolgegevens ophalen mislukt. Probeer het opnieuw.',
             { guildId, messageId, originalError: error.message }
         );
     }
@@ -132,7 +132,7 @@ export async function createReactionRoleMessage(client, guildId, channelId, mess
             throw createError(
                 `Invalid channel ID: ${channelId}`,
                 ErrorTypes.VALIDATION,
-                'Invalid channel ID provided.',
+                'Ongeldige kanaal-ID opgegeven.',
                 { channelId }
             );
         }
@@ -141,7 +141,7 @@ export async function createReactionRoleMessage(client, guildId, channelId, mess
             throw createError(
                 'No roles provided',
                 ErrorTypes.VALIDATION,
-                'You must provide at least one role.',
+                'Geef minstens één rol op.',
                 { roleIds }
             );
         }
@@ -150,7 +150,7 @@ export async function createReactionRoleMessage(client, guildId, channelId, mess
             throw createError(
                 `Too many roles: ${roleIds.length}`,
                 ErrorTypes.VALIDATION,
-                `You can only add up to ${MAX_ROLES_PER_MESSAGE} roles per reaction role message.`,
+                `Je kunt maximaal ${MAX_ROLES_PER_MESSAGE} rollen per reactierolbericht toevoegen.`,
                 { roleIds, limit: MAX_ROLES_PER_MESSAGE }
             );
         }
@@ -181,7 +181,7 @@ export async function createReactionRoleMessage(client, guildId, channelId, mess
         throw createError(
             `Database error creating reaction role message`,
             ErrorTypes.DATABASE,
-            'Failed to save reaction role data. Please try again.',
+            'Reactierolgegevens opslaan mislukt. Probeer het opnieuw.',
             { guildId, messageId, originalError: error.message }
         );
     }
@@ -215,7 +215,7 @@ export async function addReactionRole(client, guildId, messageId, emoji, roleId)
         throw createError(
             `Database error adding reaction role`,
             ErrorTypes.DATABASE,
-            'Failed to add reaction role. Please try again.',
+            'Reactierol toevoegen mislukt. Probeer het opnieuw.',
             { guildId, messageId, originalError: error.message }
         );
     }
@@ -246,7 +246,7 @@ export async function deleteReactionRoleMessage(client, guildId, messageId) {
         throw createError(
             `Database error deleting reaction role message`,
             ErrorTypes.DATABASE,
-            'Failed to delete reaction role message. Please try again.',
+            'Reactierolbericht verwijderen mislukt. Probeer het opnieuw.',
             { guildId, messageId, originalError: error.message }
         );
     }
@@ -283,7 +283,7 @@ export async function removeReactionRole(client, guildId, messageId, emoji) {
         throw createError(
             `Database error removing reaction role`,
             ErrorTypes.DATABASE,
-            'Failed to remove reaction role. Please try again.',
+            'Reactierol verwijderen mislukt. Probeer het opnieuw.',
             { guildId, messageId, originalError: error.message }
         );
     }
@@ -323,7 +323,7 @@ export async function getAllReactionRoleMessages(client, guildId) {
             throw createError(
                 'Database error listing reaction roles',
                 ErrorTypes.DATABASE,
-                'Failed to retrieve reaction role list. Please try again.',
+                'De lijst met reactierollen ophalen mislukt. Probeer het opnieuw.',
                 { guildId, originalError: listError.message }
             );
         }
@@ -369,7 +369,7 @@ export async function getAllReactionRoleMessages(client, guildId) {
         throw createError(
             'Database error retrieving reaction roles',
             ErrorTypes.DATABASE,
-            'Failed to retrieve reaction role messages. Please try again.',
+            'Reactierolberichten ophalen mislukt. Probeer het opnieuw.',
             { guildId, originalError: error.message }
         );
     }
@@ -384,7 +384,7 @@ export async function setReactionRoleChannel(client, guildId, messageId, channel
             throw createError(
                 `Invalid channel ID: ${channelId}`,
                 ErrorTypes.VALIDATION,
-                'Invalid channel ID provided.',
+                'Ongeldige kanaal-ID opgegeven.',
                 { channelId }
             );
         }
@@ -409,7 +409,7 @@ export async function setReactionRoleChannel(client, guildId, messageId, channel
         throw createError(
             `Database error setting reaction role channel`,
             ErrorTypes.DATABASE,
-            'Failed to update reaction role channel. Please try again.',
+            'Het reactierolkanaal bijwerken mislukt. Probeer het opnieuw.',
             { guildId, messageId, channelId, originalError: error.message }
         );
     }

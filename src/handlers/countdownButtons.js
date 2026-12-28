@@ -11,7 +11,7 @@ function createControlButtons(countdownId, isPaused = false) {
             .setStyle(ButtonStyle.Secondary),
         new ButtonBuilder()
             .setCustomId(`countdown_cancel:${countdownId}`)
-            .setLabel("❌ Cancel")
+            .setLabel("❌ Annuleren")
             .setStyle(ButtonStyle.Danger),
     );
 }
@@ -51,7 +51,7 @@ function startCountdown(countdownId, countdownData, activeCountdowns) {
 
                 const embed = successEmbed(
                     `⏱️ ${countdownData.title}`,
-                    `Time remaining: **${formatTime(Math.ceil(remaining / 1000))}**`,
+                    `Resterende tijd: **${formatTime(Math.ceil(remaining / 1000))}**`,
                 );
 
                 try {
@@ -74,7 +74,7 @@ function startCountdown(countdownId, countdownData, activeCountdowns) {
 
                 const finishedEmbed = successEmbed(
                     `⏱️ ${countdownData.title} (Finished!)`,
-                    "⏰ Time's up!",
+                    "⏰ De tijd is om!",
                 );
 
                 await countdownData.message.edit({
@@ -108,14 +108,14 @@ async function countdownButtonHandler(interaction, client, args) {
         const countdownData = activeCountdowns.get(countdownId);
         if (!countdownData) {
             return await interaction.reply({
-                content: "This countdown has expired or was cancelled.",
+                content: "Dit aftellen is verlopen of geannuleerd.",
                 flags: ["Ephemeral"],
             });
         }
 
         if (!interaction.member.permissions.has(PermissionFlagsBits.ManageMessages)) {
             return await interaction.reply({
-                content: 'You need the "Manage Messages" permission to control countdowns.',
+                content: 'Je hebt "Berichten beheren" nodig om aftellingen te bedienen.',
                 flags: ["Ephemeral"],
             });
         }
@@ -134,7 +134,7 @@ async function countdownButtonHandler(interaction, client, args) {
                     });
 
                     await interaction.reply({
-                        content: "▶️ Countdown resumed!",
+                        content: "▶️ Aftellen hervat!",
                         flags: ["Ephemeral"],
                     });
                 } else {
@@ -149,7 +149,7 @@ async function countdownButtonHandler(interaction, client, args) {
                     });
 
                     await interaction.reply({
-                        content: "⏸️ Countdown paused!",
+                        content: "⏸️ Aftellen gepauzeerd!",
                         flags: ["Ephemeral"],
                     });
                 }
@@ -160,7 +160,7 @@ async function countdownButtonHandler(interaction, client, args) {
 
                 const embed = successEmbed(
                     `⏱️ ${countdownData.title} (Cancelled)`,
-                    "The countdown was cancelled.",
+                    "Het aftellen is geannuleerd.",
                 );
 
                 await countdownData.message.edit({
@@ -171,7 +171,7 @@ async function countdownButtonHandler(interaction, client, args) {
                 cleanupCountdown(countdownId, activeCountdowns);
 
                 await interaction.reply({
-                    content: "❌ Countdown cancelled!",
+                    content: "❌ Aftellen geannuleerd!",
                     flags: ["Ephemeral"],
                 });
                 break;
@@ -180,7 +180,7 @@ async function countdownButtonHandler(interaction, client, args) {
         logger.error('Countdown button handler error:', error);
         try {
             if (!interaction.replied && !interaction.deferred) {
-                await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'An error occurred controlling the countdown.' });
+                await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Er ging iets mis bij het bedienen van het aftellen.' });
             }
         } catch (err) {
             logger.error('Failed to send error message:', err);

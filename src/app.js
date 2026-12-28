@@ -148,7 +148,7 @@ class TitanBot extends Client {
       const times = requestCounts.get(ip).filter(t => t > windowStart);
       
       if (times.length >= maxRequests) {
-        return res.status(429).json({ error: 'Too many requests' });
+        return res.status(429).json({ error: 'Te veel verzoeken' });
       }
       
       times.push(now);

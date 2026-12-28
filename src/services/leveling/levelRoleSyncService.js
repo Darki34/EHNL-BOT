@@ -29,7 +29,7 @@ async function tryAwardRole(member, roleId, level) {
     const role = member.guild.roles.cache.get(roleId) || (await member.guild.roles.fetch(roleId).catch(() => null));
     if (!role || member.roles.cache.has(roleId)) return false;
 
-    await member.roles.add(role, `Level ${level} reward (startup sync)`);
+    await member.roles.add(role, `Beloning voor level ${level} (synchronisatie bij opstarten)`);
     return true;
 }
 

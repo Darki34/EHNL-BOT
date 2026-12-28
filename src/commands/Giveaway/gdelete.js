@@ -25,7 +25,7 @@ export default {
             throw new TitanBotError(
                 'Giveaway command used outside guild',
                 ErrorTypes.VALIDATION,
-                'This command can only be used in a server.',
+                'Dit commando kan alleen in een server worden gebruikt.',
                 { userId: interaction.user.id }
             );
         }
@@ -34,7 +34,7 @@ export default {
             throw new TitanBotError(
                 'User lacks ManageGuild permission',
                 ErrorTypes.PERMISSION,
-                "You need the 'Manage Server' permission to delete a giveaway.",
+                "Je hebt 'Server beheren' nodig om een giveaway te verwijderen.",
                 { userId: interaction.user.id, guildId: interaction.guildId }
             );
         }
@@ -47,7 +47,7 @@ export default {
             throw new TitanBotError(
                 'Invalid message ID format',
                 ErrorTypes.VALIDATION,
-                'Please provide a valid message ID.',
+                'Geef een geldig bericht-ID.',
                 { providedId: messageId }
             );
         }
@@ -59,13 +59,13 @@ export default {
             throw new TitanBotError(
                 `Giveaway not found: ${messageId}`,
                 ErrorTypes.VALIDATION,
-                "No giveaway was found with that message ID.",
+                "Geen giveaway gevonden met dat bericht-ID.",
                 { messageId, guildId: interaction.guildId }
             );
         }
 
         let deletedMessage = false;
-        let channelName = "Unknown Channel";
+        let channelName = "Onbekend kanaal";
 
         const tryDeleteFromChannel = async (channel) => {
             if (!channel || !channel.isTextBased() || !channel.messages?.fetch) {
@@ -116,7 +116,7 @@ export default {
             throw new TitanBotError(
                 `Failed to delete giveaway from database: ${messageId}`,
                 ErrorTypes.UNKNOWN,
-                'The giveaway could not be removed from the database. Please try again.',
+                'De giveaway kon niet uit de database worden verwijderd. Probeer het opnieuw.',
                 { messageId, guildId: interaction.guildId }
             );
         }
@@ -128,26 +128,26 @@ export default {
             throw new TitanBotError(
                 `Giveaway still exists after deletion: ${messageId}`,
                 ErrorTypes.UNKNOWN,
-                'Deletion did not persist in the database. Please try again.',
+                'De verwijdering is niet opgeslagen. Probeer het opnieuw.',
                 { messageId, guildId: interaction.guildId }
             );
         }
 
         const statusMsg = deletedMessage
-            ? `and the message was deleted from #${channelName}`
-            : `but the message was already deleted or the channel was inaccessible.`;
+            ? `en het bericht is uit #${channelName} verwijderd`
+            : `maar het bericht was al weg of het kanaal niet bereikbaar.`;
 
         const winnerIds = Array.isArray(giveaway.winnerIds) ? giveaway.winnerIds : [];
         const hasWinners = winnerIds.length > 0;
         const wasEnded = giveaway.ended === true || giveaway.isEnded === true || hasWinners;
 
         const winnerStatusMsg = hasWinners
-            ? `This giveaway already had ${winnerIds.length} winner(s) selected.`
+            ? `Deze giveaway had al ${winnerIds.length} winnaar(s).`
             : wasEnded
-                ? 'This giveaway was ended with no valid winners.'
-                : 'No winner was picked before deletion.';
+                ? 'Deze giveaway eindigde zonder geldige winnaars.'
+                : 'Er was nog geen winnaar gekozen.';
 
-        logger.info(`Giveaway deleted: ${messageId} in ${channelName}`);
+        logger.info(`Giveaway verwijderd: ${messageId} in ${channelName}`);
 
         try {
             await logEvent({
@@ -155,17 +155,17 @@ export default {
                 guildId: interaction.guildId,
                 eventType: EVENT_TYPES.GIVEAWAY_DELETE,
                 data: {
-                    description: `Giveaway deleted: ${giveaway.prize}`,
+                    description: `Giveaway verwijderd: ${giveaway.prize}`,
                     channelId: giveaway.channelId,
                     userId: interaction.user.id,
                     fields: [
                         {
-                            name: 'Prize',
-                            value: giveaway.prize || 'Unknown',
+                            name: 'Prijs',
+                            value: giveaway.prize || 'Onbekend',
                             inline: true
                         },
                         {
-                            name: 'Entries',
+                            name: 'Deelnames',
                             value: (giveaway.participants?.length || 0).toString(),
                             inline: true
                         }
@@ -179,8 +179,8 @@ export default {
         return InteractionHelper.safeReply(interaction, {
             embeds: [
                 successEmbed(
-                    "Giveaway Deleted",
-                    `Successfully deleted the giveaway for **${giveaway.prize}** ${statusMsg}. ${winnerStatusMsg}`,
+                    "Giveaway verwijderd",
+                    `De giveaway voor **${giveaway.prize}** is verwijderd ${statusMsg}. ${winnerStatusMsg}`,
                 ),
             ],
             flags: MessageFlags.Ephemeral,

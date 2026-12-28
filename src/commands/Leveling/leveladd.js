@@ -33,7 +33,7 @@ export default {
     const hasPermission = await checkUserPermissions(
       interaction,
       PermissionFlagsBits.ManageGuild,
-      'You need ManageGuild permission to use this command.'
+      'Je hebt Server beheren nodig om dit commando te gebruiken.'
     );
     if (!hasPermission) return;
 
@@ -58,7 +58,7 @@ export default {
       throw new TitanBotError(
         `User ${targetUser.id} not found in this guild`,
         ErrorTypes.USER_INPUT,
-        'The specified user is not in this server.'
+        'Deze gebruiker zit niet in deze server.'
       );
     }
 
@@ -67,8 +67,8 @@ export default {
     await InteractionHelper.safeEditReply(interaction, {
       embeds: [
         createEmbed({
-          title: 'Levels Added',
-          description: `Successfully added ${levelsToAdd} levels to ${targetUser.tag}.\n**New Level:** ${userData.level}`,
+          title: 'Levels toegevoegd',
+          description: `${levelsToAdd} levels toegevoegd aan ${targetUser.tag}.\n**Nieuw level:** ${userData.level}`,
           color: 'success'
         })
       ]

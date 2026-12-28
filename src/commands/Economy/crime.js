@@ -9,10 +9,10 @@ const JAIL_TIME = 2 * 60 * 60 * 1000;
 const FINE_RATE = 0.2;
 
 const CRIME_TYPES = [
-    { name: "Pickpocketing", min: 100, max: 500, risk: 0.3 },
-    { name: "Burglary", min: 300, max: 1000, risk: 0.4 },
-    { name: "Bank Heist", min: 1000, max: 5000, risk: 0.6 },
-    { name: "Art Theft", min: 2000, max: 10000, risk: 0.7 },
+    { name: "Zakkenrollen", min: 100, max: 500, risk: 0.3 },
+    { name: "Inbraak", min: 300, max: 1000, risk: 0.4 },
+    { name: "Bankoverval", min: 1000, max: 5000, risk: 0.6 },
+    { name: "Kunstroof", min: 2000, max: 10000, risk: 0.7 },
     { name: "Cybercrime", min: 5000, max: 20000, risk: 0.8 },
 ];
 
@@ -26,10 +26,10 @@ export default {
                 .setDescription('Soort misdaad')
                 .setRequired(true)
                 .addChoices(
-                    { name: 'Pickpocketing', value: 'pickpocketing' },
-                    { name: 'Burglary', value: 'burglary' },
-                    { name: 'Bank Heist', value: 'bank-heist' },
-                    { name: 'Art Theft', value: 'art-theft' },
+                    { name: 'Zakkenrollen', value: 'pickpocketing' },
+                    { name: 'Inbraak', value: 'burglary' },
+                    { name: 'Bankoverval', value: 'bank-heist' },
+                    { name: 'Kunstroof', value: 'art-theft' },
                     { name: 'Cybercrime', value: 'cybercrime' },
                 )
         ),
@@ -48,9 +48,9 @@ export default {
             if (isJailed) {
                 const timeLeft = Math.ceil((userData.jailedUntil - now) / (1000 * 60));
                 throw createError(
-                    "User is in jail",
+                    "Gebruiker zit vast",
                     ErrorTypes.RATE_LIMIT,
-                    `You're in jail for ${timeLeft} more minutes!`,
+                    `Je zit nog ${timeLeft} minuten in de gevangenis!`,
                     { jailTimeRemaining: userData.jailedUntil - now }
                 );
             }
@@ -60,7 +60,7 @@ export default {
                 throw createError(
                     "Crime cooldown active",
                     ErrorTypes.RATE_LIMIT,
-                    `You need to wait ${timeLeft} more minutes before committing another crime.`,
+                    `Wacht nog ${timeLeft} minuten voor je weer een misdaad pleegt.`,
                     { remaining: lastCrime + CRIME_COOLDOWN - now, cooldownType: 'crime' }
                 );
             }
@@ -72,9 +72,9 @@ export default {
 
             if (!crime) {
                 throw createError(
-                    "Invalid crime type",
+                    "Ongeldige misdaad",
                     ErrorTypes.VALIDATION,
-                    "Please select a valid crime type.",
+                    "Kies een geldige misdaad.",
                     { crimeType }
                 );
             }
@@ -93,8 +93,8 @@ export default {
                 await setEconomyData(client, guildId, userId, userData);
                 
                 const embed = successEmbed(
-                    "🕵️ Crime Successful!",
-                    `You successfully committed ${crime.name} and earned **${amountEarned}** coins!`
+                    "🕵️ Misdaad gelukt!",
+                    `Je pleegde ${crime.name} en verdiende **${amountEarned}** munten!`
                 );
                 
                 await InteractionHelper.safeEditReply(interaction, { embeds: [embed] });
@@ -108,9 +108,9 @@ export default {
                 await setEconomyData(client, guildId, userId, userData);
                 
                 const embed = warningEmbed(
-                    "🚔 Crime Failed!",
-                    `You were caught while attempting ${crime.name} and have been sent to jail! ` +
-                    `You were fined ${fine.toLocaleString()} coins and will be in jail for 2 hours.`
+                    "🚔 Misdaad mislukt!",
+                    `Je werd betrapt bij ${crime.name} en zit nu in de gevangenis! ` +
+                    `Je kreeg ${fine.toLocaleString()} munten boete en zit 2 uur vast.`
                 );
                 
                 await InteractionHelper.safeEditReply(interaction, { embeds: [embed] });

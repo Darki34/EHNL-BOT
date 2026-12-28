@@ -36,14 +36,14 @@ export default {
             });
 
             const embed = successEmbed(
-                '✅ Join to Create Setup Complete',
-                `Created trigger channel: ${triggerChannel}\n\n` +
+                '✅ Join to Create ingesteld',
+                `Startkanaal gemaakt: ${triggerChannel}\n\n` +
                 `**Settings:**\n` +
-                `• Temporary Channel Name Template: \`${nameTemplate}\`\n` +
-                `• User Limit: ${userLimit === 0 ? 'No limit' : userLimit + ' users'}\n` +
+                `• Sjabloon voor tijdelijke kanalen: \`${nameTemplate}\`\n` +
+                `• Gebruikerslimiet: ${userLimit === 0 ? 'Geen limiet' : userLimit + ' gebruikers'}\n` +
                 `• Bitrate: ${bitrate} kbps\n` +
-                `${category ?`• Category: ${category.name}`: '• Category: None (root level)'}\n\n` +
-                `When users join this channel, a temporary voice channel will be created for them.`
+                `${category ?`• Categorie: ${category.name}`: '• Categorie: geen (bovenaan)'}\n\n` +
+                `Wie dit kanaal binnengaat, krijgt een eigen tijdelijk spraakkanaal.`
             );
 
             try {
@@ -69,9 +69,9 @@ export default {
             }
             logger.error('Error in JoinToCreate setup:', error);
             throw new TitanBotError(
-                `Setup failed: ${error.message}`,
+                `Instellen mislukt: ${error.message}`,
                 ErrorTypes.DISCORD_API,
-                'Failed to set up Join to Create system.'
+                '\'Join to Create\' instellen mislukt.'
             );
         }
     }

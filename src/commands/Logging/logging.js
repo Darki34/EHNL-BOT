@@ -27,9 +27,9 @@ export default {
                         .setDescription('Welk logdoel je wilt instellen.')
                         .setRequired(true)
                         .addChoices(
-                            { name: 'Audit (moderation, messages, members…)', value: 'audit' },
-                            { name: 'Applications', value: 'applications' },
-                            { name: 'Reports', value: 'reports' },
+                            { name: 'Audit (moderatie, berichten, leden…)', value: 'audit' },
+                            { name: 'Sollicitaties', value: 'applications' },
+                            { name: 'Meldingen', value: 'reports' },
                         ),
                 )
                 .addChannelOption((option) =>
@@ -59,10 +59,10 @@ export default {
                 return await channel.execute(interaction, config, client);
             }
 
-            await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'This subcommand is not recognised.' });
+            await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'Dit subcommando wordt niet herkend.' });
         } catch (error) {
             logger.error('logging command error:', error);
-            await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'An unexpected error occurred.' }).catch(() => {});
+            await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Er ging onverwacht iets mis.' }).catch(() => {});
         }
     },
 };

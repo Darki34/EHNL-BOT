@@ -6,7 +6,7 @@ import { TitanBotError, ErrorTypes } from '../../utils/errorHandler.js';
 import { logModerationAction } from '../../utils/moderation.js';
 
 function getTargetLabel(target) {
-  return target.user?.tag ?? target.displayName ?? 'this user';
+  return target.user?.tag ?? target.displayName ?? 'deze gebruiker';
 }
 
 function getHighestRole(member) {
@@ -18,14 +18,14 @@ export class ModerationService {
   static buildHierarchyMessage({ actor, actorRole, targetRole, targetLabel, action }) {
     if (actor === 'moderator') {
       return (
-        `You cannot ${action} **${targetLabel}** — their role **${targetRole.name}** is equal to or above yours (**${actorRole.name}**). ` +
-        `In **Server Settings → Roles**, drag your moderator role above **${targetRole.name}**.`
+        `Actie "${action}" mag niet bij **${targetLabel}**: de rol **${targetRole.name}** is gelijk aan of hoger dan die van jou (**${actorRole.name}**). ` +
+        `Sleep bij **Serverinstellingen → Rollen** je moderatorrol boven **${targetRole.name}**.`
       );
     }
 
     return (
-      `I cannot ${action} **${targetLabel}** — my role **${actorRole.name}** is equal to or below theirs (**${targetRole.name}**). ` +
-      `In **Server Settings → Roles**, drag my bot role above **${targetRole.name}**.`
+      `Actie "${action}" lukt niet bij **${targetLabel}**: mijn rol **${actorRole.name}** is gelijk aan of lager dan **${targetRole.name}**. ` +
+      `Sleep bij **Serverinstellingen → Rollen** mijn botrol boven **${targetRole.name}**.`
     );
   }
 
@@ -39,14 +39,14 @@ export class ModerationService {
       if (!botRole || !targetRole) {
         return `Bot role hierarchy blocked ${action} for ${targetLabel}`;
       }
-      return `Bot role **${botRole.name}** is too low for **${targetRole.name}** — move the bot role higher`;
+      return `De botrol **${botRole.name}** is te laag voor **${targetRole.name}**: zet de botrol hoger`;
     }
 
     const modRole = getHighestRole(moderator);
     if (!modRole || !targetRole) {
       return `Role hierarchy blocked ${action} for ${targetLabel}`;
     }
-    return `Your role **${modRole.name}** is too low for **${targetRole.name}** — move your role higher`;
+    return `Je rol **${modRole.name}** is te laag voor **${targetRole.name}**: zet je rol hoger`;
   }
 
   static validateHierarchy(moderator, target, action) {
@@ -64,7 +64,7 @@ export class ModerationService {
     if (!modRole || !targetRole) {
       return {
         valid: false,
-        error: 'Could not resolve role hierarchy. Try mentioning the user or use the slash command.',
+        error: 'Kon de rolvolgorde niet bepalen. Noem de gebruiker met @ of gebruik het slashcommando.',
       };
     }
 
@@ -100,7 +100,7 @@ export class ModerationService {
     if (!botRole || !targetRole) {
       return {
         valid: false,
-        error: 'Could not resolve bot role hierarchy. Check that my role is configured in this server.',
+        error: 'Kon de rol van de bot niet bepalen. Controleer of mijn rol in deze server is ingesteld.',
       };
     }
 
@@ -136,7 +136,7 @@ export class ModerationService {
     guild,
     user,
     moderator,
-    reason = 'No reason provided',
+    reason = 'Geen reden opgegeven',
     deleteDays = 0
   }) {
     try {
@@ -144,7 +144,7 @@ export class ModerationService {
         throw new TitanBotError(
           'Missing required parameters',
           ErrorTypes.VALIDATION,
-          'Guild, user, and moderator are required'
+          'Server, gebruiker en moderator zijn verplicht'
         );
       }
 
@@ -167,9 +167,9 @@ export class ModerationService {
 
         if (!isOwner && !hasHighPerms) {
             throw new TitanBotError(
-                'You do not have sufficient permissions to ban users who are not in the server.',
+                'Je mag geen gebruikers verbannen die niet in de server zitten.',
                 ErrorTypes.PERMISSION,
-                'You need "Manage Server" or "Administrator" permissions to ban users not currently in the guild.'
+                'Je hebt "Server beheren" of "Beheerder" nodig om gebruikers buiten de server te verbannen.'
             );
         }
       }
@@ -180,7 +180,7 @@ export class ModerationService {
         client: guild.client,
         guild,
         event: {
-          action: 'Member Banned',
+          action: 'Lid geband',
           target: `${user.tag} (${user.id})`,
           executor: `${moderator.user.tag} (${moderator.id})`,
           reason,
@@ -210,7 +210,7 @@ export class ModerationService {
     guild,
     member,
     moderator,
-    reason = 'No reason provided'
+    reason = 'Geen reden opgegeven'
   }) {
     try {
       if (!guild || !member || !moderator) {
@@ -228,8 +228,8 @@ export class ModerationService {
         throw new TitanBotError(
           'Cannot kick member',
           ErrorTypes.PERMISSION,
-          `I cannot kick **${targetLabel}**. They may have **Administrator** permission or a managed/integration role. ` +
-          'Ensure my bot role is above theirs in **Server Settings → Roles** and that they do not have Admin.'
+          `Ik kan **${targetLabel}** niet kicken. Mogelijk heeft die persoon **Beheerder**-rechten of een beheerde rol. ` +
+          'Zet bij **Serverinstellingen → Rollen** mijn botrol boven die van de gebruiker en controleer dat die geen Beheerder is.'
         );
       }
 
@@ -239,7 +239,7 @@ export class ModerationService {
         client: guild.client,
         guild,
         event: {
-          action: 'Member Kicked',
+          action: 'Lid gekickt',
           target: `${member.user.tag} (${member.id})`,
           executor: `${moderator.user.tag} (${moderator.id})`,
           reason,
@@ -268,7 +268,7 @@ export class ModerationService {
     member,
     moderator,
     durationMs,
-    reason = 'No reason provided'
+    reason = 'Geen reden opgegeven'
   }) {
     try {
       if (!guild || !member || !moderator || !durationMs) {
@@ -286,8 +286,8 @@ export class ModerationService {
         throw new TitanBotError(
           'Cannot timeout member',
           ErrorTypes.PERMISSION,
-          `I cannot timeout **${targetLabel}**. They may have **Administrator** permission or a managed/integration role. ` +
-          'Ensure my bot role is above theirs in **Server Settings → Roles** and that they do not have Admin.'
+          `Ik kan **${targetLabel}** geen timeout geven. Mogelijk heeft die persoon **Beheerder**-rechten of een beheerde rol. ` +
+          'Zet bij **Serverinstellingen → Rollen** mijn botrol boven die van de gebruiker en controleer dat die geen Beheerder is.'
         );
       }
 
@@ -298,7 +298,7 @@ export class ModerationService {
         client: guild.client,
         guild,
         event: {
-          action: 'Member Timed Out',
+          action: 'Lid op time-out',
           target: `${member.user.tag} (${member.id})`,
           executor: `${moderator.user.tag} (${moderator.id})`,
           reason,
@@ -329,7 +329,7 @@ export class ModerationService {
     guild,
     member,
     moderator,
-    reason = 'Timeout removed by moderator'
+    reason = 'Timeout verwijderd door moderator'
   }) {
     try {
       if (!guild || !member || !moderator) {
@@ -340,15 +340,15 @@ export class ModerationService {
         );
       }
 
-      this.assertModerationHierarchy(moderator, member, 'remove the timeout from');
+      this.assertModerationHierarchy(moderator, member, 'de timeout verwijderen bij');
 
       if (!member.moderatable) {
         const targetLabel = getTargetLabel(member);
         throw new TitanBotError(
           'Cannot modify member',
           ErrorTypes.PERMISSION,
-          `I cannot modify **${targetLabel}**. They may have **Administrator** permission or a managed/integration role. ` +
-          'Ensure my bot role is above theirs in **Server Settings → Roles**.'
+          `Ik kan **${targetLabel}** niet wijzigen. Mogelijk heeft die persoon **Beheerder**-rechten of een beheerde rol. ` +
+          'Zet bij **Serverinstellingen → Rollen** mijn botrol boven die van de gebruiker.'
         );
       }
 
@@ -356,7 +356,7 @@ export class ModerationService {
         throw new TitanBotError(
           'User not timed out',
           ErrorTypes.VALIDATION,
-          `${member.user.tag} is not currently timed out`
+          `${member.user.tag} heeft nu geen timeout`
         );
       }
 
@@ -366,7 +366,7 @@ export class ModerationService {
         client: guild.client,
         guild,
         event: {
-          action: 'Member Untimeouted',
+          action: 'Timeout van lid verwijderd',
           target: `${member.user.tag} (${member.id})`,
           executor: `${moderator.user.tag} (${moderator.id})`,
           reason,
@@ -392,14 +392,14 @@ export class ModerationService {
     guild,
     user,
     moderator,
-    reason = 'No reason provided'
+    reason = 'Geen reden opgegeven'
   }) {
     try {
       if (!guild || !user || !moderator) {
         throw new TitanBotError(
           'Missing required parameters',
           ErrorTypes.VALIDATION,
-          'Guild, user, and moderator are required'
+          'Server, gebruiker en moderator zijn verplicht'
         );
       }
 
@@ -410,7 +410,7 @@ export class ModerationService {
         throw new TitanBotError(
           'User not banned',
           ErrorTypes.VALIDATION,
-          `${user.tag} is not currently banned from this server`
+          `${user.tag} is niet verbannen van deze server`
         );
       }
 
@@ -420,7 +420,7 @@ export class ModerationService {
         client: guild.client,
         guild,
         event: {
-          action: 'Member Unbanned',
+          action: 'Ban van lid opgeheven',
           target: `${user.tag} (${user.id})`,
           executor: `${moderator.user.tag} (${moderator.id})`,
           reason,

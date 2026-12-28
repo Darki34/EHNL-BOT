@@ -22,7 +22,7 @@ class WarningService {
       throw createError(
         'Corrupted warning data',
         ErrorTypes.DATABASE,
-        'Warning data was corrupted and has been reset. Please try again.',
+        'De waarschuwingsgegevens waren beschadigd en zijn gereset. Probeer het opnieuw.',
         { guildId, userId, service: 'warningService', operation: 'addWarning' }
       );
     }
@@ -71,7 +71,7 @@ class WarningService {
       throw createError(
         'Warning not found',
         ErrorTypes.USER_INPUT,
-        'That warning could not be found. It may have already been removed.',
+        'Die waarschuwing is niet gevonden. Mogelijk is hij al verwijderd.',
         { guildId, userId, warningId, service: 'warningService', operation: 'removeWarning' }
       );
     }

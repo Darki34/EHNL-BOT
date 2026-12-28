@@ -24,7 +24,7 @@ export function getCategoryStatus(enabledEvents, category, auditEnabled) {
 }
 
 async function formatChannelMention(guild, id) {
-  if (!id) return '`Not configured`';
+  if (!id) return '`Niet ingesteld`';
   const channel = guild.channels.cache.get(id) ?? await guild.channels.fetch(id).catch(() => null);
   return channel ? channel.toString() : `⚠️ Missing (${id})`;
 }
@@ -53,27 +53,27 @@ export async function buildLoggingDashboardView(interaction, client) {
   const { enabled: enabledCount, total } = countEnabledCategories(loggingStatus.enabledEvents, auditEnabled);
 
   const embed = new EmbedBuilder()
-    .setTitle('📝 Logging Dashboard')
+    .setTitle('📝 Logdashboard')
     .setDescription(`Beheer de logging van **${interaction.guild.name}**. Gebruik het menu hieronder voor kanalen, categorieën en filters.`)
     .setColor(auditEnabled ? getColor('success') : getColor('warning'))
     .addFields(
       {
-        name: 'Logging Status',
-        value: auditEnabled ? '✅ Enabled' : '❌ Disabled',
+        name: 'Status van logging',
+        value: auditEnabled ? '✅ Aan' : '❌ Uit',
         inline: true,
       },
       {
-        name: 'Event Categories',
-        value: auditEnabled ? `${enabledCount}/${total} enabled` : '`Logging disabled`',
+        name: 'Gebeurteniscategorieën',
+        value: auditEnabled ? `${enabledCount}/${total} enabled` : '`Logging uit`',
         inline: true,
       },
       {
-        name: 'Ignore Filters',
+        name: 'Negeerfilters',
         value: `${ignore.users?.length || 0} users · ${ignore.channels?.length || 0} channels`,
         inline: true,
       },
       {
-        name: 'Log Channels',
+        name: 'Logkanalen',
         value: [
           `**Audit:** ${auditChannel}`,
           `**Applications:** ${applicationsChannel}`,
@@ -82,15 +82,15 @@ export async function buildLoggingDashboardView(interaction, client) {
         inline: false,
       },
       {
-        name: 'Ticket Channels (read-only)',
+        name: 'Ticketkanalen (alleen lezen)',
         value: [
-          `**Ticket Logs:** ${lifecycleChannel}`,
+          `**Ticketlogs:** ${lifecycleChannel}`,
           `**Transcripts:** ${transcriptChannel}`,
         ].join('\n'),
         inline: false,
       },
     )
-    .setFooter({ text: 'Ticket channels: configure via /ticket dashboard' })
+    .setFooter({ text: 'Ticketkanalen: instellen via /ticket dashboard' })
     .setTimestamp();
 
   const components = createLoggingDashboardComponents(loggingStatus.enabledEvents, auditEnabled);
@@ -108,15 +108,15 @@ export async function buildLoggingCategoriesView(interaction, client) {
   }).join('\n');
 
   const embed = new EmbedBuilder()
-    .setTitle('📋 Event Categories')
+    .setTitle('📋 Gebeurteniscategorieën')
     .setDescription(
       auditEnabled
-        ? 'Toggle which types of events are logged to your audit channel.'
-        : '⚠️ Logging is disabled. Enable it from the main dashboard to send logs.',
+        ? 'Kies welke gebeurtenissen in je auditkanaal komen.'
+        : '⚠️ Logging staat uit. Zet het aan in het hoofddashboard.',
     )
     .setColor(getColor('info'))
-    .addFields({ name: 'Category Status', value: categoryLines, inline: false })
-    .setFooter({ text: 'Green = logging on · Red = logging off' })
+    .addFields({ name: 'Status per categorie', value: categoryLines, inline: false })
+    .setFooter({ text: 'Groen = aan · Rood = uit' })
     .setTimestamp();
 
   const components = createLoggingCategoryViewComponents(loggingStatus.enabledEvents, auditEnabled);
@@ -129,21 +129,21 @@ export async function buildLoggingFilterView(interaction, client) {
 
   const userLines = (ignore.users || []).length
     ? ignore.users.map((id) => `• User \`${id}\``).join('\n')
-    : '*No ignored users*';
+    : '*Geen genegeerde gebruikers*';
 
   const channelLines = (ignore.channels || []).length
     ? ignore.channels.map((id) => `• Channel \`${id}\``).join('\n')
-    : '*No ignored channels*';
+    : '*Geen genegeerde kanalen*';
 
   const embed = new EmbedBuilder()
-    .setTitle('🔇 Log Ignore Filters')
+    .setTitle('🔇 Negeerfilters')
     .setDescription('Gebruikers en kanalen op deze lijst worden niet gelogd.')
     .setColor(getColor('info'))
     .addFields(
-      { name: 'Ignored Users', value: userLines.slice(0, 1024), inline: false },
-      { name: 'Ignored Channels', value: channelLines.slice(0, 1024), inline: false },
+      { name: 'Genegeerde gebruikers', value: userLines.slice(0, 1024), inline: false },
+      { name: 'Genegeerde kanalen', value: channelLines.slice(0, 1024), inline: false },
     )
-    .setFooter({ text: 'Use the buttons below to add or remove filters' })
+    .setFooter({ text: 'Gebruik de knoppen om filters toe te voegen of te verwijderen' })
     .setTimestamp();
 
   const components = createLoggingFilterComponents();
@@ -151,11 +151,11 @@ export async function buildLoggingFilterView(interaction, client) {
 }
 
 export function isCategoriesView(interaction) {
-  return interaction.message?.embeds?.[0]?.title === '📋 Event Categories';
+  return ['📋 Event Categories', '📋 Gebeurteniscategorieën'].includes(interaction.message?.embeds?.[0]?.title);
 }
 
 export function isFilterView(interaction) {
-  return interaction.message?.embeds?.[0]?.title === '🔇 Log Ignore Filters';
+  return ['🔇 Log Ignore Filters', '🔇 Negeerfilters'].includes(interaction.message?.embeds?.[0]?.title);
 }
 
 export async function refreshDashboardMessage(interaction, client) {
@@ -180,7 +180,7 @@ export default {
   async execute(interaction, config, client) {
     try {
       if (!interaction.member.permissions.has(PermissionsBitField.Flags.ManageGuild)) {
-        return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'You need **Manage Server** permissions to view the logging dashboard.' });
+        return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'Je hebt **Server beheren** nodig om het logdashboard te bekijken.' });
       }
 
       await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });
@@ -188,7 +188,7 @@ export default {
       await InteractionHelper.safeEditReply(interaction, { embeds: [embed], components });
     } catch (error) {
       logger.error('logging_dashboard error:', error);
-      await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Failed to load the logging dashboard.' });
+      await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Logdashboard laden mislukt.' });
     }
   },
 };

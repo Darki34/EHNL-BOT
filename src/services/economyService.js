@@ -24,7 +24,7 @@ class EconomyService {
       throw createError(
         "Invalid balance state",
         ErrorTypes.VALIDATION,
-        "Operation would create an invalid account balance.",
+        "Deze actie zou een ongeldig saldo opleveren.",
         { value, ...context }
       );
     }
@@ -37,9 +37,9 @@ class EconomyService {
     if (!userData) {
       logger.error(`[ECONOMY_SERVICE] Failed to load economy data for daily`);
       throw createError(
-        "Failed to load economy data",
+        "Economiegegevens laden mislukt",
         ErrorTypes.DATABASE,
-        "Failed to load your economy data. Please try again later.",
+        "Je economiegegevens laden mislukt. Probeer het later opnieuw.",
         { userId, guildId }
       );
     }
@@ -56,7 +56,7 @@ class EconomyService {
       throw createError(
         "Daily cooldown active",
         ErrorTypes.RATE_LIMIT,
-        `You need to wait before claiming daily again. Try again in **${this.formatDuration(remaining)}**.`,
+        `Je moet wachten voor je je dagbonus weer kunt claimen. Probeer het over **${this.formatDuration(remaining)}**.`,
         { remaining, cooldownType: 'daily' }
       );
     }
@@ -93,7 +93,7 @@ class EconomyService {
       throw createError(
         "Failed to save daily claim",
         ErrorTypes.DATABASE,
-        "Failed to process your daily. Please try again.",
+        "Je dagbonus verwerken mislukt. Probeer het opnieuw.",
         { userId, guildId }
       );
     }
@@ -111,16 +111,16 @@ class EconomyService {
       throw createError(
         "Invalid transfer amount",
         ErrorTypes.VALIDATION,
-        "Amount must be greater than zero.",
+        "Het bedrag moet hoger zijn dan nul.",
         { amount, senderId }
       );
     }
 
     if (senderId === receiverId) {
       throw createError(
-        "Cannot pay self",
+        "Jezelf betalen kan niet",
         ErrorTypes.VALIDATION,
-        "You cannot pay yourself.",
+        "Je kunt jezelf niet betalen.",
         { senderId, receiverId }
       );
     }
@@ -138,9 +138,9 @@ class EconomyService {
         receiverLoaded: !!receiverData
       });
       throw createError(
-        "Failed to load economy data",
+        "Economiegegevens laden mislukt",
         ErrorTypes.DATABASE,
-        "Failed to load economy data. Please try again later.",
+        "Economiegegevens laden mislukt. Probeer het later opnieuw.",
         { senderId, receiverId, guildId }
       );
     }
@@ -152,9 +152,9 @@ class EconomyService {
         available: senderData.wallet
       });
       throw createError(
-        "Insufficient funds",
+        "Niet genoeg geld",
         ErrorTypes.VALIDATION,
-        `You only have **$${senderData.wallet.toLocaleString()}** in cash.`,
+        `Je hebt maar **$${senderData.wallet.toLocaleString()}** contant.`,
         { required: amount, available: senderData.wallet, senderId }
       );
     }
@@ -220,7 +220,7 @@ class EconomyService {
       throw createError(
         "Failed to save transfer",
         ErrorTypes.DATABASE,
-        "Failed to process transfer. Please try again.",
+        "Overboeking mislukt. Probeer het opnieuw.",
         { senderId, receiverId, amount }
       );
     }
@@ -231,7 +231,7 @@ class EconomyService {
       throw createError(
         "Invalid amount",
         ErrorTypes.VALIDATION,
-        "Amount must be positive",
+        "Het bedrag moet positief zijn",
         { amount, userId, source }
       );
     }
@@ -265,7 +265,7 @@ class EconomyService {
       throw createError(
         "Invalid amount",
         ErrorTypes.VALIDATION,
-        "Amount must be positive",
+        "Het bedrag moet positief zijn",
         { amount, userId, reason }
       );
     }
@@ -277,9 +277,9 @@ class EconomyService {
 
     if (balanceBefore < amount) {
       throw createError(
-        "Insufficient funds",
+        "Niet genoeg geld",
         ErrorTypes.VALIDATION,
-        `You only have **$${balanceBefore.toLocaleString()}**.`,
+        `Je hebt maar **$${balanceBefore.toLocaleString()}**.`,
         { required: amount, available: balanceBefore, reason }
       );
     }
@@ -312,7 +312,7 @@ class EconomyService {
       throw createError(
         "Insufficient cash",
         ErrorTypes.VALIDATION,
-        `You only have **$${userData.wallet.toLocaleString()}** in cash.`,
+        `Je hebt maar **$${userData.wallet.toLocaleString()}** contant.`,
         { required: amount, available: userData.wallet }
       );
     }
@@ -322,7 +322,7 @@ class EconomyService {
       throw createError(
         "Bank capacity exceeded",
         ErrorTypes.VALIDATION,
-        `Your bank can only hold **$${maxBank.toLocaleString()}**. You would exceed capacity by **$${(currentBank + amount - maxBank).toLocaleString()}**.`,
+        `Op je bank past maximaal **$${maxBank.toLocaleString()}**. Je zou **$${(currentBank + amount - maxBank).toLocaleString()}** over de limiet gaan.`,
         { capacity: maxBank, current: currentBank, requested: amount }
       );
     }
@@ -360,7 +360,7 @@ class EconomyService {
       throw createError(
         "Insufficient bank balance",
         ErrorTypes.VALIDATION,
-        `You only have **$${bank.toLocaleString()}** in your bank.`,
+        `Je hebt maar **$${bank.toLocaleString()}** op de bank.`,
         { required: amount, available: bank }
       );
     }
@@ -407,7 +407,7 @@ class EconomyService {
       throw createError(
         "Invalid amount - not an integer",
         ErrorTypes.VALIDATION,
-        "Amount must be a whole number",
+        "Het bedrag moet een geheel getal zijn",
         context
       );
     }
@@ -416,7 +416,7 @@ class EconomyService {
       throw createError(
         "Invalid amount - not positive",
         ErrorTypes.VALIDATION,
-        "Amount must be positive",
+        "Het bedrag moet positief zijn",
         context
       );
     }
@@ -426,7 +426,7 @@ class EconomyService {
       throw createError(
         "Amount too large",
         ErrorTypes.VALIDATION,
-        "The amount is too large to process",
+        "Het bedrag is te groot om te verwerken",
         context
       );
     }
@@ -457,7 +457,7 @@ wrapServiceClassMethods(EconomyService, (methodName) => ({
   service: 'EconomyService',
   operation: methodName,
   message: `Economy service operation failed: ${methodName}`,
-  userMessage: 'An economy operation failed. Please try again in a moment.'
+  userMessage: 'Er ging iets mis met de economie. Probeer het zo opnieuw.'
 }));
 
 export default EconomyService;

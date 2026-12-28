@@ -14,11 +14,11 @@ export default {
             option.setName('filter')
                 .setDescription('Filter zaken op soort of gebruiker')
                 .addChoices(
-                    { name: 'All Cases', value: 'all' },
-                    { name: 'Bans', value: 'Member Banned' },
-                    { name: 'Kicks', value: 'Member Kicked' },
-                    { name: 'Timeouts', value: 'Member Timed Out' },
-                    { name: 'Warnings', value: 'User Warned' }
+                    { name: 'Alle zaken', value: 'all' },
+                    { name: 'Bans', value: 'Lid geband' },
+                    { name: 'Kicks', value: 'Lid gekickt' },
+                    { name: 'Time-outs', value: 'Lid op time-out' },
+                    { name: 'Waarschuwingen', value: 'Gebruiker gewaarschuwd' }
                 )
         )
         .addUserOption(option =>
@@ -75,8 +75,8 @@ export default {
                 const pageCases = cases.slice(startIndex, endIndex);
 
                 const embed = createEmbed({
-                    title: 'Moderation Cases',
-                    description: `Showing moderation cases for **${interaction.guild.name}**\n\n**Page ${page} of ${totalPages}**`
+                    title: 'Moderatiezaken',
+                    description: `Moderatiezaken van **${interaction.guild.name}**\n\n**Pagina ${page} van ${totalPages}**`
                 });
 
                 pageCases.forEach(case_ => {
@@ -84,14 +84,14 @@ export default {
                     const time = new Date(case_.createdAt).toLocaleTimeString();
                     
                     embed.addFields({
-                        name: `Case #${case_.caseId} - ${case_.action}`,
-                        value: `**Target:** ${case_.target}\n**Moderator:** ${case_.executor}\n**Date:** ${date} at ${time}\n**Reason:** ${case_.reason || 'No reason provided'}`,
+                        name: `Zaak #${case_.caseId} - ${case_.action}`,
+                        value: `**Doelwit:** ${case_.target}\n**Moderator:** ${case_.executor}\n**Datum:** ${date} om ${time}\n**Reden:** ${case_.reason || 'Geen reden opgegeven'}`,
                         inline: false
                     });
                 });
 
                 embed.setFooter({
-                    text: `Total cases: ${cases.length} | Filter: ${filterType}${targetUser ?` | User: ${targetUser.tag}`: ''}`
+                    text: `Aantal zaken: ${cases.length} | Filter: ${filterType}${targetUser ?` | Gebruiker: ${targetUser.tag}`: ''}`
                 });
 
                 return embed;
@@ -102,19 +102,19 @@ export default {
                 
                 const prevButton = new ButtonBuilder()
                     .setCustomId('prev_page')
-                    .setLabel('⬅️ Previous')
+                    .setLabel('⬅️ Vorige')
                     .setStyle(ButtonStyle.Secondary)
                     .setDisabled(page === 1);
 
                 const pageInfoButton = new ButtonBuilder()
                     .setCustomId('page_info')
-                    .setLabel(`Page ${page}/${totalPages}`)
+                    .setLabel(`Pagina ${page}/${totalPages}`)
                     .setStyle(ButtonStyle.Primary)
                     .setDisabled(true);
 
                 const nextButton = new ButtonBuilder()
                     .setCustomId('next_page')
-                    .setLabel('Next ➡️')
+                    .setLabel('Volgende ➡️')
                     .setStyle(ButtonStyle.Secondary)
                     .setDisabled(page === totalPages);
 
@@ -137,7 +137,7 @@ time: 120000
 
                 if (buttonInteraction.user.id !== interaction.user.id) {
                     await buttonInteraction.followUp({
-                        content: 'You cannot use these buttons. Run `/cases` to get your own case view.',
+                        content: 'Je kunt deze knoppen niet gebruiken. Voer `/cases` uit voor je eigen overzicht.',
                         flags: MessageFlags.Ephemeral
                     });
                     return;
@@ -171,7 +171,7 @@ time: 120000
 
         } catch (error) {
             logger.error('Error in cases command:', error);
-            return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'An error occurred while retrieving moderation cases. Please try again later.' });
+            return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Er ging iets mis bij het ophalen van de zaken. Probeer het later opnieuw.' });
         }
     }
 };

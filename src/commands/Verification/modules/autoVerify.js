@@ -34,8 +34,8 @@ export default {
                         .setName("criteria")
                         .setDescription("Eis voor automatische verificatie")
                         .addChoices(
-                            { name: "Account Age", value: "account_age" },
-                            { name: "No Criteria", value: "none" }
+                            { name: "Leeftijd van account", value: "account_age" },
+                            { name: "Geen eisen", value: "none" }
                         )
                         .setRequired(true)
                 )
@@ -66,9 +66,9 @@ export default {
                     return await autoVerifyDashboard.execute(interaction, config, client);
                 default:
                     throw createError(
-                        `Unknown subcommand: ${subcommand}`,
+                        `Onbekend subcommando: ${subcommand}`,
                         ErrorTypes.VALIDATION,
-                        "Invalid subcommand selected.",
+                        "Ongeldig subcommando gekozen.",
                         { subcommand }
                     );
             }
@@ -95,7 +95,7 @@ async function handleSetup(interaction, guild, client) {
             throw createError(
                 'Auto-verify enable blocked by conflicting onboarding system',
                 ErrorTypes.CONFIGURATION,
-                'You cannot enable **AutoVerify** while the verification system or AutoRole is configured. Disable those first.',
+                'Je kunt **AutoVerify** niet aanzetten zolang het verificatiesysteem of AutoRole is ingesteld. Zet die eerst uit.',
                 {
                     guildId: guild.id,
                     verificationEnabled,
@@ -111,7 +111,7 @@ async function handleSetup(interaction, guild, client) {
             throw createError(
                 'Bot member not found in guild cache',
                 ErrorTypes.CONFIGURATION,
-                'I could not verify my permissions in this server. Please try again in a moment.',
+                'Ik kon mijn rechten niet controleren. Probeer het zo opnieuw.',
                 { guildId: guild.id }
             );
         }
@@ -120,7 +120,7 @@ async function handleSetup(interaction, guild, client) {
             throw createError(
                 'Missing ManageRoles permission',
                 ErrorTypes.PERMISSION,
-                "I need the 'Manage Roles' permission to assign auto-verify roles.",
+                "Ik heb 'Rollen beheren' nodig om rollen automatisch te geven.",
                 { guildId: guild.id }
             );
         }
@@ -129,7 +129,7 @@ async function handleSetup(interaction, guild, client) {
             throw createError(
                 'Invalid auto-verify role selected',
                 ErrorTypes.VALIDATION,
-                'Please choose a normal assignable role (not @everyone or an integration-managed role).',
+                'Kies een gewone rol (niet @everyone of een integratierol).',
                 { guildId: guild.id, roleId: targetRole.id, managed: targetRole.managed }
             );
         }
@@ -138,7 +138,7 @@ async function handleSetup(interaction, guild, client) {
             throw createError(
                 'Role hierarchy error for auto-verify setup',
                 ErrorTypes.PERMISSION,
-                'The selected auto-verify role must be below my highest role in the server role hierarchy.',
+                'De rol moet onder mijn hoogste rol staan.',
                 { guildId: guild.id, roleId: targetRole.id, rolePosition: targetRole.position, botRolePosition: botMember.roles.highest.position }
             );
         }
@@ -165,7 +165,7 @@ async function handleSetup(interaction, guild, client) {
                 criteriaDescription = `\`${accountAgeDays} days\` old`;
                 break;
             case "none":
-                criteriaDescription = "All users immediately";
+                criteriaDescription = "Alle gebruikers direct";
                 break;
         }
 
@@ -178,8 +178,8 @@ async function handleSetup(interaction, guild, client) {
 
         await InteractionHelper.safeEditReply(interaction, {
             embeds: [successEmbed(
-                "Auto-Verification Configured",
-                `Automatic verification has been configured!\n\n**Role:** ${targetRole}\n**Criteria:** ${criteriaDescription}\n\nUsers who meet these criteria will receive this role when they join the server.`
+                "Automatische verificatie ingesteld",
+                `Automatische verificatie is ingesteld!\n\n**Rol:** ${targetRole}\n**Eis:** ${criteriaDescription}\n\nWie hieraan voldoet, krijgt deze rol bij binnenkomst.`
             )]
         });
 

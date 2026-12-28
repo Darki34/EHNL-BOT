@@ -17,7 +17,7 @@ export function getXpForLevel(level) {
     throw new TitanBotError(
       `Invalid level: ${level}. Must be between ${MIN_LEVEL} and ${MAX_LEVEL}`,
       ErrorTypes.VALIDATION,
-      'The level must be a valid number.'
+      'Het level moet een geldig getal zijn.'
     );
   }
   return 5 * Math.pow(level, 2) + 50 * level + 50;
@@ -28,7 +28,7 @@ export function getLevelFromXp(xp) {
     throw new TitanBotError(
       `Invalid XP: ${xp}`,
       ErrorTypes.VALIDATION,
-      'XP must be a non-negative number.'
+      'XP mag niet negatief zijn.'
     );
   }
 
@@ -63,7 +63,7 @@ export async function getLeaderboard(client, guildId, limit = 10) {
       throw new TitanBotError(
         'Invalid guild ID',
         ErrorTypes.VALIDATION,
-        'Guild ID is required.'
+        'Server-ID is verplicht.'
       );
     }
 
@@ -112,19 +112,19 @@ export async function getLeaderboard(client, guildId, limit = 10) {
     throw new TitanBotError(
       `Failed to fetch leaderboard: ${error.message}`,
       ErrorTypes.DATABASE,
-      'Could not fetch the leaderboard at this time.'
+      'De ranglijst kan nu niet worden opgehaald.'
     );
   }
 }
 
 export function createLeaderboardEmbed(leaderboard, guild) {
   const embed = new EmbedBuilder()
-    .setTitle(`🏆 ${guild.name} Leaderboard`)
+    .setTitle(`🏆 Ranglijst van ${guild.name}`)
     .setColor('#2ecc71')
     .setTimestamp();
     
   if (!leaderboard || leaderboard.length === 0) {
-    embed.setDescription('No users on the leaderboard yet!');
+    embed.setDescription('Er staat nog niemand op de ranglijst!');
     return embed;
   }
   
@@ -141,7 +141,7 @@ export function createLeaderboardEmbed(leaderboard, guild) {
   }).join('\n');
   
   embed.setDescription(
-    `**Top Members**\n${top3Text}${restText ? '\n\n' + restText : ''}`
+    `**Topleden**\n${top3Text}${restText ? '\n\n' + restText : ''}`
   );
   
   return embed;
@@ -154,7 +154,7 @@ export async function getLevelingConfig(client, guildId) {
       enabled: true,
       xpPerMessage: { min: 15, max: 25 },
       xpCooldown: 20,
-      levelUpMessage: '{user} has leveled up to level {level}!',
+      levelUpMessage: '{user} is nu level {level}!',
       levelUpChannel: null,
       ignoredChannels: [],
       ignoredRoles: [],
@@ -169,7 +169,7 @@ export async function getLevelingConfig(client, guildId) {
       enabled: true,
       xpPerMessage: { min: 15, max: 25 },
       xpCooldown: 20,
-      levelUpMessage: '{user} has leveled up to level {level}!',
+      levelUpMessage: '{user} is nu level {level}!',
       levelUpChannel: null,
       ignoredChannels: [],
       ignoredRoles: [],
@@ -216,7 +216,7 @@ export async function getUserLevelData(client, guildId, userId) {
     throw new TitanBotError(
       `Failed to fetch user data: ${error.message}`,
       ErrorTypes.DATABASE,
-      'Could not fetch level data at this time.'
+      'Levelgegevens kunnen nu niet worden opgehaald.'
     );
   }
 }
@@ -253,7 +253,7 @@ export async function saveUserLevelData(client, guildId, userId, data) {
     throw new TitanBotError(
       `Failed to save user data: ${error.message}`,
       ErrorTypes.DATABASE,
-      'Could not save level data at this time.'
+      'Levelgegevens kunnen nu niet worden opgeslagen.'
     );
   }
 }
@@ -273,7 +273,7 @@ export async function saveLevelingConfig(client, guildId, config) {
       throw new TitanBotError(
         'XP cooldown must be between 0 and 3600 seconds',
         ErrorTypes.VALIDATION,
-        'Cooldown must be between 0 and 3600 seconds.'
+        'De wachttijd moet tussen 0 en 3600 seconden liggen.'
       );
     }
 
@@ -281,7 +281,7 @@ export async function saveLevelingConfig(client, guildId, config) {
       throw new TitanBotError(
         'Invalid XP range configuration',
         ErrorTypes.VALIDATION,
-        'Minimum XP must be less than maximum XP, and both must be positive.'
+        'De minimale XP moet lager zijn dan de maximale, en beide positief.'
       );
     }
 
@@ -295,7 +295,7 @@ export async function saveLevelingConfig(client, guildId, config) {
     throw new TitanBotError(
       `Failed to save config: ${error.message}`,
       ErrorTypes.DATABASE,
-      'Could not save configuration at this time.'
+      'De configuratie kan nu niet worden opgeslagen.'
     );
   }
 }
@@ -307,7 +307,7 @@ export async function addLevels(client, guildId, userId, levels) {
       throw new TitanBotError(
         'Leveling system is disabled on this server',
         ErrorTypes.CONFIGURATION,
-        'The leveling system is currently disabled on this server.'
+        'Het levelsysteem staat uit op deze server.'
       );
     }
 
@@ -315,7 +315,7 @@ export async function addLevels(client, guildId, userId, levels) {
       throw new TitanBotError(
         `Invalid level amount: ${levels}`,
         ErrorTypes.VALIDATION,
-        'You must add a positive number of levels.'
+        'Je moet een positief aantal levels toevoegen.'
       );
     }
 
@@ -326,7 +326,7 @@ export async function addLevels(client, guildId, userId, levels) {
       throw new TitanBotError(
         `Level ${newLevel} exceeds maximum level ${MAX_LEVEL}`,
         ErrorTypes.VALIDATION,
-        `Maximum level is ${MAX_LEVEL}.`
+        `Het maximale level is ${MAX_LEVEL}.`
       );
     }
 
@@ -347,7 +347,7 @@ export async function addLevels(client, guildId, userId, levels) {
     throw new TitanBotError(
       `Failed to add levels: ${error.message}`,
       ErrorTypes.DATABASE,
-      'Could not add levels at this time.'
+      'Levels toevoegen lukt nu niet.'
     );
   }
 }
@@ -359,7 +359,7 @@ export async function removeLevels(client, guildId, userId, levels) {
       throw new TitanBotError(
         'Leveling system is disabled on this server',
         ErrorTypes.CONFIGURATION,
-        'The leveling system is currently disabled on this server.'
+        'Het levelsysteem staat uit op deze server.'
       );
     }
 
@@ -367,7 +367,7 @@ export async function removeLevels(client, guildId, userId, levels) {
       throw new TitanBotError(
         `Invalid level amount: ${levels}`,
         ErrorTypes.VALIDATION,
-        'You must remove a positive number of levels.'
+        'Je moet een positief aantal levels verwijderen.'
       );
     }
 
@@ -391,7 +391,7 @@ export async function removeLevels(client, guildId, userId, levels) {
     throw new TitanBotError(
       `Failed to remove levels: ${error.message}`,
       ErrorTypes.DATABASE,
-      'Could not remove levels at this time.'
+      'Levels verwijderen lukt nu niet.'
     );
   }
 }
@@ -403,7 +403,7 @@ export async function setUserLevel(client, guildId, userId, level) {
       throw new TitanBotError(
         'Leveling system is disabled on this server',
         ErrorTypes.CONFIGURATION,
-        'The leveling system is currently disabled on this server.'
+        'Het levelsysteem staat uit op deze server.'
       );
     }
 
@@ -411,7 +411,7 @@ export async function setUserLevel(client, guildId, userId, level) {
       throw new TitanBotError(
         `Invalid level: ${level}`,
         ErrorTypes.VALIDATION,
-        `Level must be between ${MIN_LEVEL} and ${MAX_LEVEL}.`
+        `Het level moet tussen ${MIN_LEVEL} en ${MAX_LEVEL} liggen.`
       );
     }
 
@@ -434,7 +434,7 @@ export async function setUserLevel(client, guildId, userId, level) {
     throw new TitanBotError(
       `Failed to set level: ${error.message}`,
       ErrorTypes.DATABASE,
-      'Could not set level at this time.'
+      'Het level instellen lukt nu niet.'
     );
   }
 }

@@ -170,14 +170,14 @@ export function mapArgumentsToOptions(args, commandData) {
       ? subcommands.map((s) => s.name).join(',') || 'none'
       : subcommandGroup?.options?.map((g) => g.name).join(',') || 'none';
     missing.push({
-      name: subcommandGroup ? 'subcommand group' : 'subcommand',
-      description: `Available: ${availableSubcommands}`,
+      name: subcommandGroup ? 'subcommandogroep' : 'subcommand',
+      description: `Beschikbaar: ${availableSubcommands}`,
       type: 1,
     });
   } else if (hasSubcommands && args.length > 0 && !subcommandName) {
     missing.push({
       name: 'subcommand',
-      description: `Available: ${subcommands.map((s) => s.name).join(', ')}`,
+      description: `Beschikbaar: ${subcommands.map((s) => s.name).join(', ')}`,
       type: 1,
     });
   } else if (subcommandGroup && subcommandGroupName && !subcommandName) {
@@ -185,7 +185,7 @@ export function mapArgumentsToOptions(args, commandData) {
     const availableSubcommands = group?.options?.map((s) => s.name).join(',') || 'none';
     missing.push({
       name: 'subcommand',
-      description: `Available: ${availableSubcommands}`,
+      description: `Beschikbaar: ${availableSubcommands}`,
       type: 1,
     });
   }

@@ -16,11 +16,11 @@ export default {
                 const unixTimestamp = Math.floor(now.getTime() / 1000);
 
                 const embed = successEmbed(
-                    '⏱️ Current Unix Timestamp',
-                    `**Seconds since Unix Epoch:** \`${unixTimestamp}\`\n` +
-                    `**Milliseconds since Unix Epoch:** \`${now.getTime()}\`\n\n` +
-                    `**Human-readable (UTC):** ${now.toUTCString()}\n` +
-                    `**ISO String:** ${now.toISOString()}`
+                    '⏱️ Huidige Unix-timestamp',
+                    `**Seconden sinds Unix Epoch:** \`${unixTimestamp}\`\n` +
+                    `**Milliseconden sinds Unix Epoch:** \`${now.getTime()}\`\n\n` +
+                    `**Leesbaar (UTC):** ${now.toUTCString()}\n` +
+                    `**ISO-notatie:** ${now.toISOString()}`
                 );
                 embed.setColor(getColor('success'));
 
@@ -28,7 +28,7 @@ export default {
                     embeds: [embed],
                 });
             },
-            'Failed to get unix timestamp. Please try again.',
+            'Unix-timestamp ophalen mislukt. Probeer het opnieuw.',
             {
                 autoDefer: true,
                 deferOptions: { flags: MessageFlags.Ephemeral }

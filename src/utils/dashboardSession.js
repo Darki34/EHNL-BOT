@@ -25,8 +25,8 @@ function wrapHandler(handler, interactionLabel = 'dashboard') {
 
             const errorMessage =
                 error instanceof TitanBotError
-                    ? error.userMessage || 'An error occurred while processing your selection.'
-                    : 'An unexpected error occurred while updating the configuration.';
+                    ? error.userMessage || 'Er ging iets mis bij het verwerken van je keuze.'
+                    : 'Er ging onverwacht iets mis bij het bijwerken van de instellingen.';
 
             if (!componentInteraction.replied && !componentInteraction.deferred) {
                 await componentInteraction.deferUpdate().catch(() => {});
@@ -101,9 +101,9 @@ export async function startDashboardSession({
             }
 
             const timeoutEmbed = new EmbedBuilder()
-                .setTitle('Dashboard Timed Out')
+                .setTitle('Dashboard verlopen')
                 .setDescription(
-                    'This dashboard has been closed due to inactivity. Please run the command again to continue.',
+                    'Dit dashboard is gesloten omdat er niets gebeurde. Voer het commando opnieuw uit om verder te gaan.',
                 )
                 .setColor(getColor('error'));
 

@@ -79,7 +79,7 @@ export default {
         }
 
         if (options.length < 2) {
-            throw new Error("You must provide at least 2 options for the poll.");
+            throw new Error("Geef minstens 2 opties voor de poll.");
         }
 
         let description = `**${question}**\n\n`;
@@ -88,9 +88,9 @@ export default {
         });
 
         if (isAnonymous) {
-            description += '\n*This is an anonymous poll. Votes are not tracked to users.*';
+            description += '\n*Dit is een anonieme poll. Stemmen worden niet aan gebruikers gekoppeld.*';
         } else {
-            description += '\n*React with the emoji to vote!*';
+            description += '\n*Reageer met de emoji om te stemmen!*';
         }
 
         const embed = successEmbed(
@@ -106,7 +106,7 @@ export default {
         }
 
         await InteractionHelper.safeEditReply(interaction, {
-            content: '✅ Poll created successfully!',
+            content: '✅ Poll gemaakt!',
         });
     },
 };

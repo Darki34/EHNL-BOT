@@ -223,7 +223,7 @@ export function validateGuildConfigOrThrow(rawConfig, context = {}) {
   throw createError(
     'Invalid guild configuration payload',
     ErrorTypes.VALIDATION,
-    'Configuration payload is invalid. Please review provided values and try again.',
+    'De configuratie is ongeldig. Controleer de waarden en probeer het opnieuw.',
     {
       ...context,
       errorCode: 'VALIDATION_FAILED',

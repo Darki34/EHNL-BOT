@@ -48,16 +48,16 @@ export default {
 
         const minutes = interaction.options.getInteger("minutes") || 0;
         const seconds = interaction.options.getInteger("seconds") || 0;
-        const title = interaction.options.getString("title") || "Countdown Timer";
+        const title = interaction.options.getString("title") || "Afteltimer";
 
         const totalSeconds = minutes * 60 + seconds;
 
         if (totalSeconds <= 0) {
-            throw new Error("Please specify a duration of at least 1 second.");
+            throw new Error("Geef een duur van minstens 1 seconde.");
         }
 
         if (totalSeconds > 86400) {
-            throw new Error("Countdown cannot be longer than 24 hours.");
+            throw new Error("Een aftelling mag niet langer dan 24 uur zijn.");
         }
 
         const endTime = Date.now() + totalSeconds * 1000;
@@ -67,7 +67,7 @@ export default {
 
         const initialEmbed = successEmbed(
             `⏱️ ${title}`,
-            `Time remaining: **${formatTime(totalSeconds)}**`,
+            `Resterende tijd: **${formatTime(totalSeconds)}**`,
         );
 
         const message = await interaction.channel.send({
@@ -89,7 +89,7 @@ export default {
         startCountdown(countdownId, countdownData, activeCountdowns);
 
         await InteractionHelper.safeEditReply(interaction, {
-            content: "✅ Countdown started!",
+            content: "✅ Aftellen gestart!",
             flags: MessageFlags.Ephemeral,
         });
     },
