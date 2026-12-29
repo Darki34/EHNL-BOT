@@ -1,7 +1,7 @@
 import { ChannelType, MessageFlags, PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 import { createEmbed } from '../../utils/embeds.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
-import { getSecurityConfig, saveSecurityConfig } from '../../services/securityService.js';
+import { canDisableAntiSpam, getSecurityConfig, saveSecurityConfig } from '../../services/securityService.js';
 
 export default {
   guildScoped: true,
@@ -38,6 +38,10 @@ export default {
       }
       const log = interaction.options.getChannel('log');
       if (log) changes.logChannelId = log.id;
+    }
+
+    if (changes.antiSpam === false && !canDisableAntiSpam(interaction.member)) {
+      return respond({ content: 'Alleen de eigenaar van de server kan anti-spam uitzetten. Er is niets gewijzigd.' });
     }
 
     const security = Object.keys(changes).length
