@@ -39,7 +39,7 @@ export default {
         }
 
         if (!permissionContext.canManageTicket) {
-            return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'Je hebt `Kanalen beheren` of de ticketstaffrol nodig om de prioriteit te wijzigen.' });
+            return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'Alleen de eigenaar van de server kan de prioriteit wijzigen.' });
         }
 
         const priorityLevel = interaction.options.getString("level");

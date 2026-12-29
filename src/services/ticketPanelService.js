@@ -41,11 +41,11 @@ export function buildTicketPanel(config) {
     const embed = createEmbed({
         title: config.ticketPanelTitle || '🎫 Hulp nodig?',
         description: [
-            config.ticketPanelMessage || 'Ons team staat voor je klaar. Kies hieronder waar het over gaat.',
+            config.ticketPanelMessage || 'Kies hieronder waar het over gaat.',
             '',
             ...types.map((type) => `${type.emoji} **${type.name}**${type.description ? `\n-# ${type.description}` : ''}`),
         ].join('\n'),
-        footer: 'Je krijgt een privékanaal dat alleen jij en het team kunnen zien.',
+        footer: 'Je krijgt een privékanaal dat alleen jij en de eigenaar kunnen zien.',
     });
 
     const buttons = types.map((type, index) => new ButtonBuilder()

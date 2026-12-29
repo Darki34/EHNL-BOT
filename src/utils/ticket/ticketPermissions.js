@@ -1,6 +1,5 @@
 // ticketPermissions.js
 
-import { PermissionFlagsBits } from 'discord.js';
 import { getGuildConfig } from '../../services/config/guildConfig.js';
 import { getTicketData } from '../database.js';
 
@@ -13,9 +12,8 @@ export async function getTicketPermissionContext({ client, interaction }) {
     getTicketData(guildId, channelId)
   ]);
 
-  const hasManageChannels = interaction.member.permissions.has(PermissionFlagsBits.ManageChannels);
-  const staffRoleId = config.ticketStaffRoleId || null;
-  const hasTicketStaffRole = Boolean(staffRoleId && interaction.member.roles?.cache?.has(staffRoleId));
+  // Only the server owner handles tickets; whoever opened one may still close it.
+  const isOwner = interaction.guild.ownerId === interaction.user.id;
   const isTicketCreator = Boolean(
     ticketData?.userId && String(ticketData.userId) === String(interaction.user.id),
   );
@@ -23,10 +21,8 @@ export async function getTicketPermissionContext({ client, interaction }) {
   return {
     config,
     ticketData,
-    hasManageChannels,
-    hasTicketStaffRole,
     isTicketCreator,
-    canManageTicket: hasManageChannels || hasTicketStaffRole,
-    canCloseTicket: hasManageChannels || hasTicketStaffRole || isTicketCreator,
+    canManageTicket: isOwner,
+    canCloseTicket: isOwner || isTicketCreator,
   };
 }

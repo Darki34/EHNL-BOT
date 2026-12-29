@@ -56,12 +56,6 @@ function buildButtonRow(guildConfig, guildId, disabled = false, panelStatus = nu
             .setEmoji(dmEnabled ? '📬' : '📭')
             .setDisabled(disabled),
         new ButtonBuilder()
-            .setCustomId(`ticket_cfg_staff_role_btn_${guildId}`)
-            .setLabel('Staffrol')
-            .setStyle(ButtonStyle.Secondary)
-            .setEmoji('🛡️')
-            .setDisabled(disabled),
-        new ButtonBuilder()
             .setCustomId(`ticket_cfg_delete_${guildId}`)
             .setLabel('Systeem verwijderen')
             .setStyle(ButtonStyle.Danger)
@@ -106,7 +100,6 @@ function formatCloseDuration(ms) {
 
 function buildDashboardEmbed(config, guild, panelStatus = null, ticketStats = null) {
     const panelChannel = config.ticketPanelChannelId ? `<#${config.ticketPanelChannelId}>` : '`Niet ingesteld`';
-    const staffRole = config.ticketStaffRoleId ? `<@&${config.ticketStaffRoleId}>` : '`Niet ingesteld`';
     const ticketLogsChannel = config.ticketLogsChannelId ? `<#${config.ticketLogsChannelId}>` : '`Niet ingesteld`';
     const transcriptChannel = config.ticketTranscriptChannelId ? `<#${config.ticketTranscriptChannelId}>` : '`Niet ingesteld`';
 
@@ -134,7 +127,6 @@ function buildDashboardEmbed(config, guild, panelStatus = null, ticketStats = nu
         .addFields(
             { name: 'Status van paneel', value: panelStatusValue, inline: false },
             { name: 'Paneelkanaal', value: panelChannel, inline: true },
-            { name: 'Staffrol', value: staffRole, inline: true },
             { name: '\u200B', value: '\u200B', inline: true },
             { name: 'Categorie open tickets', value: openCategory, inline: true },
             { name: 'Categorie gesloten tickets', value: closedCategory, inline: true },
@@ -259,16 +251,12 @@ export default {
                 buttonMatcher: (customId) =>
                     customId === `ticket_cfg_repost_${guildId}` ||
                     customId === `ticket_cfg_dm_toggle_${guildId}` ||
-                    customId === `ticket_cfg_staff_role_btn_${guildId}` ||
                     customId === `ticket_cfg_delete_${guildId}`,
                 onSelect: async (selectInteraction) => {
                     const selectedOption = selectInteraction.values[0];
                     switch (selectedOption) {
                         case 'panel_message':
                             await handlePanelMessage(selectInteraction, interaction, guildConfig, guildId, client);
-                            break;
-                        case 'staff_role':
-                            await handleStaffRole(selectInteraction, interaction, guildConfig, guildId, client);
                             break;
                         case 'open_category':
                             await handleOpenCategory(selectInteraction, interaction, guildConfig, guildId, client);
@@ -292,8 +280,6 @@ export default {
                         await handleRepostPanel(btnInteraction, interaction, guildConfig, guildId, client);
                     } else if (btnInteraction.customId === `ticket_cfg_dm_toggle_${guildId}`) {
                         await handleDmOnClose(btnInteraction, interaction, guildConfig, guildId, client);
-                    } else if (btnInteraction.customId === `ticket_cfg_staff_role_btn_${guildId}`) {
-                        await handleStaffRole(btnInteraction, interaction, guildConfig, guildId, client);
                     } else if (btnInteraction.customId === `ticket_cfg_delete_${guildId}`) {
                         await handleDeleteSystem(btnInteraction, interaction, guildConfig, guildId, client);
                     }
@@ -365,62 +351,6 @@ async function handlePanelMessage(selectInteraction, rootInteraction, guildConfi
     });
 
     await refreshDashboard(rootInteraction, guildConfig, guildId, client);
-}
-
-async function handleStaffRole(selectInteraction, rootInteraction, guildConfig, guildId, client) {
-    await selectInteraction.deferUpdate();
-
-    const roleSelect = new RoleSelectMenuBuilder()
-        .setCustomId('ticket_cfg_staff_role')
-        .setPlaceholder('Kies de staffrol...')
-        .setMaxValues(1);
-
-    const row = new ActionRowBuilder().addComponents(roleSelect);
-
-    await selectInteraction.followUp({
-        embeds: [
-            new EmbedBuilder()
-                .setTitle('🛡️ Staffrol wijzigen')
-                .setDescription(
-                    `**Huidig:** ${guildConfig.ticketStaffRoleId ? `<@&${guildConfig.ticketStaffRoleId}>` : '`Niet ingesteld`'}\n\nKies de rol die als medewerker tickets mag beheren.`,
-                )
-                .setColor(getColor('info')),
-        ],
-        components: [row],
-        flags: MessageFlags.Ephemeral,
-    });
-
-    const roleCollector = rootInteraction.channel.createMessageComponentCollector({
-        componentType: ComponentType.RoleSelect,
-        filter: i =>
-            i.user.id === selectInteraction.user.id && i.customId === 'ticket_cfg_staff_role',
-        time: 60_000,
-        max: 1,
-    });
-
-    roleCollector.on('collect', async roleInteraction => {
-        await roleInteraction.deferUpdate();
-        const role = roleInteraction.roles.first();
-
-        guildConfig.ticketStaffRoleId = role.id;
-        await setGuildConfig(client, guildId, guildConfig);
-
-        await roleInteraction.followUp({
-            embeds: [successEmbed('Staffrol bijgewerkt', `Staffrol ingesteld op ${role}.`)],
-            flags: MessageFlags.Ephemeral,
-        });
-
-        await refreshDashboard(rootInteraction, guildConfig, guildId, client);
-    });
-
-    roleCollector.on('end', (collected, reason) => {
-        if (reason === 'time' && collected.size === 0) {
-            replyUserError(selectInteraction, {
-                type: ErrorTypes.RATE_LIMIT,
-                message: 'Geen rol gekozen. De staffrol is niet gewijzigd.',
-            }).catch(() => {});
-        }
-    });
 }
 
 async function handleOpenCategory(selectInteraction, rootInteraction, guildConfig, guildId, client) {

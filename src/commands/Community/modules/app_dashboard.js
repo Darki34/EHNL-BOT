@@ -41,10 +41,6 @@ async function buildDashboardEmbed(settings, roles, guild, client) {
     const guildConfig = await getGuildConfig(client, guild.id);
     const applicationsChannel = resolveLogChannel(guildConfig, 'applications') || settings.logChannelId;
     const logChannel = applicationsChannel ? `<#${applicationsChannel}>` : '`Niet ingesteld`';
-    const managerRoleList =
-        settings.managerRoles?.length > 0
-            ? settings.managerRoles.map(id => `<@&${id}>`).join(',')
-            : '`Niets ingesteld`';
     const roleList =
         roles.length > 0
             ? roles.map(r => `<@&${r.roleId}> — ${r.name}`).join('\n')
@@ -63,7 +59,6 @@ async function buildDashboardEmbed(settings, roles, guild, client) {
             { name: 'Status van sollicitaties', value: settings.enabled ? 'Aan' : 'Uit', inline: true },
             { name: 'Logkanaal', value: logChannel, inline: true },
             { name: '\u200B', value: '\u200B', inline: true },
-            { name: 'Beheerrollen', value: managerRoleList, inline: false },
             { name: 'Vragen', value: `${questionCount} configured — first: ${firstQ}`, inline: false },
             { name: 'Sollicitatierollen', value: roleList, inline: false },
             {
@@ -86,11 +81,6 @@ function buildSelectMenu(guildId) {
                 .setDescription('Stel het kanaal in waar nieuwe sollicitaties worden gelogd')
                 .setValue('log_channel')
                 .setEmoji('📢'),
-            new StringSelectMenuOptionBuilder()
-                .setLabel('Beheerrollen')
-                .setDescription('Voeg een beheerrol voor sollicitaties toe of verwijder hem')
-                .setValue('manager_role')
-                .setEmoji('🛡️'),
             new StringSelectMenuOptionBuilder()
                 .setLabel('Vragen bewerken')
                 .setDescription('Pas de vragen op het sollicitatieformulier aan')
@@ -280,9 +270,6 @@ async function showApplicationDashboard(rootInteraction, selectedRole, settings,
         ? questions.map((q, i) => `${i + 1}. \`${q.length > 60 ? q.substring(0, 60) + '…' : q}\``).join('\n')
         : '`Gebruikt de algemene vragen`';
     
-    const managerRolesDisplay = settings.managerRoles && settings.managerRoles.length > 0
-        ? settings.managerRoles.map(id => `<@&${id}>`).join(',')
-        : '`Niets ingesteld`';
 
     const embed = new EmbedBuilder()
         .setTitle('📋 Sollicitatiedashboard')
@@ -308,11 +295,6 @@ async function showApplicationDashboard(rootInteraction, selectedRole, settings,
             { 
                 name: 'Logkanaal', 
                 value: logChannelDisplay,
-                inline: true 
-            },
-            { 
-                name: 'Beheerrollen',
-                value: managerRolesDisplay,
                 inline: true 
             },
             { 
@@ -371,9 +353,6 @@ function setupCollectors(interaction, settings, roles, guildId, client, selected
             switch (selectedOption) {
                 case 'log_channel':
                     await handleLogChannel(selectInteraction, interaction, settings, roles, guildId, client, selectedRoleId);
-                    break;
-                case 'manager_role':
-                    await handleManagerRole(selectInteraction, interaction, settings, roles, guildId, client, selectedRoleId);
                     break;
                 case 'questions':
                     await handleQuestions(selectInteraction, interaction, settings, roles, guildId, client, selectedRoleId);
@@ -656,11 +635,6 @@ function buildApplicationSelectMenu(guildId, roleId) {
                 .setValue('log_channel')
                 .setEmoji('📢'),
             new StringSelectMenuOptionBuilder()
-                .setLabel('Beheerrollen')
-                .setDescription('Voeg een beheerrol voor sollicitaties toe of verwijder hem')
-                .setValue('manager_role')
-                .setEmoji('🛡️'),
-            new StringSelectMenuOptionBuilder()
                 .setLabel('Vragen bewerken')
                 .setDescription('Pas de vragen op het sollicitatieformulier aan')
                 .setValue('questions')
@@ -732,67 +706,6 @@ async function handleLogChannel(selectInteraction, rootInteraction, settings, ro
         await replyUserError(selectInteraction, {
             type: ErrorTypes.UNKNOWN,
             message: 'Er ging iets mis bij het bijwerken van het logkanaal.',
-        });
-    }
-}
-
-async function handleManagerRole(selectInteraction, rootInteraction, settings, roles, guildId, client) {
-    const modal = new ModalBuilder()
-        .setCustomId(`app_cfg_manager_role_modal_${guildId}`)
-        .setTitle('Beheerrollen instellen');
-
-    const roleSelect = new RoleSelectMenuBuilder()
-        .setCustomId('manager_roles')
-        .setPlaceholder('Kies rollen met beheertoegang...')
-        .setMinValues(1)
-        .setMaxValues(5)
-        .setRequired(true);
-
-    const roleLabel = new LabelBuilder()
-        .setLabel('Beheerrollen')
-        .setDescription('Gekozen rollen worden aan- of uitgezet als beheerrol')
-        .setRoleSelectMenuComponent(roleSelect);
-
-    modal.addLabelComponents(roleLabel);
-
-    await selectInteraction.showModal(modal);
-
-    try {
-        const modalSubmission = await selectInteraction.awaitModalSubmit({
-            time: 5 * 60 * 1000,
-            filter: i => i.user.id === selectInteraction.user.id && i.customId === `app_cfg_manager_role_modal_${guildId}`,
-        });
-
-        const selectedRoleIds = modalSubmission.fields.getField('manager_roles').values;
-        const roleSet = new Set(settings.managerRoles ?? []);
-
-        for (const roleId of selectedRoleIds) {
-            if (roleSet.has(roleId)) {
-                roleSet.delete(roleId);
-            } else {
-                roleSet.add(roleId);
-            }
-        }
-
-        settings.managerRoles = Array.from(roleSet);
-        await saveApplicationSettings(client, guildId, settings);
-
-        const finalList = settings.managerRoles.length > 0
-            ? settings.managerRoles.map(id => `<@&${id}>`).join(',')
-            : '`Geen`';
-
-        await modalSubmission.reply({
-            embeds: [successEmbed('Beheerrollen bijgewerkt', `Huidige beheerrollen: ${finalList}`)],
-            flags: MessageFlags.Ephemeral,
-        });
-
-        await refreshDashboard(rootInteraction, settings, roles, guildId, client);
-    } catch (error) {
-        if (error.code === 'INTERACTION_TIMEOUT') return;
-        logger.error('Error in manager role modal:', error);
-        await replyUserError(selectInteraction, {
-            type: ErrorTypes.UNKNOWN,
-            message: 'Er ging iets mis bij het bijwerken van de beheerrollen.',
         });
     }
 }

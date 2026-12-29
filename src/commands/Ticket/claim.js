@@ -24,7 +24,7 @@ export default {
         }
 
         if (!permissionContext.canManageTicket) {
-            return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'Je hebt `Kanalen beheren` of de ingestelde ticketstaffrol nodig om tickets te claimen.' });
+            return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'Alleen de eigenaar van de server kan tickets claimen.' });
         }
 
         await claimTicket(interaction.channel, interaction.user);

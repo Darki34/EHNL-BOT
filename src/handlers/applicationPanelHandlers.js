@@ -1,11 +1,9 @@
-import { ActionRowBuilder, EmbedBuilder, MessageFlags, ModalBuilder, PermissionFlagsBits, TextInputBuilder, TextInputStyle } from 'discord.js';
+import { ActionRowBuilder, EmbedBuilder, MessageFlags, ModalBuilder, TextInputBuilder, TextInputStyle } from 'discord.js';
 import { createEmbed } from '../utils/embeds.js';
 import { logger } from '../utils/logger.js';
 import { getApplicationStatusColor } from '../config/bot.js';
 import { getApplication, getApplicationRoles, getUserApplications } from '../utils/database.js';
 import ApplicationService from '../services/applicationService.js';
-import { getGuildConfig } from '../services/config/guildConfig.js';
-import { canSetAdminRole } from '../services/adminPanelService.js';
 import {
     STATUS_LABELS,
     buildApplicationModal,
@@ -75,14 +73,6 @@ export const decideModal = {
         const application = await getApplication(client, interaction.guildId, applicationId);
         if (!application || application.status !== 'pending') {
             return interaction.editReply('Deze sollicitatie is al beoordeeld of bestaat niet meer.');
-        }
-
-        if (action === 'approve' && !canSetAdminRole(interaction.member)) {
-            const role = interaction.guild.roles.cache.get(application.roleId);
-            const { adminRole } = await getGuildConfig(client, interaction.guildId);
-            if (role && (role.id === adminRole || role.permissions.has(PermissionFlagsBits.Administrator))) {
-                return interaction.editReply('Alleen de eigenaar of een Administrator kan iemand voor deze rol aannemen.');
-            }
         }
 
         const reason = interaction.fields.getTextInputValue('reason').trim();
