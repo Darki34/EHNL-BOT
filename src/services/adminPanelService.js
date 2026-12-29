@@ -3,6 +3,7 @@ import {
     ButtonBuilder,
     ButtonStyle,
     PermissionFlagsBits,
+    RoleSelectMenuBuilder,
     UserSelectMenuBuilder,
 } from 'discord.js';
 import { createEmbed } from '../utils/embeds.js';
@@ -10,6 +11,7 @@ import { getApplications } from '../utils/database.js';
 import { getAbsences } from './absenceService.js';
 import { getSecurityConfig } from './securityService.js';
 import { WarningService } from './moderation/warningService.js';
+import { getGuildConfig } from './config/guildConfig.js';
 
 export const SECURITY_TOGGLES = {
     antiSpam: 'Anti-spam',
@@ -25,7 +27,23 @@ export function isLocked(channel) {
     return Boolean(everyone?.deny.has(PermissionFlagsBits.SendMessages));
 }
 
-export async function buildHome(client, guild, channel) {
+/** Only the owner and Discord administrators decide who else gets the panel. */
+export const canSetAdminRole = (member) =>
+    member.guild.ownerId === member.id || member.permissions.has(PermissionFlagsBits.Administrator);
+
+export async function hasAdminRole(client, member) {
+    const { adminRole } = await getGuildConfig(client, member.guild.id);
+    return Boolean(adminRole && member.roles.cache.has(adminRole));
+}
+
+export async function buildHome(client, guild, channel, viewer) {
+    const { adminRole } = await getGuildConfig(client, guild.id);
+    const roleSelect = new RoleSelectMenuBuilder()
+        .setCustomId('admin_role')
+        .setPlaceholder('Kies de adminrol...')
+        .setMinValues(0)
+        .setMaxValues(1);
+    if (adminRole && guild.roles.cache.has(adminRole)) roleSelect.setDefaultRoles(adminRole);
     const security = await getSecurityConfig(client, guild.id);
     const absences = Object.keys(await getAbsences(client, guild.id)).length;
     const pending = (await getApplications(client, guild.id, { status: 'pending' })).length;
@@ -36,6 +54,7 @@ export async function buildHome(client, guild, channel) {
         description: `Beheer **${guild.name}** met de knoppen hieronder, of kies onderaan een lid.`,
         fields: [
             { name: 'Leden', value: `${guild.memberCount}`, inline: true },
+            { name: 'Adminrol', value: adminRole ? `<@&${adminRole}>` : 'niet ingesteld', inline: true },
             { name: 'Open sollicitaties', value: `${pending}`, inline: true },
             { name: 'Ziek of afwezig', value: `${absences}`, inline: true },
             {
@@ -66,6 +85,7 @@ export async function buildHome(client, guild, channel) {
             new ActionRowBuilder().addComponents(
                 new UserSelectMenuBuilder().setCustomId('admin_user').setPlaceholder('Kies een lid om te beheren...'),
             ),
+            ...(viewer && canSetAdminRole(viewer) ? [new ActionRowBuilder().addComponents(roleSelect)] : []),
         ],
     };
 }
