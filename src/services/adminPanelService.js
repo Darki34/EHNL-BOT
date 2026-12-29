@@ -81,7 +81,8 @@ export async function buildHome(client, guild, channel, viewer) {
                 button('lock', locked ? 'Kanaal openen' : 'Kanaal vergrendelen', locked ? ButtonStyle.Success : ButtonStyle.Danger),
                 button('purge', 'Berichten wissen', ButtonStyle.Danger),
                 button('absences', 'Wie is er weg'),
-                button('applications', 'Sollicitaties'),
+                new ButtonBuilder().setCustomId('panel_btn:tickets:open').setLabel('Tickets').setEmoji('🎫').setStyle(ButtonStyle.Primary),
+                new ButtonBuilder().setCustomId('panel_btn:apps:open').setLabel('Sollicitaties').setEmoji('📋').setStyle(ButtonStyle.Primary),
             ),
             new ActionRowBuilder().addComponents(
                 new UserSelectMenuBuilder().setCustomId('admin_user').setPlaceholder('Kies een lid om te beheren...'),

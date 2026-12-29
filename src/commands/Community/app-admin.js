@@ -18,7 +18,7 @@ import {
 } from '../../utils/database.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
 import appDashboard from './modules/app_dashboard.js';
-import { MAX_PANEL_APPLICATIONS, buildPanel, getOpenApplications } from '../../services/applicationPanelService.js';
+import { MAX_PANEL_APPLICATIONS, getOpenApplications, publishApplicationPanel } from '../../services/applicationPanelService.js';
 import { getGuildConfig } from '../../services/config/guildConfig.js';
 import { resolveApplicationLogChannel } from '../../services/loggingService.js';
 
@@ -321,7 +321,13 @@ async function handlePanel(interaction) {
         enabled: true,
         ...(chosen ? { logChannelId: chosen.id } : {}),
     });
-    await channel.send(buildPanel(applications, { title: options.getString('titel'), text: options.getString('tekst') }));
+    const title = options.getString('titel');
+    const text = options.getString('tekst');
+    await ApplicationService.updateSettings(client, guild.id, {
+        ...(title ? { panelTitle: title } : {}),
+        ...(text ? { panelText: text.slice(0, 800) } : {}),
+    });
+    await publishApplicationPanel(client, guild, channel);
 
     const tooHigh = applications.filter((app) => guild.roles.cache.get(app.roleId).position >= guild.members.me.roles.highest.position);
     await InteractionHelper.safeEditReply(interaction, {

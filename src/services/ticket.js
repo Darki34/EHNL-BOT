@@ -7,6 +7,8 @@ import {
   ButtonStyle,
   PermissionFlagsBits,
   AttachmentBuilder,
+  EmbedBuilder,
+  StringSelectMenuBuilder,
 } from 'discord.js';
 import { buildStandardLogEmbed, formatLogLine } from '../utils/logging/logEmbeds.js';
 import { getGuildConfig } from './config/guildConfig.js';
@@ -49,26 +51,31 @@ function rethrowTicketError(error, operation, userMessage, context = {}) {
 
 
 
-function buildTicketControlRow({ claimedBy = null } = {}) {
-  return new ActionRowBuilder().addComponents(
-    new ButtonBuilder()
-      .setCustomId('ticket_claim')
-      .setLabel(claimedBy ? 'Claimed' : 'Claim')
-      .setStyle(claimedBy ? ButtonStyle.Secondary : ButtonStyle.Primary)
-      .setEmoji('🙋')
-      .setDisabled(!!claimedBy),
-    new ButtonBuilder()
-      .setCustomId('ticket_pin')
-      .setLabel('Vastpinnen')
-      .setStyle(ButtonStyle.Secondary)
-      .setEmoji('📌'),
-    new ButtonBuilder()
-      .setCustomId('ticket_close')
-      .setLabel('Sluiten')
-      .setStyle(ButtonStyle.Danger)
-      .setEmoji('🔒'),
+export function buildTicketControlRows({ claimedBy = null, priority = 'none' } = {}) {
+  const buttons = new ActionRowBuilder().addComponents(
+    claimedBy
+      ? new ButtonBuilder().setCustomId('ticket_unclaim').setLabel('Vrijgeven').setStyle(ButtonStyle.Secondary).setEmoji('↩️')
+      : new ButtonBuilder().setCustomId('ticket_claim').setLabel('Ik pak dit op').setStyle(ButtonStyle.Success).setEmoji('🙋'),
+    new ButtonBuilder().setCustomId('ticket_close').setLabel('Sluiten').setStyle(ButtonStyle.Danger).setEmoji('🔒'),
   );
+  const priorities = new ActionRowBuilder().addComponents(
+    new StringSelectMenuBuilder()
+      .setCustomId('ticket_setpriority')
+      .setPlaceholder('Prioriteit (alleen voor het team)')
+      .addOptions(Object.entries(PRIORITY_MAP).map(([value, info]) => ({
+        value,
+        label: info.label,
+        emoji: info.emoji,
+        default: value === priority,
+      }))),
+  );
+  return [buttons, priorities];
 }
+
+const priorityText = (priority) => {
+  const info = PRIORITY_MAP[priority] || PRIORITY_MAP.none;
+  return `${info.emoji} ${info.label}`;
+};
 
 export const getUserTicketCount = wrapServiceBoundary(async function getUserTicketCount(guildId, userId) {
   return await getOpenTicketCountForUser(guildId, userId);
@@ -79,7 +86,7 @@ export const getUserTicketCount = wrapServiceBoundary(async function getUserTick
   context: {},
 });
 
-export async function createTicket(guild, member, categoryId, reason = 'Geen reden opgegeven', priority = 'none') {
+export async function createTicket(guild, member, categoryId, reason = 'Geen reden opgegeven', priority = 'none', { type = null, subject = null } = {}) {
   try {
     const config = await getGuildConfig(guild.client, guild.id);
     const ticketConfig = config.tickets || {};
@@ -136,6 +143,16 @@ export async function createTicket(guild, member, categoryId, reason = 'Geen red
           id: guild.id,
           deny: [PermissionFlagsBits.ViewChannel],
         },
+        // Without this the bot locks itself out unless it is Administrator.
+        {
+          id: guild.members.me.id,
+          allow: [
+            PermissionFlagsBits.ViewChannel,
+            PermissionFlagsBits.SendMessages,
+            PermissionFlagsBits.ManageChannels,
+            PermissionFlagsBits.ReadMessageHistory,
+          ],
+        },
         {
           id: member.id,
           allow: [
@@ -166,39 +183,30 @@ export async function createTicket(guild, member, categoryId, reason = 'Geen red
       claimedBy: null,
       priority: priority || 'none',
       reason,
+      number: ticketNumber,
+      type: type?.name || null,
+      subject,
     };
     
     await saveTicketData(guild.id, channel.id, ticketData);
     
-    const priorityInfo = PRIORITY_MAP[priority] || PRIORITY_MAP.none;
-    
     const embed = createEmbed({
-      title: `Ticket #${ticketNumber}`,
-      description: `${member.toString()}, bedankt voor je ticket!\n\n**Reden:** ${reason}\n**Prioriteit:** ${priorityInfo.emoji} ${priorityInfo.label}`,
-      color: priorityInfo.color,
+      title: `Ticket #${ticketNumber}${type ? ` · ${type.emoji} ${type.name}` : ''}`,
+      description: [
+        `Welkom ${member}, fijn dat je er bent. Het team reageert hier zo snel mogelijk.`,
+        '',
+        ...(subject ? [`**${subject}**`] : []),
+        reason,
+      ].join('\n'),
+      color: (PRIORITY_MAP[priority] || PRIORITY_MAP.none).color,
       fields: [
         { name: 'Status', value: '🟢 Open', inline: true },
         { name: 'Geclaimd door', value: 'Niet geclaimd', inline: true },
+        { name: 'Prioriteit', value: priorityText(priority), inline: true },
         { name: 'Gemaakt', value: `<t:${Math.floor(Date.now() / 1000)}:R>`, inline: true },
       ],
+      thumbnail: member.user?.displayAvatarURL?.() ?? null,
     });
-    
-    const row = buildTicketControlRow();
-    
-    if (ticketConfig.enablePriority) {
-      row.addComponents(
-        new ButtonBuilder()
-          .setCustomId('ticket_priority:low')
-          .setLabel('Laag')
-          .setStyle(ButtonStyle.Secondary)
-          .setEmoji('🔵'),
-        new ButtonBuilder()
-          .setCustomId('ticket_priority:high')
-          .setLabel('Hoog')
-          .setStyle(ButtonStyle.Danger)
-          .setEmoji('🔴')
-      );
-    }
     
     const staffMention = config.ticketStaffRoleId ? ` <@&${config.ticketStaffRoleId}>` : '';
     const messageContent = `${member.toString()}${staffMention}`;
@@ -206,7 +214,7 @@ export async function createTicket(guild, member, categoryId, reason = 'Geen red
     const ticketMessage = await channel.send({ 
       content: messageContent,
       embeds: [embed],
-      components: [row] 
+      components: buildTicketControlRows({ priority })
     });
 
     await ticketMessage.pin().catch(() => {});
@@ -450,11 +458,9 @@ export async function claimTicket(channel, claimer) {
         claimedField.value = claimer.toString();
       }
       
-      const row = buildTicketControlRow({ claimedBy: claimer.id });
-      
       await ticketMessage.edit({ 
         embeds: [embed],
-        components: [row] 
+        components: buildTicketControlRows(ticketData)
       });
     }
     
@@ -464,23 +470,15 @@ export async function claimTicket(channel, claimer) {
       color: '#2ecc71'
     });
     
-    const unclaimRow = new ActionRowBuilder().addComponents(
-      new ButtonBuilder()
-        .setCustomId('ticket_unclaim')
-        .setLabel('Vrijgeven')
-        .setStyle(ButtonStyle.Secondary)
-        .setEmoji('🔓')
-    );
-
     const claimStatusMessage = messages.find(m =>
       m.embeds.length > 0 &&
       ['Ticket Claimed', 'Ticket Unclaimed', 'Ticket geclaimd', 'Ticket vrijgegeven'].includes(m.embeds[0].title)
     );
 
     if (claimStatusMessage) {
-      await claimStatusMessage.edit({ embeds: [claimEmbed], components: [unclaimRow] });
+      await claimStatusMessage.edit({ embeds: [claimEmbed], components: [] });
     } else {
-      await channel.send({ embeds: [claimEmbed], components: [unclaimRow] });
+      await channel.send({ embeds: [claimEmbed] });
     }
     
     await logTicketEvent({
@@ -576,11 +574,9 @@ export async function reopenTicket(channel, reopener) {
         statusField.value = '🟢 Open';
       }
       
-      const row = buildTicketControlRow({ claimedBy: ticketData.claimedBy });
-      
       await ticketMessage.edit({ 
         embeds: [embed],
-        components: [row] 
+        components: buildTicketControlRows(ticketData)
       });
     }
     
@@ -898,11 +894,9 @@ export async function unclaimTicket(channel, unclaimer) {
         claimedField.value = 'Niet geclaimd';
       }
       
-      const row = buildTicketControlRow();
-      
       await ticketMessage.edit({ 
         embeds: [embed],
-        components: [row] 
+        components: buildTicketControlRows(ticketData)
       });
     }
     
@@ -1001,17 +995,18 @@ export async function updateTicketPriority(channel, priority, updater) {
     );
     
     if (ticketMessage) {
-      const embed = ticketMessage.embeds[0];
+      const embed = EmbedBuilder.from(ticketMessage.embeds[0]).setColor(priorityInfo.color);
+      const fields = ticketMessage.embeds[0].fields ?? [];
+      const index = fields.findIndex(f => f.name === 'Prioriteit');
+      const field = { name: 'Prioriteit', value: priorityText(priority), inline: true };
+      if (index >= 0) embed.spliceFields(index, 1, field);
+      else embed.addFields(field);
       
-      const updatedEmbed = createEmbed({
-        title: embed.title || 'Ticket',
-        description: embed.description?.split('\n**Priority:**')[0] + `\n**Priority:** ${priorityInfo.emoji} ${priorityInfo.label}`,
-        color: priorityInfo.color,
-        fields: embed.fields || [],
-        footer: embed.footer
+      // A closed ticket has no controls; keep it that way.
+      await ticketMessage.edit({
+        embeds: [embed],
+        ...(ticketData.status === 'closed' ? {} : { components: buildTicketControlRows(ticketData) }),
       });
-      
-      await ticketMessage.edit({ embeds: [updatedEmbed] });
     }
     
     const updateEmbed = createEmbed({

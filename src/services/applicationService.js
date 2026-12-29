@@ -15,6 +15,7 @@ import {
     getApplicationRoles,
     saveApplicationRoles
 } from '../utils/database.js';
+import { getGuildConfig } from './config/guildConfig.js';
 import botConfig from '../config/bot.js';
 
 const applicationCooldowns = new Map();
@@ -81,8 +82,10 @@ class ApplicationService {
     static async checkManagerPermission(client, guildId, member) {
         const settings = await getApplicationSettings(client, guildId);
         
+        const { adminRole } = await getGuildConfig(client, guildId);
         const isManager = 
             member.permissions.has(PermissionFlagsBits.ManageGuild) ||
+            Boolean(adminRole && member.roles.cache.has(adminRole)) ||
             (settings.managerRoles && 
              settings.managerRoles.some(roleId => member.roles.cache.has(roleId)));
 

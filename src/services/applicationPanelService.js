@@ -1,4 +1,4 @@
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ModalBuilder, TextInputBuilder, TextInputStyle } from 'discord.js';
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ModalBuilder, PermissionFlagsBits, TextInputBuilder, TextInputStyle } from 'discord.js';
 import { createEmbed } from '../utils/embeds.js';
 import { getApplicationStatusColor, getDefaultApplicationQuestions } from '../config/bot.js';
 import {
@@ -8,6 +8,7 @@ import {
     getUserApplications,
 } from '../utils/database.js';
 import ApplicationService from './applicationService.js';
+import { publishPanel } from './panelMessageService.js';
 
 // Five rows per message: four for applications, one for the status button.
 export const MAX_PANEL_APPLICATIONS = 20;
@@ -35,26 +36,31 @@ export async function getOpenApplications(client, guild) {
     return roles.filter((app) => app.enabled !== false && guild.roles.cache.has(app.roleId));
 }
 
-export function buildPanel(applications, { title, text } = {}) {
+export function buildPanel(applications, { title, text, open = true } = {}) {
+    const available = open ? applications.slice(0, MAX_PANEL_APPLICATIONS) : [];
     const embed = createEmbed({
         title: title || '📋 Solliciteren',
-        description: [
-            text || 'Wil je het team versterken? Kies hieronder waarvoor je wilt solliciteren.',
-            '',
-            '**Zo werkt het**',
-            '1. Klik op de knop van je keuze',
-            '2. Vul het formulier in',
-            '3. Je krijgt een privébericht zodra er een beslissing is',
-            '',
-            '**Open sollicitaties**',
-            ...applications.map((app) => `• **${app.name}** — <@&${app.roleId}>`),
-        ].join('\n'),
+        description: available.length
+            ? [
+                text || 'Wil je het team versterken? Kies hieronder waarvoor je wilt solliciteren.',
+                '',
+                '**Zo werkt het**',
+                '1️⃣ Klik op de knop van je keuze',
+                '2️⃣ Vul het korte formulier in',
+                '3️⃣ Je krijgt een privébericht zodra er een beslissing is',
+            ].join('\n')
+            : 'Sollicitaties zijn op dit moment **gesloten**. Houd dit kanaal in de gaten.',
+        fields: available.map((app) => ({
+            name: app.name,
+            value: `${app.description ? `${cut(app.description, 100)}\n` : ''}<@&${app.roleId}>`,
+            inline: true,
+        })),
         footer: 'Zet privéberichten aan, dan hoor je de uitslag.',
     });
 
     const rows = [];
-    for (let i = 0; i < applications.length; i += 5) {
-        rows.push(new ActionRowBuilder().addComponents(applications.slice(i, i + 5).map((app) => new ButtonBuilder()
+    for (let i = 0; i < available.length; i += 5) {
+        rows.push(new ActionRowBuilder().addComponents(available.slice(i, i + 5).map((app) => new ButtonBuilder()
             .setCustomId(`app_apply:${app.roleId}`)
             .setLabel(cut(app.name, 80))
             .setStyle(ButtonStyle.Primary))));
@@ -66,6 +72,41 @@ export function buildPanel(applications, { title, text } = {}) {
         .setStyle(ButtonStyle.Secondary)));
 
     return { embeds: [embed], components: rows };
+}
+
+/** Posts the panel in `channel` (or updates the one already there) and remembers where it is. */
+export async function publishApplicationPanel(client, guild, channel) {
+    const settings = await getApplicationSettings(client, guild.id);
+    const applications = await getOpenApplications(client, guild);
+    const payload = buildPanel(applications, { title: settings.panelTitle, text: settings.panelText, open: settings.enabled });
+    const message = await publishPanel(guild, channel, payload, {
+        channelId: settings.panelChannelId,
+        messageId: settings.panelMessageId,
+    });
+    await ApplicationService.updateSettings(client, guild.id, { panelChannelId: channel.id, panelMessageId: message.id });
+    return message;
+}
+
+/** Updates a posted panel after a setting changed. Does nothing when there is none. */
+export async function refreshApplicationPanel(client, guild) {
+    const { panelChannelId } = await getApplicationSettings(client, guild.id);
+    if (!panelChannelId) return;
+    const channel = await guild.channels.fetch(panelChannelId).catch(() => null);
+    if (channel) await publishApplicationPanel(client, guild, channel);
+}
+
+/**
+ * Accepting an application hands out its role, so setting one up must not let
+ * anyone give away more than they hold. Returns why the role is refused, or null.
+ */
+export function applicationRoleProblem(member, role, { adminRole, isTrusted }) {
+    const { guild } = member;
+    if (role.id === guild.id || role.managed) return '@everyone en botrollen kunnen niet gebruikt worden.';
+    if (role.permissions.has(PermissionFlagsBits.Administrator)) return 'Een rol met **Administrator** kun je niet via een sollicitatie uitdelen.';
+    if (role.id === adminRole && !isTrusted) return 'Alleen de eigenaar of een Administrator kan de adminrol openstellen.';
+    if (guild.ownerId !== member.id && role.position >= member.roles.highest.position) return 'Die rol staat niet onder jouw hoogste rol.';
+    if (role.position >= guild.members.me.roles.highest.position) return 'Die rol staat boven de mijne, ik kan hem niet geven. Zet mijn rol hoger.';
+    return null;
 }
 
 /** Returns why this member cannot apply right now, or null. Checked before the form opens. */
