@@ -7,6 +7,7 @@ import { logger } from '../../utils/logger.js';
 import { handleInteractionError, replyUserError, ErrorTypes } from '../../utils/errorHandler.js';
 
 import ticketConfig from './modules/ticket_dashboard.js';
+import { buildTicketPanel } from '../../services/ticketPanelService.js';
 
 export default {
     data: new SlashCommandBuilder()
@@ -36,14 +37,6 @@ export default {
                             "Het hoofdbericht van het ticketpaneel.",
                         )
                         .setRequired(true),
-                )
-                .addStringOption((option) =>
-                    option
-                        .setName("button_label")
-                        .setDescription(
-                            "De tekst op de ticketknop (standaard: Create Ticket)",
-                        )
-                        .setRequired(false),
                 )
                 .addChannelOption((option) =>
                     option
@@ -130,31 +123,11 @@ export default {
             const closedCategoryChannel = interaction.options.getChannel("closed_category");
             const staffRole = interaction.options.getRole("staff_role");
 const panelMessage = interaction.options.getString("panel_message") || "Klik op de knop hieronder om een supportticket te maken.";
-            const buttonLabel =
-                interaction.options.getString("button_label") ||
-"Ticket maken";
             const maxTicketsPerUser = interaction.options.getInteger("max_tickets_per_user") || 3;
 const dmOnClose = interaction.options.getBoolean("dm_on_close") !== false;
 
-            const setupEmbed = createEmbed({ 
-                title: "Supporttickets", 
-description: panelMessage,
-                color: getColor('info')
-            });
-
-            const ticketButton = new ActionRowBuilder().addComponents(
-                new ButtonBuilder()
-                    .setCustomId("create_ticket")
-.setLabel(buttonLabel)
-                    .setStyle(ButtonStyle.Primary)
-                    .setEmoji("📩"),
-            );
-
             try {
-                const sentPanel = await panelChannel.send({
-                    embeds: [setupEmbed],
-                    components: [ticketButton],
-                });
+                const sentPanel = await panelChannel.send(buildTicketPanel({ ...existingConfig, ticketPanelMessage: panelMessage }));
 
                 if (client.db && interaction.guildId) {
                     const currentConfig = existingConfig;
@@ -164,7 +137,6 @@ description: panelMessage,
                     currentConfig.ticketPanelChannelId = panelChannel.id;
                     currentConfig.ticketPanelMessageId = sentPanel?.id || null;
                     currentConfig.ticketPanelMessage = panelMessage;
-                    currentConfig.ticketButtonLabel = buttonLabel;
                     currentConfig.maxTicketsPerUser = maxTicketsPerUser;
                     currentConfig.dmOnClose = dmOnClose;
 

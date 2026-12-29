@@ -363,6 +363,7 @@ export default {
           interaction.isStringSelectMenu()
           || (interaction.isUserSelectMenu() && interaction.customId === 'admin_user')
           || (interaction.isRoleSelectMenu() && interaction.customId === 'admin_role')
+          || (interaction.isAnySelectMenu() && interaction.customId.startsWith('panel_sel:'))
         ) {
           const [customId, ...args] = interaction.customId.split(':');
           const selectMenu = client.selectMenus.get(customId);

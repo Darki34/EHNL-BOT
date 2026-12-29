@@ -8,6 +8,8 @@ import { InteractionHelper } from '../utils/interactionHelper.js';
 import { checkRateLimit } from '../utils/rateLimiter.js';
 import { replyUserError, ErrorTypes, handleInteractionError, createError } from '../utils/errorHandler.js';
 import { getTicketPermissionContext } from '../utils/ticket/ticketPermissions.js';
+import { getTicketTypes } from '../services/ticketPanelService.js';
+import { getGuildTickets } from '../utils/database/tickets.js';
 
 function escapeHtml(text) {
   if (!text) return '';
@@ -104,7 +106,7 @@ async function ensureTicketPermission(interaction, client, actionLabel, options 
 
 const createTicketHandler = {
   name: 'create_ticket',
-  async execute(interaction, client) {
+  async execute(interaction, client, args) {
     try {
       if (!(await ensureGuildContext(interaction))) return;
 
@@ -122,23 +124,36 @@ const createTicketHandler = {
       const currentTicketCount = await getUserTicketCount(interaction.guildId, interaction.user.id);
       
       if (currentTicketCount >= maxTicketsPerUser) {
-        return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: `Je hebt het maximale aantal open tickets bereikt (${maxTicketsPerUser}).\n\nSluit eerst je bestaande tickets voor je een nieuw maakt.\n\n**Huidige tickets:** ${currentTicketCount}/${maxTicketsPerUser}` });
+        return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: `Je hebt het maximale aantal open tickets bereikt (${maxTicketsPerUser}).\n\nSluit eerst je bestaande tickets voor je een nieuw maakt.` });
       }
       
+      // Older panels and /support have one button without a category.
+      const index = args?.[0];
+      const type = index === undefined ? null : getTicketTypes(config)[Number(index)];
+      if (index !== undefined && !type) {
+        return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Deze soort ticket bestaat niet meer.' });
+      }
+
       const modal = new ModalBuilder()
-        .setCustomId('create_ticket_modal')
-        .setTitle('Ticket maken');
+        .setCustomId(type ? `create_ticket_modal:${index}` : 'create_ticket_modal')
+        .setTitle(type ? `Ticket: ${type.name}`.slice(0, 45) : 'Ticket maken');
 
-      const reasonInput = new TextInputBuilder()
-        .setCustomId('reason')
-        .setLabel('Waarom maak je dit ticket?')
-        .setStyle(TextInputStyle.Paragraph)
-        .setPlaceholder('Beschrijf je probleem...')
-        .setRequired(true)
-        .setMaxLength(1000);
-
-      const actionRow = new ActionRowBuilder().addComponents(reasonInput);
-      modal.addComponents(actionRow);
+      modal.addComponents(
+        new ActionRowBuilder().addComponents(new TextInputBuilder()
+          .setCustomId('subject')
+          .setLabel('Onderwerp')
+          .setStyle(TextInputStyle.Short)
+          .setPlaceholder('In een paar woorden')
+          .setRequired(true)
+          .setMaxLength(100)),
+        new ActionRowBuilder().addComponents(new TextInputBuilder()
+          .setCustomId('reason')
+          .setLabel('Vertel wat er aan de hand is')
+          .setStyle(TextInputStyle.Paragraph)
+          .setPlaceholder('Hoe meer details, hoe sneller we kunnen helpen')
+          .setRequired(true)
+          .setMaxLength(1000)),
+      );
 
       await interaction.showModal(modal);
     } catch (error) {
@@ -152,7 +167,7 @@ const createTicketHandler = {
 
 const createTicketModalHandler = {
   name: 'create_ticket_modal',
-  async execute(interaction, client) {
+  async execute(interaction, client, args) {
     try {
       if (!(await ensureGuildContext(interaction))) return;
 
@@ -160,24 +175,54 @@ const createTicketModalHandler = {
       if (!deferSuccess) return;
       
       const reason = interaction.fields.getTextInputValue('reason');
+      const subject = interaction.fields.getTextInputValue('subject');
       const config = await getGuildConfig(client, interaction.guildId);
       const categoryId = config.ticketCategoryId || null;
+      const type = args?.[0] === undefined ? null : getTicketTypes(config)[Number(args[0])] ?? null;
       
       const { channel } = await createTicket(
         interaction.guild,
         interaction.member,
         categoryId,
-        reason
+        reason,
+        'none',
+        { type, subject }
       );
       await interaction.editReply({
         embeds: [successEmbed(
           'Ticket gemaakt',
-          `Je ticket is gemaakt in ${channel}!`
+          `Je ticket staat klaar in ${channel}.`
         )]
       });
     } catch (error) {
       await handleInteractionError(interaction, error, { type: 'button', handler: 'ticket', customId: interaction.customId });
     }
+  }
+};
+
+const myTicketsHandler = {
+  name: 'ticket_mine',
+  async execute(interaction) {
+    if (!(await ensureGuildContext(interaction))) return;
+    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+    const own = (await getGuildTickets(interaction.guildId))
+      .filter((ticket) => ticket.userId === interaction.user.id && ticket.status !== 'deleted' && interaction.guild.channels.cache.has(ticket.id))
+      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+      .slice(0, 10);
+    const lines = own.map((ticket) => {
+      const open = ticket.status === 'open';
+      // A closed ticket channel is hidden from its creator, so no link there.
+      const name = open ? `<#${ticket.id}>` : `Ticket${ticket.number ? ` #${ticket.number}` : ''}`;
+      return `${open ? '🟢' : '🔴'} ${name}${ticket.subject ? ` — ${ticket.subject}` : ''} · <t:${Math.floor(new Date(ticket.createdAt) / 1000)}:R>`;
+    });
+    await interaction.editReply({ embeds: [createEmbed({ title: '📂 Mijn tickets', description: lines.join('\n') || 'Je hebt nog geen tickets.' })] });
+  }
+};
+
+const setPriorityHandler = {
+  name: 'ticket_setpriority',
+  async execute(interaction, client) {
+    return priorityTicketHandler.execute(interaction, client, interaction.values);
   }
 };
 
@@ -474,6 +519,8 @@ const deleteTicketHandler = {
 export default createTicketHandler;
 export { 
   createTicketModalHandler, 
+  myTicketsHandler,
+  setPriorityHandler,
   closeTicketModalHandler,
   closeTicketHandler, 
   claimTicketHandler, 

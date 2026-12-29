@@ -23,6 +23,7 @@ import { TitanBotError, ErrorTypes, replyUserError } from '../../../utils/errorH
 import { getGuildConfig, setGuildConfig } from '../../../services/config/guildConfig.js';
 import { getGuildTicketStats } from '../../../utils/database/tickets.js';
 import { getUserTicketCount } from '../../../services/ticket.js';
+import { buildTicketPanel } from '../../../services/ticketPanelService.js';
 import {
     getTicketPanelStatus,
     messageHasButtonCustomId,
@@ -79,23 +80,6 @@ async function persistPanelMessageId(client, guildId, guildConfig, messageId) {
     }
 }
 
-function buildPanelEmbed(config) {
-    return new EmbedBuilder()
-        .setTitle('Supporttickets')
-        .setDescription(config.ticketPanelMessage || 'Klik op de knop hieronder om een supportticket te maken.')
-        .setColor(getColor('info'));
-}
-
-function buildPanelButtonRow(config) {
-    return new ActionRowBuilder().addComponents(
-        new ButtonBuilder()
-            .setCustomId('create_ticket')
-            .setLabel(config.ticketButtonLabel || 'Ticket maken')
-            .setStyle(ButtonStyle.Primary)
-            .setEmoji('📩'),
-    );
-}
-
 async function repostTicketPanel(client, guild, guildConfig, guildId) {
     const channel = await guild.channels.fetch(guildConfig.ticketPanelChannelId).catch(() => null);
     if (!channel) {
@@ -106,10 +90,7 @@ async function repostTicketPanel(client, guild, guildConfig, guildId) {
         );
     }
 
-    const sentPanel = await channel.send({
-        embeds: [buildPanelEmbed(guildConfig)],
-        components: [buildPanelButtonRow(guildConfig)],
-    });
+    const sentPanel = await channel.send(buildTicketPanel(guildConfig));
 
     await persistPanelMessageId(client, guildId, guildConfig, sentPanel.id);
     return sentPanel;
@@ -137,7 +118,6 @@ function buildDashboardEmbed(config, guild, panelStatus = null, ticketStats = nu
 
     const rawMsg = config.ticketPanelMessage || 'Klik op de knop hieronder om een supportticket te maken.';
     const panelMsg = `\`${rawMsg.length > 60 ? rawMsg.substring(0, 60) + '…' : rawMsg}\``;
-    const btnLabel = `\`${config.ticketButtonLabel || 'Create Ticket'}\``;
 
     let panelStatusValue = formatPanelStatusField(panelStatus);
 
@@ -160,7 +140,6 @@ function buildDashboardEmbed(config, guild, panelStatus = null, ticketStats = nu
             { name: 'Categorie gesloten tickets', value: closedCategory, inline: true },
             { name: '\u200B', value: '\u200B', inline: true },
             { name: 'Paneelbericht', value: panelMsg, inline: false },
-            { name: 'Knoptekst', value: btnLabel, inline: true },
             { name: 'Max. tickets per gebruiker', value: String(config.maxTicketsPerUser || 3), inline: true },
             { name: 'Privébericht bij sluiten', value: config.dmOnClose !== false ? 'Aan' : 'Uit', inline: true },
             { name: 'Kanaal ticketlogs', value: ticketLogsChannel, inline: true },
@@ -184,11 +163,6 @@ function buildSelectMenu(guildId) {
                 .setDescription('Wijzig het bericht op het ticketpaneel')
                 .setValue('panel_message')
                 .setEmoji('📝'),
-            new StringSelectMenuOptionBuilder()
-                .setLabel('Knoptekst bewerken')
-                .setDescription('Wijzig de tekst op de knop om een ticket te maken')
-                .setValue('button_label')
-                .setEmoji('🏷️'),
             new StringSelectMenuOptionBuilder()
                 .setLabel('Categorie open tickets wijzigen')
                 .setDescription('Categorie voor nieuwe tickets')
@@ -244,10 +218,7 @@ async function updateLivePanel(client, guild, config, guildId) {
         }
         if (!panelStatus.exists || !panelStatus.message) return false;
 
-        await panelStatus.message.edit({
-            embeds: [buildPanelEmbed(config)],
-            components: [buildPanelButtonRow(config)],
-        });
+        await panelStatus.message.edit(buildTicketPanel(config));
         return true;
     } catch (error) {
         logger.warn('Failed to update live ticket panel:', error.message);
@@ -295,9 +266,6 @@ export default {
                     switch (selectedOption) {
                         case 'panel_message':
                             await handlePanelMessage(selectInteraction, interaction, guildConfig, guildId, client);
-                            break;
-                        case 'button_label':
-                            await handleButtonLabel(selectInteraction, interaction, guildConfig, guildId, client);
                             break;
                         case 'staff_role':
                             await handleStaffRole(selectInteraction, interaction, guildConfig, guildId, client);
@@ -389,59 +357,6 @@ async function handlePanelMessage(selectInteraction, rootInteraction, guildConfi
                 `Het paneelbericht is bijgewerkt.${
                     panelUpdated
                         ? '\nHet live paneel is ook ververst.'
-                        : '\n> **Let op:** het live paneel is niet gevonden. Gebruik **Paneel opnieuw plaatsen** in het dashboard.'
-                }`,
-            ),
-        ],
-        flags: MessageFlags.Ephemeral,
-    });
-
-    await refreshDashboard(rootInteraction, guildConfig, guildId, client);
-}
-
-async function handleButtonLabel(selectInteraction, rootInteraction, guildConfig, guildId, client) {
-    const modal = new ModalBuilder()
-        .setCustomId('ticket_cfg_btn_label')
-        .setTitle('🏷️ Knoptekst bewerken')
-        .addComponents(
-            new ActionRowBuilder().addComponents(
-                new TextInputBuilder()
-                    .setCustomId('btn_label_input')
-                    .setLabel('Knoptekst (max. 80 tekens)')
-                    .setStyle(TextInputStyle.Short)
-                    .setValue(guildConfig.ticketButtonLabel || 'Ticket maken')
-                    .setMaxLength(80)
-                    .setMinLength(1)
-                    .setRequired(true)
-                    .setPlaceholder('Ticket maken'),
-            ),
-        );
-
-    await selectInteraction.showModal(modal);
-
-    const submitted = await selectInteraction
-        .awaitModalSubmit({
-            filter: i =>
-                i.customId === 'ticket_cfg_btn_label' && i.user.id === selectInteraction.user.id,
-            time: 120_000,
-        })
-        .catch(() => null);
-
-    if (!submitted) return;
-
-    const newLabel = submitted.fields.getTextInputValue('btn_label_input').trim();
-    guildConfig.ticketButtonLabel = newLabel;
-    await setGuildConfig(client, guildId, guildConfig);
-
-    const panelUpdated = await updateLivePanel(client, rootInteraction.guild, guildConfig, guildId);
-
-    await submitted.reply({
-        embeds: [
-            successEmbed(
-                '✅ Knoptekst bijgewerkt',
-                `Knoptekst gewijzigd naar \`${newLabel}\`.${
-                    panelUpdated
-                        ? '\nDe knop op het live paneel is ook bijgewerkt.'
                         : '\n> **Let op:** het live paneel is niet gevonden. Gebruik **Paneel opnieuw plaatsen** in het dashboard.'
                 }`,
             ),
