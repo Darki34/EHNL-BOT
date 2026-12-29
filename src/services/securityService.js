@@ -17,8 +17,9 @@ export async function getSecurityConfig(client, guildId) {
   return { ...DEFAULTS, ...(await client.db.get(key(guildId))) };
 }
 
-/** Admins may switch anti-spam on, but only the server owner may switch it off. */
-export const canDisableAntiSpam = (member) => member.guild.ownerId === member.id;
+/** Admins may switch protections on, but only the server owner may switch them off. */
+export const PROTECTIONS = ['antiSpam', 'antiInvite', 'antiRaid'];
+export const canDisableSecurity = (member) => member.guild.ownerId === member.id;
 
 export async function saveSecurityConfig(client, guildId, changes) {
   const config = { ...(await getSecurityConfig(client, guildId)), ...changes };

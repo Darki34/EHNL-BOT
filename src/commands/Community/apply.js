@@ -159,9 +159,8 @@ export async function handleApplicationModal(interaction) {
         
         const embed = successEmbed(
             'Sollicitatie ingediend',
-            `Je sollicitatie voor **${applicationRole.name}** is ingediend!\n\n` +
-            `Sollicitatie-ID: \`${application.id}\`\n` +
-            `Je kunt de status bekijken met \`/apply status id:${application.id}\``
+            `Je sollicitatie voor **${applicationRole.name}** is binnen.\n\n` +
+            `Je krijgt een privébericht zodra er een beslissing is. Met **Mijn sollicitaties** op het paneel zie je de status.`
         );
         
         await InteractionHelper.safeEditReply(interaction, { embeds: [embed], flags: ["Ephemeral"] });

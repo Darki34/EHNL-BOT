@@ -11,7 +11,7 @@ import { logger } from '../utils/logger.js';
 import { logEvent, logModerationAction } from '../utils/moderation.js';
 import { getApplications } from '../utils/database.js';
 import { ABSENCE_TYPES, getAbsences } from '../services/absenceService.js';
-import { canDisableAntiSpam, getSecurityConfig, saveSecurityConfig } from '../services/securityService.js';
+import { canDisableSecurity, getSecurityConfig, saveSecurityConfig } from '../services/securityService.js';
 import { ModerationService } from '../services/moderation/moderationService.js';
 import { WarningService } from '../services/moderation/warningService.js';
 import { updateGuildConfig } from '../services/config/guildConfig.js';
@@ -104,8 +104,8 @@ export const adminButton = {
             if (action === 'toggle') {
                 if (!SECURITY_TOGGLES[target]) return tell(interaction, 'Deze instelling bestaat niet.');
                 const security = await getSecurityConfig(client, guild.id);
-                if (target === 'antiSpam' && security.antiSpam && !canDisableAntiSpam(interaction.member)) {
-                    return tell(interaction, 'Alleen de eigenaar van de server kan anti-spam uitzetten.');
+                if (security[target] && !canDisableSecurity(interaction.member)) {
+                    return tell(interaction, `Alleen de eigenaar van de server kan ${SECURITY_TOGGLES[target].toLowerCase()} uitzetten.`);
                 }
                 await interaction.deferUpdate();
                 await saveSecurityConfig(client, guild.id, { [target]: !security[target] });
@@ -122,7 +122,7 @@ export const adminButton = {
             if (action === 'applications') {
                 await interaction.deferReply({ flags: MessageFlags.Ephemeral });
                 const lines = (await getApplications(client, guild.id, { status: 'pending' })).slice(0, 20).map((app) =>
-                    `**${app.roleName}** — <@${app.userId}>, <t:${Math.floor(new Date(app.createdAt) / 1000)}:R> (\`/app-admin review id:${app.id}\`)`);
+                    `**${app.roleName}** — <@${app.userId}>, <t:${Math.floor(new Date(app.createdAt) / 1000)}:R> ${app.logMessageId ? ` — [beoordelen](https://discord.com/channels/${guild.id}/${app.logChannelId}/${app.logMessageId})` : ''}`);
                 return interaction.editReply({ embeds: [createEmbed({ title: 'Open sollicitaties', description: lines.join('\n') || 'Er zijn geen open sollicitaties.' })] });
             }
 
