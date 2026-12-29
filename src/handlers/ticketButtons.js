@@ -69,8 +69,8 @@ async function assertTicketPermission(interaction, client, actionLabel, options 
   const allowed = allowTicketCreator ? context.canCloseTicket : context.canManageTicket;
   if (!allowed) {
     const permissionMessage = allowTicketCreator
-      ? 'Je hebt **Kanalen beheren** of de ingestelde **ticketmedewerkersrol** nodig, of je moet de **maker van het ticket** zijn.'
-      : 'Je hebt **Kanalen beheren** of de ingestelde **ticketmedewerkersrol** nodig.';
+      ? 'Alleen de **eigenaar van de server** of de **maker van het ticket** mag dit.'
+      : 'Alleen de **eigenaar van de server** mag dit.';
     throw createError(
       'Geen toegang tot ticket',
       ErrorTypes.PERMISSION,
@@ -94,8 +94,8 @@ async function ensureTicketPermission(interaction, client, actionLabel, options 
   const allowed = allowTicketCreator ? context.canCloseTicket : context.canManageTicket;
   if (!allowed) {
     const permissionMessage = allowTicketCreator
-      ? 'Je hebt **Kanalen beheren** of de ingestelde **ticketmedewerkersrol** nodig, of je moet de **maker van het ticket** zijn.'
-      : 'Je hebt **Kanalen beheren** of de ingestelde **ticketmedewerkersrol** nodig.';
+      ? 'Alleen de **eigenaar van de server** of de **maker van het ticket** mag dit.'
+      : 'Alleen de **eigenaar van de server** mag dit.';
 
     await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: `${permissionMessage}\n\nJe mag dit niet: ${actionLabel}.` });
     return null;
@@ -254,7 +254,7 @@ const closeTicketHandler = {
       logger.error('Error closing ticket:', error);
 
       if (!interaction.replied && !interaction.deferred) {
-        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Kon het sluitformulier niet openen.' });
+        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: error.userMessage || 'Kon het sluitformulier niet openen.' });
       }
     }
   }
@@ -279,9 +279,9 @@ const closeTicketModalHandler = {
     } catch (error) {
       logger.error('Error submitting close ticket modal:', error);
       if (!interaction.replied && !interaction.deferred) {
-        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Er ging iets mis bij het sluiten van het ticket.' });
+        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: error.userMessage || 'Er ging iets mis bij het sluiten van het ticket.' });
       } else if (interaction.deferred) {
-        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Er ging iets mis bij het sluiten van het ticket.' });
+        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: error.userMessage || 'Er ging iets mis bij het sluiten van het ticket.' });
       }
     }
   }
@@ -303,9 +303,9 @@ const claimTicketHandler = {
     } catch (error) {
       logger.error('Error claiming ticket:', error);
       if (!interaction.replied && !interaction.deferred) {
-        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Er ging iets mis bij het claimen van het ticket.' });
+        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: error.userMessage || 'Er ging iets mis bij het claimen van het ticket.' });
       } else if (interaction.deferred) {
-        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Er ging iets mis bij het claimen van het ticket.' });
+        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: error.userMessage || 'Er ging iets mis bij het claimen van het ticket.' });
       }
     }
   }
@@ -333,9 +333,9 @@ const priorityTicketHandler = {
     } catch (error) {
       logger.error('Error updating ticket priority:', error);
       if (!interaction.replied && !interaction.deferred) {
-        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Er ging iets mis bij het wijzigen van de prioriteit.' });
+        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: error.userMessage || 'Er ging iets mis bij het wijzigen van de prioriteit.' });
       } else if (interaction.deferred) {
-        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Er ging iets mis bij het wijzigen van de prioriteit.' });
+        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: error.userMessage || 'Er ging iets mis bij het wijzigen van de prioriteit.' });
       }
     }
   }
@@ -454,9 +454,9 @@ const unclaimTicketHandler = {
     } catch (error) {
       logger.error('Error unclaiming ticket:', error);
       if (!interaction.replied && !interaction.deferred) {
-        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Er ging iets mis bij het vrijgeven van het ticket.' });
+        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: error.userMessage || 'Er ging iets mis bij het vrijgeven van het ticket.' });
       } else if (interaction.deferred) {
-        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Er ging iets mis bij het vrijgeven van het ticket.' });
+        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: error.userMessage || 'Er ging iets mis bij het vrijgeven van het ticket.' });
       }
     }
   }
@@ -483,9 +483,9 @@ const reopenTicketHandler = {
     } catch (error) {
       logger.error('Error reopening ticket:', error);
       if (!interaction.replied && !interaction.deferred) {
-        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Er ging iets mis bij het heropenen van het ticket.' });
+        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: error.userMessage || 'Er ging iets mis bij het heropenen van het ticket.' });
       } else if (interaction.deferred) {
-        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Er ging iets mis bij het heropenen van het ticket.' });
+        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: error.userMessage || 'Er ging iets mis bij het heropenen van het ticket.' });
       }
     }
   }
@@ -508,9 +508,9 @@ const deleteTicketHandler = {
     } catch (error) {
       logger.error('Error deleting ticket:', error);
       if (!interaction.replied && !interaction.deferred) {
-        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Er ging iets mis bij het verwijderen van het ticket.' });
+        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: error.userMessage || 'Er ging iets mis bij het verwijderen van het ticket.' });
       } else if (interaction.deferred) {
-        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Er ging iets mis bij het verwijderen van het ticket.' });
+        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: error.userMessage || 'Er ging iets mis bij het verwijderen van het ticket.' });
       }
     }
   }

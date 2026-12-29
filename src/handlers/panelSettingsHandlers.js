@@ -20,7 +20,7 @@ import {
 import ApplicationService from '../services/applicationService.js';
 import { resolveApplicationLogChannel } from '../services/loggingService.js';
 import { getGuildConfig, updateGuildConfig } from '../services/config/guildConfig.js';
-import { canSetAdminRole, hasAdminRole } from '../services/adminPanelService.js';
+import { canSetAdminRole } from '../services/adminPanelService.js';
 import {
     MAX_PANEL_APPLICATIONS,
     applicationRoleProblem,
@@ -45,8 +45,8 @@ const tell = (interaction, content, extra = {}) => {
 // Checked on every click: the screen stays usable after someone loses their role.
 async function guarded(interaction, client, run) {
     try {
-        if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild) && !(await hasAdminRole(client, interaction.member))) {
-            return await tell(interaction, 'Je hebt **Server beheren** of de adminrol nodig voor deze actie.');
+        if (interaction.guild.ownerId !== interaction.user.id) {
+            return await tell(interaction, 'Alleen de eigenaar van de server kan tickets en sollicitaties beheren.');
         }
         return await run();
     } catch (error) {
@@ -111,7 +111,7 @@ export const panelButton = {
                 if (action === 'texts') {
                     return interaction.showModal(modal('panel_modal:tickets:texts', 'Ticketpaneel',
                         input('title', 'Titel', { value: config.ticketPanelTitle || '🎫 Hulp nodig?', max: 100 }),
-                        input('text', 'Tekst', { value: config.ticketPanelMessage || 'Ons team staat voor je klaar. Kies hieronder waar het over gaat.', max: 1500, paragraph: true }),
+                        input('text', 'Tekst', { value: config.ticketPanelMessage || 'Kies hieronder waar het over gaat.', max: 1500, paragraph: true }),
                         input('max', 'Max. open tickets per lid (1-10)', { value: config.maxTicketsPerUser || 3, max: 2 }),
                     ));
                 }
@@ -179,10 +179,7 @@ export const panelSelect = {
             }
 
             if (area === 'tickets') {
-                if (action === 'staff' && value && (value === guildId || interaction.roles.get(value)?.managed)) {
-                    return tell(interaction, '@everyone en botrollen kunnen niet de teamrol zijn.');
-                }
-                const key = { staff: 'ticketStaffRoleId', category: 'ticketCategoryId', transcripts: 'ticketTranscriptChannelId' }[action];
+                const key = { category: 'ticketCategoryId', transcripts: 'ticketTranscriptChannelId' }[action];
                 if (!key) return tell(interaction, 'Dit menu bestaat niet meer.');
                 await interaction.deferUpdate();
                 await updateGuildConfig(client, guildId, { [key]: value });

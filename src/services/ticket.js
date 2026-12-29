@@ -153,7 +153,7 @@ export async function createTicket(guild, member, categoryId, reason = 'Geen red
             PermissionFlagsBits.ReadMessageHistory,
           ],
         },
-        {
+        ...(member.id === guild.ownerId ? [] : [{
           id: member.id,
           allow: [
             PermissionFlagsBits.ViewChannel,
@@ -161,16 +161,16 @@ export async function createTicket(guild, member, categoryId, reason = 'Geen red
             PermissionFlagsBits.AttachFiles,
             PermissionFlagsBits.ReadMessageHistory,
           ],
-        },
-        ...(config.ticketStaffRoleId ? [{
-          id: config.ticketStaffRoleId,
+        }]),
+        {
+          id: guild.ownerId,
           allow: [
             PermissionFlagsBits.ViewChannel,
             PermissionFlagsBits.SendMessages,
             PermissionFlagsBits.AttachFiles,
             PermissionFlagsBits.ReadMessageHistory,
           ],
-        }] : []),
+        },
       ],
     });
     
@@ -193,7 +193,7 @@ export async function createTicket(guild, member, categoryId, reason = 'Geen red
     const embed = createEmbed({
       title: `Ticket #${ticketNumber}${type ? ` · ${type.emoji} ${type.name}` : ''}`,
       description: [
-        `Welkom ${member}, fijn dat je er bent. Het team reageert hier zo snel mogelijk.`,
+        `Welkom ${member}, fijn dat je er bent. De eigenaar reageert hier zo snel mogelijk.`,
         '',
         ...(subject ? [`**${subject}**`] : []),
         reason,
@@ -208,8 +208,8 @@ export async function createTicket(guild, member, categoryId, reason = 'Geen red
       thumbnail: member.user?.displayAvatarURL?.() ?? null,
     });
     
-    const staffMention = config.ticketStaffRoleId ? ` <@&${config.ticketStaffRoleId}>` : '';
-    const messageContent = `${member.toString()}${staffMention}`;
+    const ownerMention = member.id === guild.ownerId ? '' : ` <@${guild.ownerId}>`;
+    const messageContent = `${member.toString()}${ownerMention}`;
     
     const ticketMessage = await channel.send({ 
       content: messageContent,

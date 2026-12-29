@@ -120,6 +120,7 @@ export const adminButton = {
                 return interaction.editReply({ embeds: [createEmbed({ title: 'Ziek en afwezig', description: lines.slice(0, 20).join('\n') || 'Iedereen is beschikbaar.' })] });
             }
             if (action === 'applications') {
+                if (guild.ownerId !== interaction.user.id) return tell(interaction, 'Alleen de eigenaar van de server kan sollicitaties bekijken.');
                 await interaction.deferReply({ flags: MessageFlags.Ephemeral });
                 const lines = (await getApplications(client, guild.id, { status: 'pending' })).slice(0, 20).map((app) =>
                     `**${app.roleName}** — <@${app.userId}>, <t:${Math.floor(new Date(app.createdAt) / 1000)}:R> ${app.logMessageId ? ` — [beoordelen](https://discord.com/channels/${guild.id}/${app.logChannelId}/${app.logMessageId})` : ''}`);

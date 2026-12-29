@@ -56,14 +56,6 @@ export default {
                         .addChannelTypes(ChannelType.GuildCategory)
                         .setRequired(false),
                 )
-                .addRoleOption((option) =>
-                    option
-                        .setName("staff_role")
-                        .setDescription(
-                            "De rol met toegang tot tickets (optioneel).",
-                        )
-                        .setRequired(false),
-                )
                 .addIntegerOption((option) =>
                     option
                         .setName("max_tickets_per_user")
@@ -92,17 +84,13 @@ export default {
             return;
         }
 
-        if (
-            !interaction.member.permissions.has(
-                PermissionFlagsBits.ManageChannels,
-            )
-        ) {
+        if (interaction.guild.ownerId !== interaction.user.id) {
             logger.warn('Ticket command permission denied', {
                 userId: interaction.user.id,
                 guildId: interaction.guildId,
                 commandName: 'ticket'
             });
-            return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'Je hebt `Kanalen beheren` nodig voor deze actie.' });
+            return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'Alleen de eigenaar van de server kan de tickets beheren.' });
         }
 
         const subcommand = interaction.options.getSubcommand();
@@ -121,7 +109,6 @@ export default {
                 interaction.options.getChannel("panel_channel");
             const categoryChannel = interaction.options.getChannel("category");
             const closedCategoryChannel = interaction.options.getChannel("closed_category");
-            const staffRole = interaction.options.getRole("staff_role");
 const panelMessage = interaction.options.getString("panel_message") || "Klik op de knop hieronder om een supportticket te maken.";
             const maxTicketsPerUser = interaction.options.getInteger("max_tickets_per_user") || 3;
 const dmOnClose = interaction.options.getBoolean("dm_on_close") !== false;
@@ -133,7 +120,6 @@ const dmOnClose = interaction.options.getBoolean("dm_on_close") !== false;
                     const currentConfig = existingConfig;
                     currentConfig.ticketCategoryId = categoryChannel ? categoryChannel.id : null;
                     currentConfig.ticketClosedCategoryId = closedCategoryChannel ? closedCategoryChannel.id : null;
-                    currentConfig.ticketStaffRoleId = staffRole ? staffRole.id : null;
                     currentConfig.ticketPanelChannelId = panelChannel.id;
                     currentConfig.ticketPanelMessageId = sentPanel?.id || null;
                     currentConfig.ticketPanelMessage = panelMessage;
@@ -145,7 +131,6 @@ const dmOnClose = interaction.options.getBoolean("dm_on_close") !== false;
                         guildId: interaction.guildId,
                         categoryId: categoryChannel?.id,
                         closedCategoryId: closedCategoryChannel?.id,
-                        staffRoleId: staffRole?.id,
                         maxTickets: maxTicketsPerUser,
                         dmOnClose: dmOnClose,
                     });
@@ -167,10 +152,6 @@ const dmOnClose = interaction.options.getBoolean("dm_on_close") !== false;
                     successMessage += `Gesloten tickets gaan naar **${closedCategoryChannel.name}**.`;
                 }
                 
-                if (staffRole) {
-                    successMessage += `De rol **${staffRole.name}** krijgt toegang tot tickets.`;
-                }
-                
                 successMessage += `\n\n**Max. tickets per gebruiker:** ${maxTicketsPerUser}\n**Privébericht bij sluiten:** ${dmOnClose ? 'Aan' : 'Uit'}`;
 
                 await InteractionHelper.safeEditReply(interaction, {
@@ -189,7 +170,6 @@ const dmOnClose = interaction.options.getBoolean("dm_on_close") !== false;
                     panelChannelId: panelChannel.id,
                     categoryId: categoryChannel?.id,
                     closedCategoryId: closedCategoryChannel?.id,
-                    staffRoleId: staffRole?.id,
                     maxTickets: maxTicketsPerUser,
                     dmOnClose: dmOnClose,
                     commandName: 'ticket_setup'
@@ -217,13 +197,6 @@ const dmOnClose = interaction.options.getBoolean("dm_on_close") !== false;
                             name: "Categorie gesloten",
                             value: closedCategoryChannel
                                 ? closedCategoryChannel.toString()
-                                : "Niet opgegeven.",
-                            inline: true,
-                        },
-                        {
-                            name: "Staffrol",
-                            value: staffRole
-                                ? staffRole.toString()
                                 : "Niet opgegeven.",
                             inline: true,
                         },

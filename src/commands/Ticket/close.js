@@ -30,7 +30,7 @@ export default {
         }
 
         if (!permissionContext.canCloseTicket) {
-            return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'Je hebt `Kanalen beheren` of de ticketstaffrol nodig, of je moet de maker zijn, om dit ticket te sluiten.' });
+            return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'Alleen de eigenaar van de server of de maker van het ticket kan het sluiten.' });
         }
 
         const reason =

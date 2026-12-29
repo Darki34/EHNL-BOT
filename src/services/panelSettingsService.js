@@ -33,18 +33,15 @@ const mention = (id, prefix = '#') => (id ? `<${prefix}${id}>` : 'niet ingesteld
 export async function buildTicketSettings(client, guild, notice) {
     const config = await getGuildConfig(client, guild.id);
     const open = (await getGuildTickets(guild.id)).filter((ticket) => ticket.status === 'open').length;
-    const staff = new RoleSelectMenuBuilder().setCustomId('panel_sel:tickets:staff').setPlaceholder('Teamrol die tickets ziet...').setMinValues(0);
-    if (config.ticketStaffRoleId && guild.roles.cache.has(config.ticketStaffRoleId)) staff.setDefaultRoles(config.ticketStaffRoleId);
     const dm = config.dmOnClose !== false;
 
     const embed = createEmbed({
         title: '🎫 Tickets instellen',
         description: notice || (config.ticketPanelChannelId
             ? 'Wijzigingen staan meteen op het paneel.'
-            : '**Begin hier:** kies de teamrol en zet daarna het paneel in een kanaal.'),
+            : '**Begin hier:** zet het paneel in een kanaal. Alleen de eigenaar behandelt de tickets.'),
         fields: [
             { name: 'Paneel', value: config.ticketPanelChannelId ? `in <#${config.ticketPanelChannelId}>` : 'nog niet geplaatst', inline: true },
-            { name: 'Teamrol', value: mention(config.ticketStaffRoleId, '@&'), inline: true },
             { name: 'Open tickets', value: `${open}`, inline: true },
             { name: 'Categorie', value: mention(config.ticketCategoryId), inline: true },
             { name: 'Transcripten', value: mention(config.ticketTranscriptChannelId), inline: true },
@@ -57,7 +54,6 @@ export async function buildTicketSettings(client, guild, notice) {
         embeds: [embed],
         components: [
             row(channelSelect('panel_sel:tickets:publish', 'Paneel plaatsen of verversen in...', { guild })),
-            row(staff),
             row(channelSelect('panel_sel:tickets:category', 'Categorie voor nieuwe tickets...', { guild, types: [ChannelType.GuildCategory], current: config.ticketCategoryId, optional: true })),
             row(channelSelect('panel_sel:tickets:transcripts', 'Kanaal voor transcripten...', { guild, current: config.ticketTranscriptChannelId, optional: true })),
             row(

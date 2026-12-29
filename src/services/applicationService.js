@@ -2,7 +2,6 @@
 
 import { logger } from '../utils/logger.js';
 import { createError, ErrorTypes } from '../utils/errorHandler.js';
-import { PermissionFlagsBits } from 'discord.js';
 import { sanitizeInput, sanitizeMarkdown } from '../utils/validation.js';
 import {
     getApplicationSettings,
@@ -15,7 +14,6 @@ import {
     getApplicationRoles,
     saveApplicationRoles
 } from '../utils/database.js';
-import { getGuildConfig } from './config/guildConfig.js';
 import botConfig from '../config/bot.js';
 
 const applicationCooldowns = new Map();
@@ -79,21 +77,13 @@ class ApplicationService {
         return endsAt > Date.now() ? endsAt : null;
     }
 
+    /** Only the server owner reviews and manages applications. */
     static async checkManagerPermission(client, guildId, member) {
-        const settings = await getApplicationSettings(client, guildId);
-        
-        const { adminRole } = await getGuildConfig(client, guildId);
-        const isManager = 
-            member.permissions.has(PermissionFlagsBits.ManageGuild) ||
-            Boolean(adminRole && member.roles.cache.has(adminRole)) ||
-            (settings.managerRoles && 
-             settings.managerRoles.some(roleId => member.roles.cache.has(roleId)));
-
-        if (!isManager) {
+        if (member.guild.ownerId !== member.id) {
             throw createError(
                 'User lacks permission to manage applications',
                 ErrorTypes.PERMISSION,
-                'Je mag geen sollicitaties beheren.',
+                'Alleen de eigenaar van de server kan sollicitaties beheren.',
                 { userId: member.id, guildId }
             );
         }
