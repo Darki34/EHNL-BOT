@@ -7,6 +7,7 @@ import { getServerCounters, updateCounter } from '../services/serverstatsService
 import { getGuildBirthdays, deleteBirthday } from '../utils/database.js';
 import { deleteUserLevelData } from '../services/leveling/leveling.js';
 import { logger } from '../utils/logger.js';
+import { endSession, updateIngame } from '../services/ingameService.js';
 
 export default {
   name: Events.GuildMemberRemove,
@@ -15,6 +16,10 @@ export default {
   async execute(member) {
     try {
         const { guild, user } = member;
+
+        // A member who leaves while ingame would stay on the panel forever.
+        await updateIngame(member.client, guild.id, (data) => endSession(data, user.id))
+            .catch((error) => logger.debug('Error ending ingame timer on member leave:', error));
         
         const welcomeConfig = await getWelcomeConfig(member.client, guild.id);
         
