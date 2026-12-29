@@ -14,7 +14,8 @@ import { ABSENCE_TYPES, getAbsences } from '../services/absenceService.js';
 import { getSecurityConfig, saveSecurityConfig } from '../services/securityService.js';
 import { ModerationService } from '../services/moderation/moderationService.js';
 import { WarningService } from '../services/moderation/warningService.js';
-import { SECURITY_TOGGLES, buildHome, buildMemberView, isLocked } from '../services/adminPanelService.js';
+import { updateGuildConfig } from '../services/config/guildConfig.js';
+import { SECURITY_TOGGLES, buildHome, buildMemberView, canSetAdminRole, hasAdminRole, isLocked } from '../services/adminPanelService.js';
 
 const P = PermissionFlagsBits;
 // Every action checks the clicker again: the panel stays usable after roles change.
@@ -37,11 +38,13 @@ const tell = (interaction, content) => {
     return interaction.deferred || interaction.replied ? interaction.followUp(payload) : interaction.reply(payload);
 };
 
-async function guarded(interaction, action, run) {
+async function guarded(interaction, client, action, run) {
     const [flag, name] = REQUIRED[action] ?? [];
     if (!flag) return tell(interaction, 'Deze knop bestaat niet meer.');
-    if (!interaction.memberPermissions?.has(flag)) return tell(interaction, `Je hebt **${name}** nodig voor deze actie.`);
     try {
+        if (!interaction.memberPermissions?.has(flag) && !(await hasAdminRole(client, interaction.member))) {
+            return await tell(interaction, `Je hebt **${name}** of de adminrol nodig voor deze actie.`);
+        }
         return await run();
     } catch (error) {
         logger.warn(`Admin panel action ${action} failed: ${error.message}`);
@@ -85,25 +88,25 @@ async function toggleLock(interaction, client) {
         executor: `${interaction.user.tag} (${interaction.user.id})`,
         metadata: { channelId: channel.id, moderatorId: interaction.user.id },
     } });
-    return interaction.editReply(await buildHome(client, guild, channel));
+    return interaction.editReply(await buildHome(client, guild, channel, interaction.member));
 }
 
 export const adminButton = {
     name: 'admin_btn',
     async execute(interaction, client, [action, target]) {
-        return guarded(interaction, action, async () => {
+        return guarded(interaction, client, action, async () => {
             const { guild, channel } = interaction;
 
             if (action === 'home') {
                 await interaction.deferUpdate();
-                return interaction.editReply(await buildHome(client, guild, channel));
+                return interaction.editReply(await buildHome(client, guild, channel, interaction.member));
             }
             if (action === 'toggle') {
                 if (!SECURITY_TOGGLES[target]) return tell(interaction, 'Deze instelling bestaat niet.');
                 await interaction.deferUpdate();
                 const security = await getSecurityConfig(client, guild.id);
                 await saveSecurityConfig(client, guild.id, { [target]: !security[target] });
-                return interaction.editReply(await buildHome(client, guild, channel));
+                return interaction.editReply(await buildHome(client, guild, channel, interaction.member));
             }
             if (action === 'lock') return toggleLock(interaction, client);
 
@@ -135,8 +138,8 @@ export const adminButton = {
 
 export const adminUserSelect = {
     name: 'admin_user',
-    async execute(interaction) {
-        return guarded(interaction, 'home', async () => {
+    async execute(interaction, client) {
+        return guarded(interaction, client, 'home', async () => {
             await interaction.deferUpdate();
             const member = await fetchMember(interaction, interaction.values[0]);
             if (!member) return tell(interaction, 'Deze gebruiker zit niet in de server.');
@@ -145,10 +148,27 @@ export const adminUserSelect = {
     },
 };
 
+export const adminRoleSelect = {
+    name: 'admin_role',
+    async execute(interaction, client) {
+        const { guild, channel, member } = interaction;
+        // Not covered by guarded(): holders of the admin role must not be able to change it.
+        if (!canSetAdminRole(member)) return tell(interaction, 'Alleen de eigenaar of een **Administrator** kan de adminrol kiezen.');
+        const roleId = interaction.values[0] ?? null;
+        const role = roleId ? interaction.roles.get(roleId) : null;
+        if (roleId && (roleId === guild.id || role?.managed)) {
+            return tell(interaction, '@everyone en botrollen kunnen niet de adminrol zijn.');
+        }
+        await interaction.deferUpdate();
+        await updateGuildConfig(client, guild.id, { adminRole: roleId });
+        return interaction.editReply(await buildHome(client, guild, channel, member));
+    },
+};
+
 export const adminModal = {
     name: 'admin_modal',
     async execute(interaction, client, [action, target]) {
-        return guarded(interaction, action, async () => {
+        return guarded(interaction, client, action, async () => {
             const { guild, channel, user } = interaction;
             await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
