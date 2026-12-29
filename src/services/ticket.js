@@ -6,6 +6,7 @@ import {
   ButtonBuilder,
   ButtonStyle,
   PermissionFlagsBits,
+  OverwriteType,
   AttachmentBuilder,
   EmbedBuilder,
   StringSelectMenuBuilder,
@@ -141,11 +142,14 @@ export async function createTicket(guild, member, categoryId, reason = 'Geen red
       permissionOverwrites: [
         {
           id: guild.id,
+          type: OverwriteType.Role,
           deny: [PermissionFlagsBits.ViewChannel],
         },
+        // Discord.js needs the type for anyone it has not cached, such as the owner.
         // Without this the bot locks itself out unless it is Administrator.
         {
           id: guild.members.me.id,
+          type: OverwriteType.Member,
           allow: [
             PermissionFlagsBits.ViewChannel,
             PermissionFlagsBits.SendMessages,
@@ -155,6 +159,7 @@ export async function createTicket(guild, member, categoryId, reason = 'Geen red
         },
         ...(member.id === guild.ownerId ? [] : [{
           id: member.id,
+          type: OverwriteType.Member,
           allow: [
             PermissionFlagsBits.ViewChannel,
             PermissionFlagsBits.SendMessages,
@@ -164,6 +169,7 @@ export async function createTicket(guild, member, categoryId, reason = 'Geen red
         }]),
         {
           id: guild.ownerId,
+          type: OverwriteType.Member,
           allow: [
             PermissionFlagsBits.ViewChannel,
             PermissionFlagsBits.SendMessages,
@@ -240,7 +246,12 @@ export async function createTicket(guild, member, categoryId, reason = 'Geen red
     return { channel, ticketData };
     
   } catch (error) {
-    rethrowTicketError(error, 'createTicket', 'Ticket maken mislukt. Probeer het zo opnieuw.', { guildId: guild?.id, userId: member?.id });
+    // The logger hides user errors, so record why Discord refused.
+    logger.warn(`Ticket creation failed in guild ${guild?.id}: ${error.message}`);
+    const userMessage = error.code === 50013
+      ? 'Ik mis rechten om een ticketkanaal te maken. Geef mijn rol **Kanalen beheren**, **Kanalen bekijken**, **Berichten sturen**, **Bestanden bijvoegen** en **Berichtgeschiedenis lezen**.'
+      : 'Ticket maken mislukt. Probeer het zo opnieuw.';
+    rethrowTicketError(error, 'createTicket', userMessage, { guildId: guild?.id, userId: member?.id });
   }
 }
 
