@@ -9,7 +9,7 @@ import {
 import { createEmbed } from '../utils/embeds.js';
 import { getApplications } from '../utils/database.js';
 import { getAbsences } from './absenceService.js';
-import { canDisableAntiSpam, getSecurityConfig } from './securityService.js';
+import { canDisableSecurity, getSecurityConfig } from './securityService.js';
 import { WarningService } from './moderation/warningService.js';
 import { getGuildConfig } from './config/guildConfig.js';
 
@@ -74,7 +74,7 @@ export async function buildHome(client, guild, channel, viewer) {
             new ActionRowBuilder().addComponents(
                 ...Object.entries(SECURITY_TOGGLES).map(([field, label]) =>
                     button(`toggle:${field}`, `${label}: ${security[field] ? 'aan' : 'uit'}`, security[field] ? ButtonStyle.Success : ButtonStyle.Secondary)
-                        .setDisabled(field === 'antiSpam' && security.antiSpam && !(viewer && canDisableAntiSpam(viewer)))),
+                        .setDisabled(security[field] && !(viewer && canDisableSecurity(viewer)))),
                 button('home', 'Vernieuwen', ButtonStyle.Primary),
             ),
             new ActionRowBuilder().addComponents(
