@@ -11,7 +11,7 @@ import { logger } from '../utils/logger.js';
 import { logEvent, logModerationAction } from '../utils/moderation.js';
 import { getApplications } from '../utils/database.js';
 import { ABSENCE_TYPES, getAbsences } from '../services/absenceService.js';
-import { getSecurityConfig, saveSecurityConfig } from '../services/securityService.js';
+import { canDisableAntiSpam, getSecurityConfig, saveSecurityConfig } from '../services/securityService.js';
 import { ModerationService } from '../services/moderation/moderationService.js';
 import { WarningService } from '../services/moderation/warningService.js';
 import { updateGuildConfig } from '../services/config/guildConfig.js';
@@ -103,8 +103,11 @@ export const adminButton = {
             }
             if (action === 'toggle') {
                 if (!SECURITY_TOGGLES[target]) return tell(interaction, 'Deze instelling bestaat niet.');
-                await interaction.deferUpdate();
                 const security = await getSecurityConfig(client, guild.id);
+                if (target === 'antiSpam' && security.antiSpam && !canDisableAntiSpam(interaction.member)) {
+                    return tell(interaction, 'Alleen de eigenaar van de server kan anti-spam uitzetten.');
+                }
+                await interaction.deferUpdate();
                 await saveSecurityConfig(client, guild.id, { [target]: !security[target] });
                 return interaction.editReply(await buildHome(client, guild, channel, interaction.member));
             }
