@@ -15,7 +15,7 @@ import { canDisableSecurity, getSecurityConfig, saveSecurityConfig } from '../se
 import { ModerationService } from '../services/moderation/moderationService.js';
 import { WarningService } from '../services/moderation/warningService.js';
 import { updateGuildConfig } from '../services/config/guildConfig.js';
-import { SECURITY_TOGGLES, buildHome, buildMemberView, canManageAdminRoles, hasAdminRole, isLocked } from '../services/adminPanelService.js';
+import { SECURITY_TOGGLES, buildHome, buildMemberView, canManageAdminRoles, hasAdminRole, isBotOwner, isLocked } from '../services/adminPanelService.js';
 
 const P = PermissionFlagsBits;
 // Every action checks the clicker again: the panel stays usable after roles change.
@@ -42,10 +42,10 @@ async function guarded(interaction, client, action, run) {
     const [flag, name] = REQUIRED[action] ?? [];
     if (!flag) return tell(interaction, 'Deze knop bestaat niet meer.');
     try {
-        if (action === 'ban' && interaction.guild.ownerId !== interaction.user.id) {
+        if (action === 'ban' && interaction.guild.ownerId !== interaction.user.id && !isBotOwner(interaction.user.id)) {
             return await tell(interaction, 'Alleen de eigenaar van de server kan leden verbannen.');
         }
-        if (!interaction.memberPermissions?.has(flag) && !(await hasAdminRole(client, interaction.member))) {
+        if (!isBotOwner(interaction.user.id) && interaction.guild?.ownerId !== interaction.user.id && !interaction.memberPermissions?.has(flag) && !(await hasAdminRole(client, interaction.member))) {
             return await tell(interaction, `Je hebt **${name}** of de adminrol nodig voor deze actie.`);
         }
         return await run();
@@ -123,7 +123,7 @@ export const adminButton = {
                 return interaction.editReply({ embeds: [createEmbed({ title: 'Ziek en afwezig', description: lines.slice(0, 20).join('\n') || 'Iedereen is beschikbaar.' })] });
             }
             if (action === 'applications') {
-                if (guild.ownerId !== interaction.user.id) return tell(interaction, 'Alleen de eigenaar van de server kan sollicitaties bekijken.');
+                if (guild.ownerId !== interaction.user.id && !isBotOwner(interaction.user.id)) return tell(interaction, 'Only the server owner or bot owner can view applications.');
                 await interaction.deferReply({ flags: MessageFlags.Ephemeral });
                 const lines = (await getApplications(client, guild.id, { status: 'pending' })).slice(0, 20).map((app) =>
                     `**${app.roleName}** — <@${app.userId}>, <t:${Math.floor(new Date(app.createdAt) / 1000)}:R> ${app.logMessageId ? ` — [beoordelen](https://discord.com/channels/${guild.id}/${app.logChannelId}/${app.logMessageId})` : ''}`);
@@ -159,7 +159,7 @@ export const adminRoleSelect = {
     name: 'admin_role',
     async execute(interaction, client) {
         const { guild, channel, member } = interaction;
-        if (!canManageAdminRoles(member)) return tell(interaction, 'Alleen de eigenaar van de server kan adminrollen kiezen.');
+        if (!canManageAdminRoles(member)) return tell(interaction, 'Only the server owner or bot owner can manage admin roles.');
         const roleIds = [...new Set(interaction.values)];
         if (roleIds.some((roleId) => {
             const role = interaction.roles.get(roleId);
