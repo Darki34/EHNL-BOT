@@ -14,7 +14,7 @@ import { ABSENCE_TYPES, getAbsences } from '../services/absenceService.js';
 import { canDisableSecurity, getSecurityConfig, saveSecurityConfig } from '../services/securityService.js';
 import { ModerationService } from '../services/moderation/moderationService.js';
 import { WarningService } from '../services/moderation/warningService.js';
-import { updateGuildConfig } from '../services/config/guildConfig.js';
+import { getGuildConfig, updateGuildConfig } from '../services/config/guildConfig.js';
 import { SECURITY_TOGGLES, buildHome, buildMemberView, canManageAdminRoles, hasAdminRole, isBotOwner, isLocked } from '../services/adminPanelService.js';
 
 const P = PermissionFlagsBits;
@@ -200,6 +200,27 @@ export const adminButton = {
             }
 
             return interaction.showModal(actionModal(action, target ?? channel.id));
+        });
+    },
+};
+
+export const adminGuildSelect = {
+    name: 'admin_guild_toggle',
+    async execute(interaction, client) {
+        if (!isBotOwner(interaction.user.id)) {
+            return tell(interaction, 'Only the bot owner can manage the bot in other servers.');
+        }
+        const targetGuildId = interaction.values?.[0];
+        const targetGuild = client.guilds.cache.get(targetGuildId);
+        if (!targetGuild) return tell(interaction, 'That server is no longer available to the bot.');
+        const config = await getGuildConfig(client, targetGuild.id);
+        const disabled = !config.botDisabled;
+        await updateGuildConfig(client, targetGuild.id, { botDisabled: disabled });
+        await interaction.deferUpdate();
+        await interaction.editReply(await buildHome(client, interaction.guild, interaction.channel, interaction.member));
+        return interaction.followUp({
+            content: `The bot has been ${disabled ? 'disabled' : 'enabled'} in **${targetGuild.name}**.`,
+            flags: MessageFlags.Ephemeral,
         });
     },
 };
