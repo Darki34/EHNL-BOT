@@ -13,15 +13,15 @@ import { InteractionHelper } from '../../utils/interactionHelper.js';
 export default {
     data: new SlashCommandBuilder()
         .setName('birthday')
-        .setDescription('Commando\'s voor verjaardagen')
+        .setDescription('Birthday commands')
         .addSubcommand(subcommand =>
             subcommand
                 .setName('set')
-                .setDescription('Stel je verjaardag in')
+                .setDescription('Set your birthday')
                 .addIntegerOption(option =>
                     option
                         .setName('month')
-                        .setDescription('Geboortemaand (1-12)')
+                        .setDescription('Birth month (1–12)')
                         .setRequired(true)
                         .setMinValue(1)
                         .setMaxValue(12)
@@ -29,7 +29,7 @@ export default {
                 .addIntegerOption(option =>
                     option
                         .setName('day')
-                        .setDescription('Geboortedag (1-31)')
+                        .setDescription('Birth day (1–31)')
                         .setRequired(true)
                         .setMinValue(1)
                         .setMaxValue(31)
@@ -38,37 +38,37 @@ export default {
         .addSubcommand(subcommand =>
             subcommand
                 .setName('info')
-                .setDescription('Bekijk verjaardagsinformatie')
+                .setDescription('View birthday information')
                 .addUserOption(option =>
                     option
                         .setName('user')
-                        .setDescription('Gebruiker van wie je de verjaardag wilt zien')
+                        .setDescription('User whose birthday you want to view')
                         .setRequired(false)
                 )
         )
         .addSubcommand(subcommand =>
             subcommand
                 .setName('list')
-                .setDescription('Toon alle verjaardagen in de server')
+                .setDescription('Show all birthdays in the server')
         )
         .addSubcommand(subcommand =>
             subcommand
                 .setName('remove')
-                .setDescription('Verwijder je verjaardag')
+                .setDescription('Remove your birthday')
         )
         .addSubcommand(subcommand =>
             subcommand
                 .setName('next')
-                .setDescription('Toon aankomende verjaardagen')
+                .setDescription('Show upcoming birthdays')
         )
         .addSubcommand(subcommand =>
             subcommand
                 .setName('setchannel')
-                .setDescription('Stel het kanaal voor verjaardagsberichten in of uit. (Server beheren vereist)')
+                .setDescription('Set or disable the birthday announcement channel. (Requires Manage Server permission)')
                 .addChannelOption(option =>
                     option
                         .setName('channel')
-                        .setDescription('Het tekstkanaal voor berichten. Laat leeg om uit te schakelen.')
+                        .setDescription('The text channel for announcements. Leave empty to disable.')
                         .addChannelTypes(ChannelType.GuildText)
                         .setRequired(false)
                 )
@@ -91,7 +91,7 @@ export default {
             case 'setchannel':
                 return await birthdaySetchannel.execute(interaction, config, client);
             default:
-                return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Onbekend subcommando' });
+                return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Unknown subcommand' });
         }
     }
 };
