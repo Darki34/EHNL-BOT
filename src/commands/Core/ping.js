@@ -26,7 +26,7 @@ export default {
             logger.error('Ping prefix command error:', error);
             if (!interaction.replied && !interaction._replyMessage) {
                 await interaction.channel.send({
-                    embeds: [createEmbed({ title: 'Systeemfout', description: 'Kon de vertraging nu niet meten.', color: 'error' })],
+                    embeds: [createEmbed({ title: 'System error', description: 'Could not measure latency right now.', color: 'error' })],
                 }).catch(() => {});
             }
         }
@@ -70,7 +70,7 @@ export default {
             logger.error('Ping command error:', error);
             try {
                 return await InteractionHelper.safeReply(interaction, {
-                    embeds: [createEmbed({ title: 'Systeemfout', description: 'Kon de vertraging nu niet meten.', color: 'error' })],
+                    embeds: [createEmbed({ title: 'System error', description: 'Could not measure latency right now.', color: 'error' })],
                     flags: MessageFlags.Ephemeral,
                 });
             } catch (replyError) {
