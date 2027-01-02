@@ -12,19 +12,19 @@ import { buildTicketPanel } from '../../services/ticketPanelService.js';
 export default {
     data: new SlashCommandBuilder()
         .setName("ticket")
-        .setDescription("Beheert het ticketsysteem van de server.")
+        .setDescription("Manage the server's ticket system.")
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels)
         .addSubcommand((subcommand) =>
             subcommand
                 .setName("setup")
                 .setDescription(
-                    "Plaatst het ticketpaneel in een kanaal.",
+                    "Post the ticket panel in a channel.",
                 )
                 .addChannelOption((option) =>
                     option
 .setName("panel_channel")
                         .setDescription(
-                            "Het kanaal voor het ticketpaneel.",
+                            "The channel where the ticket panel will be posted.",
                         )
                         .addChannelTypes(ChannelType.GuildText)
                         .setRequired(true),
@@ -34,7 +34,7 @@ export default {
                     option
                         .setName("panel_message")
                         .setDescription(
-                            "Het hoofdbericht van het ticketpaneel.",
+                            "The main message displayed on the ticket panel.",
                         )
                         .setRequired(true),
                 )
@@ -42,7 +42,7 @@ export default {
                     option
                         .setName("category")
                         .setDescription(
-                            "De categorie voor nieuwe tickets (optioneel).",
+                            "The category for new tickets (optional).",
                         )
                         .addChannelTypes(ChannelType.GuildCategory)
                         .setRequired(false),
@@ -51,7 +51,7 @@ export default {
                     option
                         .setName("closed_category")
                         .setDescription(
-                            "De categorie voor gesloten tickets (optioneel).",
+                            "The category for closed tickets (optional).",
                         )
                         .addChannelTypes(ChannelType.GuildCategory)
                         .setRequired(false),
@@ -59,7 +59,7 @@ export default {
                 .addIntegerOption((option) =>
                     option
                         .setName("max_tickets_per_user")
-                        .setDescription("Maximum tickets per user (standaard: 3)")
+                        .setDescription("Maximum number of tickets per user (default: 3)")
                         .setMinValue(1)
                         .setMaxValue(10)
                         .setRequired(false),
@@ -67,7 +67,7 @@ export default {
                 .addBooleanOption((option) =>
                     option
                         .setName("dm_on_close")
-                        .setDescription("Send a direct message when a ticket is closed (standaard: true)")
+                        .setDescription("Send a direct message when a ticket is closed (default: true)")
                         .setRequired(false),
                 ),
         )
@@ -102,7 +102,7 @@ export default {
         if (subcommand === "setup") {
             const existingConfig = await getGuildConfig(client, interaction.guildId);
             if (existingConfig?.ticketPanelChannelId) {
-                return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: `This server already has a ticket system (paneel in <#${existingConfig.ticketPanelChannelId}>).\n\nPer server kan er maar één. Use \`/ticket dashboard\` om het aan te passen, of kies daar **Delete system** om opnieuw te beginnen.` });
+                return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: `This server already has a ticket system (panel in <#${existingConfig.ticketPanelChannelId}>).\n\nPer server kan er maar één. Use \`/ticket dashboard\` to edit it, or select **Delete system** there to start over.` });
             }
 
             const panelChannel =
@@ -140,7 +140,7 @@ const dmOnClose = interaction.options.getBoolean("dm_on_close") !== false;
                     });
                 }
 
-                let successMessage = `The ticket panel was sent to ${panelChannel} gestuurd.`;
+                let successMessage = `The ticket panel was sent to ${panelChannel}.`;
                 
                 if (categoryChannel) {
                     successMessage += `New tickets will be created in the category **${categoryChannel.name}**.`;
@@ -176,25 +176,25 @@ const dmOnClose = interaction.options.getBoolean("dm_on_close") !== false;
                 });
 
                 const logEmbed = createEmbed({
-                    title: "Ticketsysteem ingesteld (configuratielog)",
-                    description: `Het ticketpaneel is in ${panelChannel} ingesteld door ${interaction.user}.`,
+                    title: "Ticket system configured (setup log)",
+                    description: `The ticket panel in ${panelChannel} was configured by ${interaction.user}.`,
                     color: getColor('warning')
                 })
                     .addFields(
                         {
-                            name: "Paneelkanaal",
+                            name: "Panel channel",
                             value: panelChannel.toString(),
                             inline: true,
                         },
                         {
-                            name: "Ticketcategorie",
+                            name: "Ticket category",
                             value: categoryChannel
                                 ? categoryChannel.toString()
                                 : "Not specified.",
                             inline: true,
                         },
                         {
-                            name: "Categorie gesloten",
+                            name: "Closed category",
                             value: closedCategoryChannel
                                 ? closedCategoryChannel.toString()
                                 : "Not specified.",
