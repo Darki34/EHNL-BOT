@@ -9,12 +9,12 @@ import { InteractionHelper } from '../../utils/interactionHelper.js';
 export default {
     data: new SlashCommandBuilder()
         .setName("warnings")
-        .setDescription("Bekijk alle waarschuwingen van een gebruiker")
+        .setDescription("View all warnings for a user")
         .addUserOption((o) =>
             o
                 .setName("target")
                 .setRequired(true)
-                .setDescription("Gebruiker van wie je de waarschuwingen wilt zien"),
+                .setDescription("The user whose warnings you want to view"),
         )
         .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers),
     category: "moderation",
@@ -41,7 +41,7 @@ export default {
                 embeds: [
                     createEmbed({
                         title: `Waarschuwingen: ${target.tag}`,
-                        description: "Deze gebruiker heeft geen waarschuwingen.",
+                        description: "This user has no warnings.",
                     }).setColor(getColor('success')),
                 ],
             });
@@ -69,11 +69,11 @@ export default {
         const actionRow = new ActionRowBuilder().addComponents(
             new ButtonBuilder()
                 .setCustomId(`warning_delete_specific:${target.id}:${interaction.user.id}`)
-                .setLabel('Waarschuwing verwijderen')
+                .setLabel('Remove warning')
                 .setStyle(ButtonStyle.Danger),
             new ButtonBuilder()
                 .setCustomId(`warning_clear_all:${target.id}:${interaction.user.id}`)
-                .setLabel('Alle waarschuwingen wissen')
+                .setLabel('Clear all warnings')
                 .setStyle(ButtonStyle.Danger),
         );
 
