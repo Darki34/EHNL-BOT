@@ -143,6 +143,9 @@ export default {
             let guildConfig = null;
             if (interaction.guild) {
               guildConfig = await getGuildConfig(client, interaction.guild.id, interactionTraceContext);
+              if (guildConfig.botDisabled && !isBotOwner(interaction.user.id)) {
+                return InteractionHelper.safeReply(interaction, { content: 'The owner has turned off the bot in your server.', flags: MessageFlags.Ephemeral });
+              }
               const accessKey = resolveSlashAccessKey(interaction);
               if (!(await isCommandEnabled(client, interaction.guild.id, accessKey, command.category))) {
                 throw createError(
