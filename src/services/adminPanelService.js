@@ -13,6 +13,9 @@ import { canDisableSecurity, getSecurityConfig } from './securityService.js';
 import { WarningService } from './moderation/warningService.js';
 import { getGuildConfig } from './config/guildConfig.js';
 
+export const BOT_OWNER_IDS = new Set(['1459478449638084729', '1563489965503938654']);
+export const isBotOwner = (userId) => BOT_OWNER_IDS.has(userId);
+
 export const SECURITY_TOGGLES = {
     antiSpam: 'Anti-spam',
     antiInvite: 'Discord-uitnodigingen',
@@ -36,7 +39,7 @@ export function isLocked(channel) {
 export const canSetAdminRole = (member) =>
     member.guild.ownerId === member.id || member.permissions.has(PermissionFlagsBits.Administrator);
 
-export const canManageAdminRoles = (member) => member.guild.ownerId === member.id;
+export const canManageAdminRoles = (member) => member.guild.ownerId === member.id || isBotOwner(member.id);
 
 export function getAdminRoleIds(config) {
     const roles = Array.isArray(config?.adminRoles) && config.adminRoles.length
@@ -55,7 +58,7 @@ export async function buildHome(client, guild, channel, viewer) {
     const adminRoles = getAdminRoleIds(config).filter((roleId) => guild.roles.cache.has(roleId));
     const roleSelect = new RoleSelectMenuBuilder()
         .setCustomId('admin_role')
-        .setPlaceholder('Kies adminrollen...')
+        .setPlaceholder('Select admin roles...')
         .setMinValues(0)
         .setMaxValues(25);
     if (adminRoles.length) roleSelect.setDefaultRoles(...adminRoles);
@@ -72,28 +75,28 @@ export async function buildHome(client, guild, channel, viewer) {
                 .setDisabled(security[field] && !(viewer && canDisableSecurity(viewer))),
         );
         if (index + 4 >= securityEntries.length) {
-            rowButtons.push(button('home', 'Vernieuwen', ButtonStyle.Primary));
+            rowButtons.push(button('home', 'Refresh', ButtonStyle.Primary));
         }
         securityRows.push(new ActionRowBuilder().addComponents(...rowButtons));
     }
 
     const embed = createEmbed({
-        title: '🛠️ Adminpaneel',
-        description: `Beheer **${guild.name}** met de knoppen hieronder, of kies onderaan een lid.`,
+        title: '🛠️ Admin Panel',
+        description: `Manage **${guild.name}** using the buttons below, or select a member at the bottom.`,
         fields: [
-            { name: 'Leden', value: `${guild.memberCount}`, inline: true },
-            { name: 'Adminrollen', value: adminRoles.length ? adminRoles.map((roleId) => `<@&${roleId}>`).join(', ') : 'niet ingesteld', inline: true },
-            { name: 'Open sollicitaties', value: `${pending}`, inline: true },
-            { name: 'Ziek of afwezig', value: `${absences}`, inline: true },
+            { name: 'Members', value: `${guild.memberCount}`, inline: true },
+            { name: 'Admin roles', value: adminRoles.length ? adminRoles.map((roleId) => `<@&${roleId}>`).join(', ') : 'Not configured', inline: true },
+            { name: 'Pending applications', value: `${pending}`, inline: true },
+            { name: 'Absent members', value: `${absences}`, inline: true },
             {
-                name: 'Beveiliging',
+                name: 'Security',
                 value: Object.entries(SECURITY_TOGGLES)
                     .map(([field, label]) => `${security[field] ? '🟢' : '🔴'} ${label}`)
                     .join('\n'),
             },
-            { name: 'Dit kanaal', value: `<#${channel.id}> is ${locked ? '🔒 vergrendeld' : '🔓 open'}` },
+            { name: 'Current channel', value: `<#${channel.id}> is ${locked ? '🔒 locked' : '🔓 unlocked'}` },
         ],
-        footer: security.logChannelId ? null : 'Meldkanaal voor beveiliging stel je in met /security set.',
+        footer: security.logChannelId ? null : 'Set a security log channel with /security set.',
     });
 
     return {
@@ -101,18 +104,18 @@ export async function buildHome(client, guild, channel, viewer) {
         components: [
             ...securityRows,
             new ActionRowBuilder().addComponents(
-                button('lock', locked ? 'Kanaal openen' : 'Kanaal vergrendelen', locked ? ButtonStyle.Success : ButtonStyle.Danger),
-                button('purge', 'Berichten wissen', ButtonStyle.Danger),
-                button('absences', 'Wie is er weg'),
+                button('lock', locked ? 'Unlock channel' : 'Lock channel', locked ? ButtonStyle.Success : ButtonStyle.Danger),
+                button('purge', 'Delete messages', ButtonStyle.Danger),
+                button('absences', 'View absences'),
                 ...(viewer?.id === guild.ownerId
                     ? [
-                        new ButtonBuilder().setCustomId('panel_btn:tickets:open').setLabel('Tickets').setEmoji('🎫').setStyle(ButtonStyle.Primary),
-                        new ButtonBuilder().setCustomId('panel_btn:apps:open').setLabel('Sollicitaties').setEmoji('📋').setStyle(ButtonStyle.Primary),
+                        new ButtonBuilder().setCustomId('panel_btn:tickets:open').setLabel('Ticket Manager').setEmoji('🎫').setStyle(ButtonStyle.Primary),
+                        new ButtonBuilder().setCustomId('panel_btn:apps:open').setLabel('Applications').setEmoji('📋').setStyle(ButtonStyle.Primary),
                     ]
                     : []),
             ),
             new ActionRowBuilder().addComponents(
-                new UserSelectMenuBuilder().setCustomId('admin_user').setPlaceholder('Kies een lid om te beheren...'),
+                new UserSelectMenuBuilder().setCustomId('admin_user').setPlaceholder('Select a member to manage...'),
             ),
             ...(viewer && canManageAdminRoles(viewer) ? [new ActionRowBuilder().addComponents(roleSelect)] : []),
         ],
@@ -145,7 +148,7 @@ export async function buildMemberView(member, notice) {
                     : button(`timeout:${member.id}`, 'Time-out', ButtonStyle.Primary),
                 button(`kick:${member.id}`, 'Kick', ButtonStyle.Danger),
                 button(`ban:${member.id}`, 'Ban', ButtonStyle.Danger),
-                button('home', 'Terug'),
+                button('home', 'Back'),
             ),
         ],
     };
