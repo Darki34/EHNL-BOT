@@ -9,7 +9,7 @@ import { claimTicket } from '../../services/ticket.js';
 export default {
     data: new SlashCommandBuilder()
         .setName("claim")
-        .setDescription("Claimt een open ticket en wijst het aan jou toe.")
+        .setDescription("Claim an open ticket and assign it to yourself.")
         .setDMPermission(false),
 
     async execute(interaction, guildConfig, client) {
@@ -20,11 +20,11 @@ export default {
 
         const permissionContext = await getTicketPermissionContext({ client, interaction });
         if (!permissionContext.ticketData) {
-            return await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'Dit commando werkt alleen in een ticketkanaal.' });
+            return await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'This command can only be used in a ticket channel.' });
         }
 
         if (!permissionContext.canManageTicket) {
-            return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'Alleen de eigenaar van de server kan tickets claimen.' });
+            return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'Only the server owner can claim tickets.' });
         }
 
         await claimTicket(interaction.channel, interaction.user);
@@ -32,8 +32,8 @@ export default {
         await InteractionHelper.safeEditReply(interaction, {
             embeds: [
                 successEmbed(
-                    "Ticket geclaimd!",
-                    "Je hebt dit ticket geclaimd.",
+                    "Ticket claimed!",
+                    "You have claimed this ticket.",
                 ),
             ],
         });
