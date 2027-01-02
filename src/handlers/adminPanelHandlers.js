@@ -22,6 +22,7 @@ const P = PermissionFlagsBits;
 const REQUIRED = {
     home: [P.ManageGuild, 'Manage Server'],
     status: [P.ManageGuild, 'Manage Server'],
+    serverinfo: [P.ManageGuild, 'Manage Server'],
     toggle: [P.ManageGuild, 'Server beheren'],
     absences: [P.ManageGuild, 'Server beheren'],
     applications: [P.ManageGuild, 'Server beheren'],
@@ -100,6 +101,29 @@ export const adminButton = {
     async execute(interaction, client, [action, target]) {
         return guarded(interaction, client, action, async () => {
             const { guild, channel } = interaction;
+
+            if (action === 'serverinfo') {
+                if (guild.ownerId !== interaction.user.id && !isBotOwner(interaction.user.id)) {
+                    return tell(interaction, 'Only the server owner or bot owner can view server information.');
+                }
+                await interaction.reply({
+                    embeds: [createEmbed({
+                        title: '🏠 Server Information',
+                        thumbnail: guild.iconURL(),
+                        fields: [
+                            { name: 'Server', value: guild.name, inline: true },
+                            { name: 'Server ID', value: guild.id, inline: true },
+                            { name: 'Owner', value: `<@${guild.ownerId}>`, inline: true },
+                            { name: 'Members', value: `${guild.memberCount}`, inline: true },
+                            { name: 'Channels', value: `${guild.channels.cache.size}`, inline: true },
+                            { name: 'Roles', value: `${guild.roles.cache.size}`, inline: true },
+                            { name: 'Created', value: `<t:${Math.floor(guild.createdTimestamp / 1000)}:F>`, inline: false },
+                        ],
+                    })],
+                    flags: MessageFlags.Ephemeral,
+                });
+                return;
+            }
 
             if (action === 'status') {
                 if (guild.ownerId !== interaction.user.id && !isBotOwner(interaction.user.id)) {
