@@ -6,7 +6,7 @@ import { InteractionHelper } from '../../utils/interactionHelper.js';
 export default {
     data: new SlashCommandBuilder()
     .setName("serverinfo")
-    .setDescription("Bekijk informatie over de server"),
+    .setDescription("View information about the server"),
 
   async execute(interaction) {
     const deferSuccess = await InteractionHelper.safeDefer(interaction);
@@ -27,21 +27,21 @@ export default {
     const embed = createEmbed({ title: `Serverinfo: ${guild.name}`, description: `Server-ID: ${guild.id}` })
       .setThumbnail(guild.iconURL({ size: 256 }))
       .addFields(
-        { name: "Eigenaar", value: owner.user.tag, inline: true },
-        { name: "Leden", value: `${guild.memberCount}`, inline: true },
+        { name: "Owner", value: owner.user.tag, inline: true },
+        { name: "Members", value: `${guild.memberCount}`, inline: true },
         {
-          name: "Kanalen",
+          name: "Channels",
           value: `${guild.channels.cache.size}`,
           inline: true,
         },
-        { name: "Rollen", value: `${guild.roles.cache.size}`, inline: true },
+        { name: "Roles", value: `${guild.roles.cache.size}`, inline: true },
         {
           name: "Boosts",
           value: `Level ${guild.premiumTier} (${guild.premiumSubscriptionCount})`,
           inline: true,
         },
         {
-          name: "Gemaakt op",
+          name: "Created",
           value: `<t:${createdTimestamp}:R>`,
           inline: true,
         },
