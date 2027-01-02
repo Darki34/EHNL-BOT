@@ -44,7 +44,7 @@ class WarningService {
 
     return {
       id: warning.id,
-      totalCount: warnings.length
+      totalCount: warnings.filter((entry) => entry && entry.status !== 'deleted').length
     };
   }
 
