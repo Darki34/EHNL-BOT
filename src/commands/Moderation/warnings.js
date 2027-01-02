@@ -40,7 +40,7 @@ export default {
             await InteractionHelper.safeEditReply(interaction, {
                 embeds: [
                     createEmbed({
-                        title: `Waarschuwingen: ${target.tag}`,
+                        title: `Warningen: ${target.tag}`,
                         description: "This user has no warnings.",
                     }).setColor(getColor('success')),
                 ],
@@ -49,8 +49,8 @@ export default {
         }
 
         const embed = createEmbed({
-            title: `Waarschuwingen: ${target.tag}`,
-            description: `Aantal waarschuwingen: **${totalWarns}**`,
+            title: `Warningen: ${target.tag}`,
+            description: `Aantal warningen: **${totalWarns}**`,
         }).setColor(getColor('warning'));
 
         const warningFields = validWarnings
@@ -81,10 +81,10 @@ export default {
             client,
             guild: interaction.guild,
             event: {
-                action: "Waarschuwingen bekeken",
+                action: "Warningen bekeken",
                 target: `${target.tag} (${target.id})`,
                 executor: `${interaction.user.tag} (${interaction.user.id})`,
-                reason: `${totalWarns} waarschuwingen bekeken`,
+                reason: `${totalWarns} warningen bekeken`,
                 metadata: {
                     userId: target.id,
                     moderatorId: interaction.user.id,
