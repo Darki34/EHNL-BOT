@@ -1,5 +1,6 @@
 // moderationService.js
 
+import { PermissionFlagsBits } from 'discord.js';
 import { logger } from '../../utils/logger.js';
 import { TitanBotError, ErrorTypes } from '../../utils/errorHandler.js';
 import { logModerationAction } from '../../utils/moderation.js';
@@ -147,12 +148,8 @@ export class ModerationService {
         );
       }
 
-      if (guild.ownerId !== moderator.id) {
-        throw new TitanBotError(
-          'Only the server owner can ban users',
-          ErrorTypes.PERMISSION,
-          'Alleen de eigenaar van de server kan gebruikers verbannen.'
-        );
+      if (!moderator.permissions?.has(PermissionFlagsBits.BanMembers) && guild.ownerId !== moderator.id) {
+        throw new TitanBotError('Missing Ban Members permission', ErrorTypes.PERMISSION, 'You need the **Ban Members** permission to ban users.');
       }
 
       let targetMember = null;
@@ -213,6 +210,9 @@ export class ModerationService {
         );
       }
 
+      if (!moderator.permissions?.has(PermissionFlagsBits.KickMembers) && guild.ownerId !== moderator.id) {
+        throw new TitanBotError('Missing Kick Members permission', ErrorTypes.PERMISSION, 'You need the **Kick Members** permission to kick users.');
+      }
       this.assertModerationHierarchy(moderator, member, 'kick');
 
       if (!member.kickable) {
@@ -271,6 +271,9 @@ export class ModerationService {
         );
       }
 
+      if (!moderator.permissions?.has(PermissionFlagsBits.ModerateMembers) && guild.ownerId !== moderator.id) {
+        throw new TitanBotError('Missing Moderate Members permission', ErrorTypes.PERMISSION, 'You need the **Moderate Members** permission to timeout users.');
+      }
       this.assertModerationHierarchy(moderator, member, 'timeout');
 
       if (!member.moderatable) {
@@ -332,6 +335,9 @@ export class ModerationService {
         );
       }
 
+      if (!moderator.permissions?.has(PermissionFlagsBits.ModerateMembers) && guild.ownerId !== moderator.id) {
+        throw new TitanBotError('Missing Moderate Members permission', ErrorTypes.PERMISSION, 'You need the **Moderate Members** permission to remove timeouts.');
+      }
       this.assertModerationHierarchy(moderator, member, 'de timeout verwijderen bij');
 
       if (!member.moderatable) {
@@ -395,6 +401,9 @@ export class ModerationService {
         );
       }
 
+      if (!moderator.permissions?.has(PermissionFlagsBits.BanMembers) && guild.ownerId !== moderator.id) {
+        throw new TitanBotError('Missing Ban Members permission', ErrorTypes.PERMISSION, 'You need the **Ban Members** permission to unban users.');
+      }
       const bans = await guild.bans.fetch();
       const banInfo = bans.get(user.id);
 
