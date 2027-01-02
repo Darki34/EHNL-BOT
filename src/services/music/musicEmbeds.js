@@ -1,4 +1,4 @@
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, escapeMarkdown } from 'discord.js';
 import { createEmbed } from '../../utils/embeds.js';
 import { getPaginationRow } from '../../utils/components.js';
 
@@ -7,6 +7,7 @@ const QUEUE_PAGE_SIZE = 10;
 export const MUSIC_BUTTON_IDS = {
     PAUSE: 'music_pause',
     RESUME: 'music_resume',
+    PREVIOUS: 'music_previous',
     SKIP: 'music_skip',
     STOP: 'music_stop',
     SHUFFLE: 'music_shuffle',
@@ -14,6 +15,7 @@ export const MUSIC_BUTTON_IDS = {
     VOL_DOWN: 'music_vol_down',
     VOL_UP: 'music_vol_up',
     QUEUE: 'music_queue',
+    AUTOPLAY: 'music_autoplay',
     QUEUE_FIRST: 'music_queue_first',
     QUEUE_PREV: 'music_queue_prev',
     QUEUE_NEXT: 'music_queue_next',
@@ -21,10 +23,10 @@ export const MUSIC_BUTTON_IDS = {
 };
 
 export function formatDuration(ms) {
-    if (!ms || Number.isNaN(ms)) {
+    if (ms === null || ms === undefined || !Number.isFinite(ms)) {
         return 'Live';
     }
-    const totalSeconds = Math.floor(ms / 1000);
+    const totalSeconds = Math.max(0, Math.floor(ms / 1000));
     const hours = Math.floor(totalSeconds / 3600);
     const minutes = Math.floor((totalSeconds % 3600) / 60);
     const seconds = totalSeconds % 60;
@@ -34,6 +36,18 @@ export function formatDuration(ms) {
     return `${minutes}:${String(seconds).padStart(2, '0')}`;
 }
 
+export function buildProgressBar(position, duration, width = 18) {
+    if (!Number.isFinite(duration) || duration <= 0) {
+        return '🔴 LIVE';
+    }
+
+    const barWidth = Number.isInteger(width) && width > 0 ? Math.min(width, 50) : 18;
+    const currentPosition = Number.isFinite(position) ? position : 0;
+    const progress = Math.min(1, Math.max(0, currentPosition / duration));
+    const marker = Math.min(barWidth - 1, Math.floor(progress * barWidth));
+    return `${'█'.repeat(marker)}|${'░'.repeat(barWidth - marker - 1)}`;
+}
+
 function getTrackArtwork(track) {
     return track?.info?.artworkUrl || track?.info?.thumbnail || null;
 }
@@ -41,37 +55,58 @@ function getTrackArtwork(track) {
 function getLoopLabel(loop) {
     switch (loop) {
         case 'track':
-            return 'Track';
+            return 'Nummer';
         case 'queue':
-            return 'Queue';
+            return 'Wachtrij';
         default:
             return 'Uit';
+    }
+}
+
+function formatTrackDuration(track) {
+    const duration = track?.info?.length;
+    return track?.info?.isStream || !Number.isFinite(duration) || duration <= 0
+        ? 'Live'
+        : formatDuration(duration);
+}
+
+function safeTrackUrl(value) {
+    try {
+        const url = new URL(value);
+        return ['http:', 'https:'].includes(url.protocol) ? url.toString() : null;
+    } catch {
+        return null;
     }
 }
 
 export function buildNowPlayingEmbed(track, player, guildData) {
     const requester = track?.info?.requester;
     const requesterLabel = requester
-        ? (requester.username || requester.tag || 'Onbekend')
+        ? (requester.id ? `<@${requester.id}>` : requester.username || requester.tag || 'Onbekend')
         : 'Onbekend';
 
-    const position = formatDuration(player?.position || 0);
-    const duration = formatDuration(track?.info?.length || 0);
+    const positionMs = player?.position ?? 0;
+    const durationMs = track?.info?.length;
+    const position = formatDuration(positionMs);
+    const duration = formatTrackDuration(track);
+    const progress = buildProgressBar(positionMs, durationMs);
+    const trackUrl = safeTrackUrl(track?.info?.uri);
 
     return createEmbed({
-        title: 'Speelt nu',
-        description: track?.info?.title || 'Onbekend nummer',
+        title: (track?.info?.title || 'Onbekend nummer').slice(0, 256),
+        description: `${progress}\n\`${position} / ${duration}\``,
         color: 'primary',
+        url: trackUrl,
         fields: [
-            { name: 'Artiest', value: track?.info?.author || 'Onbekend', inline: true },
+            { name: 'Artiest', value: (track?.info?.author || 'Onbekend').slice(0, 200), inline: true },
             { name: 'Aangevraagd door', value: requesterLabel, inline: true },
-            { name: 'Voortgang', value: `${position} / ${duration}`, inline: true },
             { name: 'Volume', value: `${guildData?.volume ?? 75}%`, inline: true },
             { name: 'Herhalen', value: getLoopLabel(guildData?.loop), inline: true },
-            { name: 'Wachtrij', value: `${player?.queue?.length || 0} track(s)`, inline: true },
+            { name: 'Autoplay', value: guildData?.autoplay ? 'Aan' : 'Uit', inline: true },
+            { name: 'Status', value: player?.paused ? 'Gepauzeerd' : 'Speelt', inline: true },
+            { name: 'Hierna', value: (player?.queue?.[0]?.info?.title || 'Geen volgend nummer').slice(0, 200), inline: true },
         ],
         thumbnail: getTrackArtwork(track),
-        footer: player?.paused ? 'Paused' : 'Playing',
     });
 }
 
@@ -84,25 +119,32 @@ export function buildQueueEmbed(queue, currentTrack, page = 0) {
 
     let description = '';
     if (currentTrack) {
-        description += `**Speelt nu**\n${currentTrack.info?.title || 'Onbekend'} — ${currentTrack.info?.author || 'Onbekend'}\n\n`;
+        description += `▶ **Nu** · ${(currentTrack.info?.title || 'Onbekend').slice(0, 150)} — ${formatTrackDuration(currentTrack)}\n\n`;
     }
 
     if (slice.length === 0) {
-        description += 'De wachtrij is leeg.';
+        description += 'De wachtrij is leeg. Voeg iets toe met `/music play`.';
     } else {
         description += slice
             .map((track, index) => {
                 const num = start + index + 1;
-                return `${num}. ${track.info?.title || 'Onbekend'} — ${track.info?.author || 'Onbekend'}`;
+                const title = (track.info?.title || 'Onbekend').slice(0, 100);
+                const author = (track.info?.author || 'Onbekend').slice(0, 50);
+                const duration = formatTrackDuration(track);
+                const requester = track.info?.requester?.id
+                    ? ` · <@${track.info.requester.id}>`
+                    : '';
+                const trackUrl = safeTrackUrl(track.info?.uri);
+                const link = trackUrl ? `[${escapeMarkdown(title)}](<${trackUrl}>)` : escapeMarkdown(title);
+                return `**${num}.** ${link} — ${author} · \`${duration}\`${requester}`;
             })
             .join('\n');
     }
 
     return createEmbed({
-        title: 'Wachtrij',
-        description: description.substring(0, 4096),
+        title: `🎵 Muziekwachtrij • ${safePage + 1}/${totalPages}`,
+        description: `**${totalTracks} nummer(s) in de wachtrij**\n${description}`.substring(0, 4096),
         color: 'info',
-        footer: `Pagina ${safePage + 1} van ${totalPages} • ${totalTracks} in de wachtrij`,
     });
 }
 
@@ -110,25 +152,24 @@ export function buildPlayerButtonRows(player, guildData) {
     const paused = player?.paused;
     const row1 = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
-            .setCustomId(MUSIC_BUTTON_IDS.PAUSE)
-            .setLabel('Pauze')
-            .setStyle(ButtonStyle.Primary)
-            .setEmoji('⏸️')
-            .setDisabled(Boolean(paused)),
+            .setCustomId(MUSIC_BUTTON_IDS.PREVIOUS)
+            .setLabel('Vorige')
+            .setStyle(ButtonStyle.Secondary)
+            .setEmoji('⏮️')
+            .setDisabled(!player?.previous),
         new ButtonBuilder()
-            .setCustomId(MUSIC_BUTTON_IDS.RESUME)
-            .setLabel('Hervatten')
-            .setStyle(ButtonStyle.Success)
-            .setEmoji('▶️')
-            .setDisabled(!paused),
+            .setCustomId(MUSIC_BUTTON_IDS.PAUSE)
+            .setLabel(paused ? 'Hervatten' : 'Pauzeren')
+            .setStyle(paused ? ButtonStyle.Success : ButtonStyle.Primary)
+            .setEmoji(paused ? '▶️' : '⏸️'),
         new ButtonBuilder()
             .setCustomId(MUSIC_BUTTON_IDS.SKIP)
-            .setLabel('Overslaan')
+            .setLabel('Volgende')
             .setStyle(ButtonStyle.Secondary)
             .setEmoji('⏭️'),
         new ButtonBuilder()
             .setCustomId(MUSIC_BUTTON_IDS.STOP)
-            .setLabel('Stop')
+            .setLabel('Stoppen')
             .setStyle(ButtonStyle.Danger)
             .setEmoji('⏹️'),
         new ButtonBuilder()
@@ -141,7 +182,7 @@ export function buildPlayerButtonRows(player, guildData) {
     const row2 = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
             .setCustomId(MUSIC_BUTTON_IDS.LOOP)
-            .setLabel('Herhalen')
+            .setLabel(`Herhaal: ${getLoopLabel(guildData?.loop)}`)
             .setStyle(guildData?.loop !== 'none' ? ButtonStyle.Success : ButtonStyle.Secondary)
             .setEmoji('🔁'),
         new ButtonBuilder()
@@ -159,6 +200,11 @@ export function buildPlayerButtonRows(player, guildData) {
             .setLabel('Wachtrij')
             .setStyle(ButtonStyle.Secondary)
             .setEmoji('📋'),
+        new ButtonBuilder()
+            .setCustomId(MUSIC_BUTTON_IDS.AUTOPLAY)
+            .setLabel(`Autoplay: ${guildData?.autoplay ? 'aan' : 'uit'}`)
+            .setStyle(guildData?.autoplay ? ButtonStyle.Success : ButtonStyle.Secondary)
+            .setEmoji('✨'),
     );
 
     return [row1, row2];

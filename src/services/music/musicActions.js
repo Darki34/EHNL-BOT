@@ -10,6 +10,7 @@ import {
     buildNowPlayingEmbed,
     buildQueueEmbed,
     buildQueuePaginationRow,
+    buildPlayerButtonRows,
     getQueuePageSize,
 } from './musicEmbeds.js';
 import { refreshPlayerMessage } from './playerHandler.js';
@@ -234,7 +235,7 @@ export async function playQuery(client, interaction, query) {
         return {
             embed: successEmbed(
                 'Afspeellijst toegevoegd',
-                `**${playlistInfo?.name || 'Playlist'}**\nAdded ${added} of ${tracks.length} track(s).${skipped ? ` Skipped ${skipped} duplicate(s).` : ''}`,
+                `**${playlistInfo?.name || 'Afspeellijst'}**\n${added} van ${tracks.length} nummer(s) toegevoegd.${skipped ? ` ${skipped} dubbele nummers overgeslagen.` : ''}`,
             ),
         };
     }
@@ -295,6 +296,27 @@ export async function skipTrack(client, interaction) {
     }
     player.stop();
     return successEmbed('Overgeslagen', `**${title}** overgeslagen.`);
+}
+
+export async function playPreviousTrack(client, interaction) {
+    const player = getPlayer(client, interaction.guild.id);
+    if (!player?.current) {
+        throw new TitanBotError('No player', ErrorTypes.USER_INPUT, 'Er speelt nu niets.');
+    }
+    assertCanControl(interaction.member, player);
+
+    const previousTrack = player.previous;
+    if (!previousTrack) {
+        throw new TitanBotError('No previous track', ErrorTypes.USER_INPUT, 'Er is nog geen vorig nummer om terug te gaan.');
+    }
+
+    player.queue.unshift(previousTrack);
+    if (player.loop === 'track') {
+        player.setLoop('none');
+    }
+    player.stop();
+
+    return successEmbed('Vorig nummer', `**${previousTrack.info?.title || 'Onbekend nummer'}** wordt opnieuw afgespeeld.`);
 }
 
 export async function stopPlayback(client, interaction) {
@@ -403,6 +425,24 @@ export async function setLoopMode(client, interaction, mode) {
     const labels = { none: 'Uit', track: 'Nummer', queue: 'Wachtrij' };
     await refreshPlayerMessage(client, interaction.guild.id);
     return successEmbed('Herhalen bijgewerkt', `Herhaalmodus ingesteld op **${labels[mode] || mode}**.`);
+}
+
+export async function setAutoplay(client, interaction, enabled) {
+    const player = getPlayer(client, interaction.guild.id);
+    if (!player) {
+        throw new TitanBotError('No player', ErrorTypes.USER_INPUT, 'Er is geen actieve muziekspeler.');
+    }
+    assertCanControl(interaction.member, player);
+
+    const guildData = getGuildMusicData(interaction.guild.id);
+    guildData.autoplay = enabled;
+    await refreshPlayerMessage(client, interaction.guild.id);
+    return successEmbed(
+        'Automatisch afspelen',
+        enabled
+            ? 'Als de wachtrij leeg is, zoekt de bot automatisch een vergelijkbaar nummer.'
+            : 'Automatisch afspelen staat uit.',
+    );
 }
 
 export async function toggleLoop(client, interaction) {
@@ -542,7 +582,10 @@ export function buildQueueReply(client, guildId, page = 0) {
 
     return {
         embeds: [buildQueueEmbed(player.queue, player.current, safePage)],
-        components: totalPages > 1 ? [buildQueuePaginationRow(safePage, totalPages)] : [],
+        components: [
+            ...(totalPages > 1 ? [buildQueuePaginationRow(safePage, totalPages)] : []),
+            ...(player.current ? buildPlayerButtonRows(player, getGuildMusicData(guildId)) : []),
+        ],
         page: safePage,
         totalPages,
     };

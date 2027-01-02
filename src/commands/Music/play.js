@@ -9,7 +9,9 @@ export default {
         .setName('play')
         .setDescription('Speel een nummer of zet het in de wachtrij')
         .addStringOption((opt) =>
-            opt.setName('query').setDescription('Naam of URL van het nummer').setRequired(true),
+            opt.setName('query').setDescription('Naam of URL van het nummer').setRequired(true)
+                .setNameLocalizations({ nl: 'zoekopdracht' })
+                .setDescriptionLocalizations({ nl: 'Een nummernaam of URL.' }),
         ),
 
     async execute(interaction, config, client) {
@@ -18,7 +20,9 @@ export default {
             return;
         }
 
-        const result = await playQuery(client, interaction, interaction.options.getString('query'));
+        const option = interaction.options.get('query') ?? interaction.options.get('zoekopdracht');
+        const query = option && typeof option === 'object' && 'value' in option ? option.value : option;
+        const result = await playQuery(client, interaction, query);
         await replyMusicSuccess(interaction, result.embed);
     },
 };

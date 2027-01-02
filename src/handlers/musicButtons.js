@@ -6,6 +6,8 @@ import {
     getPlayer,
     buildQueueReply,
     destroyPlayerSession,
+    playPreviousTrack,
+    setAutoplay,
     setLoopMode,
     applyPause,
     applyResume,
@@ -94,10 +96,17 @@ async function handleMusicButton(interaction, client) {
     try {
         switch (customId) {
             case MUSIC_BUTTON_IDS.PAUSE:
-                await applyPause(client, interaction.guild.id);
+                if (player.paused) {
+                    await applyResume(client, interaction.guild.id);
+                } else {
+                    await applyPause(client, interaction.guild.id);
+                }
                 break;
             case MUSIC_BUTTON_IDS.RESUME:
                 await applyResume(client, interaction.guild.id);
+                break;
+            case MUSIC_BUTTON_IDS.PREVIOUS:
+                await playPreviousTrack(client, interaction);
                 break;
             case MUSIC_BUTTON_IDS.SKIP:
                 // Under track-loop, stop() would replay the same track. Clear it so the
@@ -132,6 +141,9 @@ async function handleMusicButton(interaction, client) {
                 guildData.volume = Math.min(100, guildData.volume + 10);
                 player.setVolume(guildData.volume);
                 await refreshPlayerMessage(client, interaction.guild.id);
+                break;
+            case MUSIC_BUTTON_IDS.AUTOPLAY:
+                await setAutoplay(client, interaction, !guildData.autoplay);
                 break;
             default:
                 break;

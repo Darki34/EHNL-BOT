@@ -108,6 +108,24 @@ export const commandAliases = {
 };
 
 export const subcommandAliases = {
+    'afspelen': 'play',
+    'wachtrij': 'queue',
+    'nuafspelend': 'nowplaying',
+    'verbinden': 'join',
+    'pauzeren': 'pause',
+    'hervatten': 'resume',
+    'overslaan': 'skip',
+    'vorige': 'previous',
+    'stoppen': 'stop',
+    'schudden': 'shuffle',
+    'herhalen': 'loop',
+    'spoelen': 'seek',
+    'verwijderen': 'remove',
+    'verplaatsen': 'move',
+    'wissen': 'clear',
+    'verlaten': 'leave',
+    'automatisch': 'autoplay',
+
     'l': 'list',
     'ls': 'list',
     's': 'set',

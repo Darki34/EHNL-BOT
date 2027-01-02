@@ -9,12 +9,16 @@ export default {
         .setName('queue')
         .setDescription('Toon de muziekwachtrij')
         .addIntegerOption((opt) =>
-            opt.setName('page').setDescription('Paginanummer').setMinValue(1),
+            opt.setName('page').setDescription('Paginanummer').setMinValue(1)
+                .setNameLocalizations({ nl: 'pagina' })
+                .setDescriptionLocalizations({ nl: 'Paginanummer.' }),
         ),
 
     async execute(interaction, config, client) {
         await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });
-        const page = (interaction.options.getInteger('page') || 1) - 1;
+        const option = interaction.options.get('page') ?? interaction.options.get('pagina');
+        const pageValue = option && typeof option === 'object' && 'value' in option ? option.value : option;
+        const page = (Number(pageValue) || 1) - 1;
         const payload = buildQueueReply(client, interaction.guild.id, page);
         await InteractionHelper.safeEditReply(interaction, {
             embeds: payload.embeds,
