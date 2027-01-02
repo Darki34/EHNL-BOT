@@ -6,7 +6,7 @@ import { logTicketFeedback } from '../../../utils/ticket/ticketLogging.js';
 
 const STAR_LABELS = {
     '1': '⭐ 1 — Poor',
-    '2': '⭐ 2 — Onder gemiddeld',
+    '2': '⭐ 2 — Below average',
     '3': '⭐ 3 — Average',
     '4': '⭐ 4 — Good',
     '5': '⭐ 5 — Excellent',
@@ -23,8 +23,8 @@ export default {
             await interaction.update({
                 embeds: [
                     new EmbedBuilder()
-                        .setTitle('⚠️ Ongeldige feedbacklink')
-                        .setDescription('Deze feedbacklink lijkt niet te kloppen.')
+                        .setTitle('⚠️ Invalid feedback link')
+                        .setDescription('This feedback link appears to be invalid.')
                         .setColor(getColor('error')),
                 ],
                 components: [],
@@ -43,8 +43,8 @@ export default {
             await interaction.update({
                 embeds: [
                     new EmbedBuilder()
-                        .setTitle('⚠️ Ticket niet gevonden')
-                        .setDescription('Kon het ticket bij deze enquête niet vinden.')
+                        .setTitle('⚠️ Ticket not found')
+                        .setDescription('Could not find the ticket associated with this survey.')
                         .setColor(getColor('error')),
                 ],
                 components: [],
@@ -56,8 +56,8 @@ export default {
             await interaction.reply({
                 embeds: [
                     new EmbedBuilder()
-                        .setTitle('❌ Niet toegestaan')
-                        .setDescription('Alleen de maker van het ticket kan feedback geven.')
+                        .setTitle('❌ Not allowed')
+                        .setDescription('Only the ticket creator can submit feedback.')
                         .setColor(getColor('error')),
                 ],
                 ephemeral: true,
@@ -69,8 +69,8 @@ export default {
             await interaction.update({
                 embeds: [
                     new EmbedBuilder()
-                        .setTitle('✅ Al verstuurd')
-                        .setDescription(`Je hebt dit ticket al beoordeeld met **${STAR_LABELS[String(ticketData.feedback.rating)]}**.\nBedankt voor je feedback!`)
+                        .setTitle('✅ Already submitted')
+                        .setDescription(`You have already rated this ticket with **${STAR_LABELS[String(ticketData.feedback.rating)]}**.\nThank you for your feedback!`)
                         .setColor(getColor('success')),
                 ],
                 components: [],
@@ -105,10 +105,10 @@ export default {
         }
 
         const thankYouEmbed = new EmbedBuilder()
-            .setTitle('✅ Bedankt voor je feedback!')
-            .setDescription(`Je beoordeelde de hulp met **${ratingLabel}**.\n\nJe feedback is opgeslagen en helpt ons verbeteren!`)
+            .setTitle('✅ Thank you for your feedback!')
+            .setDescription(`You rated the support as **${ratingLabel}**.\n\nYour feedback has been saved and helps us improve!`)
             .setColor(getColor('success'))
-            .setFooter({ text: 'Bedankt voor het gebruiken van ons supportsysteem.' })
+            .setFooter({ text: 'Thank you for using our support system.' })
             .setTimestamp();
 
         await interaction.update({
