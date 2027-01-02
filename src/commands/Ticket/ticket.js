@@ -59,7 +59,7 @@ export default {
                 .addIntegerOption((option) =>
                     option
                         .setName("max_tickets_per_user")
-                        .setDescription("Maximaal aantal tickets per gebruiker (standaard: 3)")
+                        .setDescription("Maximum tickets per user (standaard: 3)")
                         .setMinValue(1)
                         .setMaxValue(10)
                         .setRequired(false),
@@ -67,14 +67,14 @@ export default {
                 .addBooleanOption((option) =>
                     option
                         .setName("dm_on_close")
-                        .setDescription("Stuur een privébericht als een ticket wordt gesloten (standaard: true)")
+                        .setDescription("Send a direct message when a ticket is closed (standaard: true)")
                         .setRequired(false),
                 ),
         )
         .addSubcommand((subcommand) =>
             subcommand
                 .setName("dashboard")
-                .setDescription("Open het dashboard voor het ticketsysteem"),
+                .setDescription("Open the ticket system dashboard"),
         ),
     category: "ticket",
 
@@ -90,7 +90,7 @@ export default {
                 guildId: interaction.guildId,
                 commandName: 'ticket'
             });
-            return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'Alleen de eigenaar van de server kan de tickets beheren.' });
+            return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'Only the server owner can manage tickets.' });
         }
 
         const subcommand = interaction.options.getSubcommand();
@@ -102,14 +102,14 @@ export default {
         if (subcommand === "setup") {
             const existingConfig = await getGuildConfig(client, interaction.guildId);
             if (existingConfig?.ticketPanelChannelId) {
-                return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: `Deze server heeft al een ticketsysteem (paneel in <#${existingConfig.ticketPanelChannelId}>).\n\nPer server kan er maar één. Gebruik \`/ticket dashboard\` om het aan te passen, of kies daar **Systeem verwijderen** om opnieuw te beginnen.` });
+                return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: `This server already has a ticket system (paneel in <#${existingConfig.ticketPanelChannelId}>).\n\nPer server kan er maar één. Use \`/ticket dashboard\` om het aan te passen, of kies daar **Delete system** om opnieuw te beginnen.` });
             }
 
             const panelChannel =
                 interaction.options.getChannel("panel_channel");
             const categoryChannel = interaction.options.getChannel("category");
             const closedCategoryChannel = interaction.options.getChannel("closed_category");
-const panelMessage = interaction.options.getString("panel_message") || "Klik op de knop hieronder om een supportticket te maken.";
+const panelMessage = interaction.options.getString("panel_message") || "Click the button below to create a support ticket.";
             const maxTicketsPerUser = interaction.options.getInteger("max_tickets_per_user") || 3;
 const dmOnClose = interaction.options.getBoolean("dm_on_close") !== false;
 
@@ -140,24 +140,24 @@ const dmOnClose = interaction.options.getBoolean("dm_on_close") !== false;
                     });
                 }
 
-                let successMessage = `Het ticketpaneel is naar ${panelChannel} gestuurd.`;
+                let successMessage = `The ticket panel was sent to ${panelChannel} gestuurd.`;
                 
                 if (categoryChannel) {
-                    successMessage += `Nieuwe tickets komen in de categorie **${categoryChannel.name}**.`;
+                    successMessage += `New tickets will be created in the category **${categoryChannel.name}**.`;
                 } else {
-                    successMessage += 'Nieuwe tickets komen in een nieuwe categorie "Tickets".';
+                    successMessage += 'New tickets will be created in a new category "Tickets".';
                 }
                 
                 if (closedCategoryChannel) {
-                    successMessage += `Gesloten tickets gaan naar **${closedCategoryChannel.name}**.`;
+                    successMessage += `Closed tickets will be moved to **${closedCategoryChannel.name}**.`;
                 }
                 
-                successMessage += `\n\n**Max. tickets per gebruiker:** ${maxTicketsPerUser}\n**Privébericht bij sluiten:** ${dmOnClose ? 'Aan' : 'Uit'}`;
+                successMessage += `\n\n**Max. tickets per user:** ${maxTicketsPerUser}\n**Direct message on close:** ${dmOnClose ? 'On' : 'Off'}`;
 
                 await InteractionHelper.safeEditReply(interaction, {
                     embeds: [
                         successEmbed(
-                            "Ticketpaneel ingesteld",
+                            "Ticket panel configured",
                             successMessage,
                         ),
                     ],
@@ -190,24 +190,24 @@ const dmOnClose = interaction.options.getBoolean("dm_on_close") !== false;
                             name: "Ticketcategorie",
                             value: categoryChannel
                                 ? categoryChannel.toString()
-                                : "Niet opgegeven.",
+                                : "Not specified.",
                             inline: true,
                         },
                         {
                             name: "Categorie gesloten",
                             value: closedCategoryChannel
                                 ? closedCategoryChannel.toString()
-                                : "Niet opgegeven.",
+                                : "Not specified.",
                             inline: true,
                         },
                         {
-                            name: "Max. tickets per gebruiker",
+                            name: "Max. tickets per user",
                             value: maxTicketsPerUser.toString(),
                             inline: true,
                         },
                         {
-                            name: "Privébericht bij sluiten",
-                            value: dmOnClose ? 'Aan' : 'Uit',
+                            name: "Direct message on close",
+                            value: dmOnClose ? 'On' : 'Off',
                             inline: true,
                         },
                         {
@@ -226,7 +226,7 @@ const dmOnClose = interaction.options.getBoolean("dm_on_close") !== false;
                     commandName: 'ticket_setup'
                 });
                 if (interaction.deferred || interaction.replied) {
-                    await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Kon het paneel niet sturen of de instellingen niet opslaan. Controleer de rechten van de bot en de databaseverbinding.' }).catch(err => {
+                    await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Could not send the panel or save the settings. Check the bot's permissions and database connection.' }).catch(err => {
                         logger.error('Failed to send error reply', {
                             error: err.message,
                             guildId: interaction.guildId
