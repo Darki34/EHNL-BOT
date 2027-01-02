@@ -23,7 +23,7 @@ export const botConfig = {
     // 5 = Competing
     activities: [
       {
-        name: "Eigen status", // required by Discord API, not shown in the client
+        name: "Custom status", // required by Discord API, not shown in the client
         state: "ALL IN ONE BOT", // this is what people actually see
         type: 4,               // Custom
       },
@@ -61,9 +61,9 @@ export const botConfig = {
   applications: {
     // Default questions shown when someone fills out an application.
     defaultQuestions: [
-      { question: "Hoe heet je?", required: true },
-      { question: "Hoe oud ben je?", required: true },
-      { question: "Waarom wil je erbij komen?", required: true },
+      { question: "What is your name?", required: true },
+      { question: "How old are you?", required: true },
+      { question: "Why would you like to join?", required: true },
     ],
 
     // Embed colors by application status.
@@ -224,27 +224,27 @@ export const botConfig = {
       none: {
         emoji: "⚪",
         color: "#95A5A6",
-        label: "Geen",
+        label: "None",
       },
       low: {
         emoji: "🟢",
         color: "#2ECC71",
-        label: "Laag",
+        label: "Low",
       },
       medium: {
         emoji: "🟡",
         color: "#F1C40F",
-        label: "Gemiddeld",
+        label: "Medium",
       },
       high: {
         emoji: "🔴",
         color: "#E74C3C",
-        label: "Hoog",
+        label: "High",
       },
       urgent: {
         emoji: "🚨",
         color: "#E91E63",
-        label: "Dringend",
+        label: "Urgent",
       },
     },
 
@@ -302,7 +302,7 @@ export const botConfig = {
   // =========================
   verification: {
     // Message shown when posting the verification panel.
-    defaultMessage: "Klik op de knop hieronder om je te verifiëren en toegang tot de server te krijgen!",
+    defaultMessage: "Click the button below to verify and gain access to the server!",
 
     // Text on the verification button.
     defaultButtonText: "Verify",
@@ -332,7 +332,7 @@ export const botConfig = {
 
       // Human-readable descriptions for each criteria mode.
       criteria: {
-        account_age: "Account moet ouder zijn dan het opgegeven aantal dagen",
+        account_age: "Account must be older than the specified number of days",
         server_size: "Alle gebruikers als de server minder dan 1000 leden heeft",
         none: "Alle gebruikers direct"
       }
