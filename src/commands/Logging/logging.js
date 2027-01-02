@@ -9,7 +9,7 @@ import { replyUserError, ErrorTypes } from '../../utils/errorHandler.js';
 export default {
     data: new SlashCommandBuilder()
         .setName('logging')
-        .setDescription('Beheer serverlogging: kanalen, filters en categorieën.')
+        .setDescription('Manage server logging: channels, filters, and categories.')
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
         .setDMPermission(false)
         .addSubcommand((subcommand) =>
@@ -24,7 +24,7 @@ export default {
                 .addStringOption((option) =>
                     option
                         .setName('destination')
-                        .setDescription('Welk logdoel je wilt instellen.')
+                        .setDescription('Which log destination you want to configure.')
                         .setRequired(true)
                         .addChoices(
                             { name: 'Audit (moderatie, berichten, leden…)', value: 'audit' },
@@ -59,7 +59,7 @@ export default {
                 return await channel.execute(interaction, config, client);
             }
 
-            await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'Dit subcommando wordt niet herkend.' });
+            await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'This subcommand is not recognized.' });
         } catch (error) {
             logger.error('logging command error:', error);
             await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Er ging onverwacht iets mis.' }).catch(() => {});
