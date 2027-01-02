@@ -7,11 +7,11 @@ import { InteractionHelper } from '../../utils/interactionHelper.js';
 export default {
   data: new SlashCommandBuilder()
     .setName('rank')
-    .setDescription("Bekijk je rank en level, of die van een ander")
+    .setDescription("View your rank and level, or someone else's")
     .addUserOption((option) =>
       option
         .setName('user')
-        .setDescription('De gebruiker van wie je de rank wilt zien')
+        .setDescription('The user whose rank you want to view')
         .setRequired(false)
     )
     .setDMPermission(false),
@@ -26,7 +26,7 @@ export default {
         embeds: [
           new EmbedBuilder()
             .setColor('#f1c40f')
-            .setDescription('Het levelsysteem staat uit in deze server.')
+            .setDescription('The leveling system is disabled in this server.')
         ],
         flags: MessageFlags.Ephemeral
       });
@@ -42,7 +42,7 @@ export default {
       throw new TitanBotError(
         `User ${targetUser.id} not found in guild`,
         ErrorTypes.USER_INPUT,
-        'Kon die gebruiker niet vinden in deze server.'
+        'Could not find that user in this server.'
       );
     }
 
