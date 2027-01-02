@@ -98,7 +98,7 @@ export async function createTicket(guild, member, categoryId, reason = 'No reaso
     if (currentTicketCount >= maxTicketsPerUser) {
       ticketUserError(
         `Max open tickets reached for ${member.id}`,
-        `Je hebt het maximale aantal open tickets bereikt (${maxTicketsPerUser}). Sluit eerst je bestaande tickets voor je een nieuw maakt.`,
+        `You have reached the maximum number of open tickets (${maxTicketsPerUser}). Close an existing ticket before creating a new one.`,
         ErrorTypes.VALIDATION,
         { guildId: guild.id, userId: member.id, operation: 'createTicket' }
       );
@@ -295,7 +295,7 @@ export async function closeTicket(channel, closer, reason = 'No reason provided'
             title: '🎫 Your ticket has been closed',
             description: `Your ticket **${channel.name}** has been closed.\n\n**Reason:** ${reason}\n**Closed by:** ${closer.tag}\n**Closed at:** <t:${Math.floor(Date.now() / 1000)}:F>\n\nThank you for using our support system! If you have any other questions, feel free to open a new ticket.`,
             color: '#e74c3c',
-            footer: { text: `Ticket-ID: ${ticketData.id}` }
+            footer: { text: `Ticket ID: ${ticketData.id}` }
           });
 
           await ticketCreator.send({ embeds: [dmEmbed] });
@@ -305,7 +305,7 @@ export async function closeTicket(channel, closer, reason = 'No reason provided'
               title: '⭐ How was the support?',
               description: `We would love to hear how your experience with **${channel.name}** went.\nChoose a rating below; it only takes a moment!`,
               color: '#F1C40F',
-              footer: { text: 'Met je feedback kunnen we verbeteren.' },
+              footer: { text: 'Your feedback helps us improve.' },
             });
 
             const base = `ticket_feedback:${channel.guild.id}:${channel.id}`;
@@ -319,7 +319,7 @@ export async function closeTicket(channel, closer, reason = 'No reason provided'
             const declineRow = new ActionRowBuilder().addComponents(
               new ButtonBuilder()
                 .setCustomId(`ticket_feedback_comment:${channel.guild.id}:${channel.id}`)
-                .setLabel('✍️ Opmerking toevoegen')
+                .setLabel('✍️ Add a comment')
                 .setStyle(ButtonStyle.Secondary),
               new ButtonBuilder()
                 .setCustomId(`ticket_feedback_decline:${channel.guild.id}:${channel.id}`)
@@ -373,7 +373,7 @@ export async function closeTicket(channel, closer, reason = 'No reason provided'
       const statusField = embed.fields?.find(f => f.name === 'Status');
       
       if (statusField) {
-        statusField.value = '🔴 Gesloten';
+        statusField.value = '🔴 Closed';
       }
       
       const updatedEmbed = createEmbed({
@@ -391,10 +391,10 @@ components: []
     }
     
     const closeEmbed = createEmbed({
-      title: 'Ticket gesloten',
+      title: 'Ticket closed',
       description: `This ticket was closed by ${closer}.\n**Reason:** ${reason}${dmOnClose ? '\n\n📩 The ticket creator has received a DM.' : ''}`,
       color: '#e74c3c',
-      footer: { text: `Ticket-ID: ${ticketData.id}` }
+      footer: { text: `Ticket ID: ${ticketData.id}` }
     });
     
     const controlRow = new ActionRowBuilder().addComponents(
@@ -433,7 +433,7 @@ components: []
     return ticketData;
     
   } catch (error) {
-    rethrowTicketError(error, 'closeTicket', 'Ticket sluiten mislukt. Probeer het zo opnieuw.', { guildId: channel?.guild?.id, channelId: channel?.id, closerId: closer?.id });
+    rethrowTicketError(error, 'closeTicket', 'Failed to close the ticket. Please try again.', { guildId: channel?.guild?.id, channelId: channel?.id, closerId: closer?.id });
   }
 }
 
@@ -443,8 +443,8 @@ export async function claimTicket(channel, claimer) {
     
     if (ticketData.claimedBy) {
       ticketUserError(
-        'Ticket al geclaimd',
-        `Dit ticket is al geclaimd door <@${ticketData.claimedBy}>`,
+        'Ticket already claimed',
+        `This ticket has already been claimed by <@${ticketData.claimedBy}>`,
         ErrorTypes.VALIDATION,
         { channelId: channel.id, claimedBy: ticketData.claimedBy, operation: 'claimTicket' }
       );
@@ -510,7 +510,7 @@ export async function claimTicket(channel, claimer) {
     return ticketData;
     
   } catch (error) {
-    rethrowTicketError(error, 'claimTicket', 'Ticket claimen mislukt. Probeer het zo opnieuw.', { guildId: channel?.guild?.id, channelId: channel?.id, claimerId: claimer?.id });
+    rethrowTicketError(error, 'claimTicket', 'Failed to claim the ticket. Please try again.', { guildId: channel?.guild?.id, channelId: channel?.id, claimerId: claimer?.id });
   }
 }
 
@@ -520,8 +520,8 @@ export async function reopenTicket(channel, reopener) {
     
     if (ticketData.status !== 'closed') {
       ticketUserError(
-        'Ticket niet gesloten',
-        'Dit ticket is nu niet gesloten.',
+        'Ticket is not closed',
+        'This ticket is not currently closed.',
         ErrorTypes.VALIDATION,
         { channelId: channel.id, operation: 'reopenTicket' }
       );
@@ -599,7 +599,7 @@ export async function reopenTicket(channel, reopener) {
 
     const closeStatusMessage = messages.find(m =>
       m.embeds.length > 0 &&
-      ['Ticket Closed', 'Ticket gesloten'].includes(m.embeds[0].title) &&
+      ['Ticket Closed', 'Ticket closed'].includes(m.embeds[0].title) &&
       m.components.length > 0 &&
       m.components[0].components.some(c => c.customId === 'ticket_reopen')
     );
@@ -613,7 +613,7 @@ export async function reopenTicket(channel, reopener) {
     return { ticketData, movedToOpenCategory, openCategoryMoveFailed };
     
   } catch (error) {
-    rethrowTicketError(error, 'reopenTicket', 'Reopen ticket mislukt. Probeer het zo opnieuw.', { guildId: channel?.guild?.id, channelId: channel?.id, reopenerId: reopener?.id });
+    rethrowTicketError(error, 'reopenTicket', 'Failed to reopen the ticket. Please try again.', { guildId: channel?.guild?.id, channelId: channel?.id, reopenerId: reopener?.id });
   }
 }
 
@@ -720,7 +720,7 @@ export async function deleteTicket(channel, deleter) {
       title: 'Ticket deleted',
       description: `🗑️ This ticket will be permanently deleted in ${TICKET_DELETE_DELAY_SECONDS} seconds.`,
       color: '#e74c3c',
-      footer: { text: `Ticket-ID: ${ticketData.id}` }
+      footer: { text: `Ticket ID: ${ticketData.id}` }
     });
     
     await channel.send({ embeds: [deleteEmbed] });
@@ -801,7 +801,7 @@ export async function deleteTicket(channel, deleter) {
                     formatLogLine('Generated', `<t:${Math.floor(Date.now() / 1000)}:F>`),
                   ].join('\n'),
                   footer: deleter?.username
-                    ? { text: `Verwijderd door ${deleter.username}`, iconURL: deleter.displayAvatarURL?.() }
+                    ? { text: `Deleted by ${deleter.username}`, iconURL: deleter.displayAvatarURL?.() }
                     : undefined,
                   timestamp: true,
                 });
@@ -828,7 +828,7 @@ export async function deleteTicket(channel, deleter) {
         }
 
         try {
-          await channel.delete('Ticket definitief verwijderd');
+          await channel.delete('Ticket permanently deleted');
           logger.info('✅ Channel deleted', {
             channelId: channel.id,
             channelName: channel.name,
@@ -859,7 +859,7 @@ export async function deleteTicket(channel, deleter) {
     return ticketData;
     
   } catch (error) {
-    rethrowTicketError(error, 'deleteTicket', 'Delete ticket mislukt. Probeer het zo opnieuw.', { guildId: channel?.guild?.id, channelId: channel?.id, deleterId: deleter?.id });
+    rethrowTicketError(error, 'deleteTicket', 'Failed to delete the ticket. Please try again.', { guildId: channel?.guild?.id, channelId: channel?.id, deleterId: deleter?.id });
   }
 }
 
@@ -869,8 +869,8 @@ export async function unclaimTicket(channel, unclaimer) {
     
     if (!ticketData.claimedBy) {
       ticketUserError(
-        'Ticket niet geclaimd',
-        'Dit ticket is nu niet geclaimd.',
+        'Ticket is not claimed',
+        'This ticket is not currently claimed.',
         ErrorTypes.VALIDATION,
         { channelId: channel.id, operation: 'unclaimTicket' }
       );
@@ -878,8 +878,8 @@ export async function unclaimTicket(channel, unclaimer) {
     
     if (ticketData.claimedBy !== unclaimer.id && !unclaimer.permissions.has(PermissionFlagsBits.ManageChannels)) {
       ticketUserError(
-        'Kan ticket niet vrijgeven',
-        'Je kunt alleen je eigen tickets vrijgeven, of je hebt Kanalen beheren nodig.',
+        'Cannot unclaim ticket',
+        'You can only unclaim your own tickets, or you need Manage Channels permission.',
         ErrorTypes.PERMISSION,
         { channelId: channel.id, operation: 'unclaimTicket' }
       );
