@@ -48,32 +48,32 @@ async function ensureManageGuild(interaction) {
 export default {
   data: new SlashCommandBuilder()
     .setName('commands')
-    .setDescription('Zet commando\'s en categorieën aan of uit voor deze server')
+    .setDescription('Enable or disable commands and categories for this server')
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .setDMPermission(false)
     .addSubcommand((subcommand) =>
       subcommand
         .setName('dashboard')
-        .setDescription('Open het dashboard voor commandotoegang'),
+        .setDescription('Open the command access dashboard'),
     )
     .addSubcommand((subcommand) =>
       subcommand
         .setName('disable')
-        .setDescription('Zet een commando of hele categorie uit')
+        .setDescription('Disable a command or an entire category')
         .addStringOption((option) =>
           option
             .setName('scope')
-            .setDescription('Zet één commando of een hele categorie uit')
+            .setDescription('Disable a single command or an entire category')
             .setRequired(true)
             .addChoices(
-              { name: 'Categorie', value: 'category' },
-              { name: 'Commando', value: 'command' },
+              { name: 'Category', value: 'category' },
+              { name: 'Command', value: 'command' },
             ),
         )
         .addStringOption((option) =>
           option
             .setName('target')
-            .setDescription('Naam van de categorie of het commando')
+            .setDescription('Category or command name')
             .setRequired(true)
             .setAutocomplete(true),
         ),
@@ -81,21 +81,21 @@ export default {
     .addSubcommand((subcommand) =>
       subcommand
         .setName('enable')
-        .setDescription('Zet een commando of hele categorie aan')
+        .setDescription('Enable a command or an entire category')
         .addStringOption((option) =>
           option
             .setName('scope')
-            .setDescription('Zet één commando of een hele categorie aan')
+            .setDescription('Enable a single command or an entire category')
             .setRequired(true)
             .addChoices(
-              { name: 'Categorie', value: 'category' },
-              { name: 'Commando', value: 'command' },
+              { name: 'Category', value: 'category' },
+              { name: 'Command', value: 'command' },
             ),
         )
         .addStringOption((option) =>
           option
             .setName('target')
-            .setDescription('Naam van de categorie of het commando')
+            .setDescription('Category or command name')
             .setRequired(true)
             .setAutocomplete(true),
         ),
@@ -199,7 +199,7 @@ export default {
           });
           await replyUserError(componentInteraction, {
             type: ErrorTypes.UNKNOWN,
-            message: error.message || 'Commandotoegang bijwerken mislukt.',
+            message: error.message || 'Commandtoegang bijwerken mislukt.',
           }).catch(() => {});
         }
       });
@@ -230,7 +230,7 @@ export default {
     if (scope === 'category') {
       const category = resolveCategoryChoice(client, target);
       if (!category) {
-        return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: `Geen categorie gevonden voor \`${target}\`. Gebruik \`/commands dashboard\` om categorieën te bekijken.` });
+        return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: `No category found for \`${target}\`. Gebruik \`/commands dashboard\` om categorieën te bekijken.` });
       }
 
       if (isDisable) {
@@ -238,8 +238,8 @@ export default {
         return InteractionHelper.safeEditReply(interaction, {
           embeds: [
             successEmbed(
-              'Categorie uitgeschakeld',
-              `Alle commando's van **${category.displayName}** staan nu uit.\nBeschermde commando's blijven beschikbaar.`,
+              'Category uitgeschakeld',
+              `All commands in **${category.displayName}** are now disabled.\nProtected commands remain available.`,
             ),
           ],
         });
@@ -247,7 +247,7 @@ export default {
 
       await enableCategory(client, interaction.guildId, category.key);
       return InteractionHelper.safeEditReply(interaction, {
-        embeds: [successEmbed('Categorie ingeschakeld', `De commando's van **${category.displayName}** staan nu aan (behalve los uitgezette commando's).`)],
+        embeds: [successEmbed('Category ingeschakeld', `Commands in **${category.displayName}** are now enabled (except individually disabled commands).`)],
       });
     }
 
@@ -255,13 +255,13 @@ export default {
     if (isDisable) {
       await disableCommand(client, interaction.guildId, commandName);
       return InteractionHelper.safeEditReply(interaction, {
-        embeds: [successEmbed('Commando uitgeschakeld', `\`/${commandName}\` staat nu uit in deze server.`)],
+        embeds: [successEmbed('Command uitgeschakeld', `\`/${commandName}\` is now disabled in this server.`)],
       });
     }
 
     await enableCommand(client, interaction.guildId, commandName);
     return InteractionHelper.safeEditReply(interaction, {
-      embeds: [successEmbed('Commando ingeschakeld', `\`/${commandName}\` staat nu aan in deze server.`)],
+      embeds: [successEmbed('Command ingeschakeld', `\`/${commandName}\` is now enabled in this server.`)],
     });
   },
 };
