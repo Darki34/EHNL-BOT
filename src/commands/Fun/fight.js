@@ -13,7 +13,7 @@ export default {
     .addUserOption((option) =>
       option
         .setName("opponent")
-        .setDescription("De gebruiker om tegen te vechten.")
+        .setDescription("The user you want to challenge.")
         .setRequired(true),
     ),
   category: 'Fun',
@@ -27,7 +27,7 @@ export default {
     if (challenger.id === opponent.id) {
       const embed = warningEmbed(
         "⚔️ Ongeldige uitdaging",
-        `**${challenger.username}**, je kunt niet tegen jezelf vechten! Dat is bij voorbaat gelijkspel.`
+        `**${challenger.username}**, you cannot fight yourself! That would be a draw from the start.`
       );
       return await InteractionHelper.safeEditReply(interaction, { embeds: [embed] });
     }
@@ -35,7 +35,7 @@ export default {
     if (opponent.bot) {
       const embed = warningEmbed(
         "⚔️ Ongeldige tegenstander",
-        "Je kunt niet tegen bots vechten! Daag een echt persoon uit."
+        "You cannot fight bots! Challenge a real person."
       );
       return await InteractionHelper.safeEditReply(interaction, { embeds: [embed] });
     }
@@ -65,7 +65,7 @@ export default {
     }
 
     const outcomeText = log.join("\n");
-    const winnerText = `👑 **${winner.username}** heeft ${loser.username} verslagen en wint!`;
+    const winnerText = `👑 **${winner.username}** defeated ${loser.username} and wins!`;
     const fullDescription = `${outcomeText}\n\n${winnerText}`;
 
     const description = fullDescription.length <= EMBED_DESCRIPTION_LIMIT
@@ -73,7 +73,7 @@ export default {
       : `${fullDescription.slice(0, EMBED_DESCRIPTION_LIMIT - 15)}\n\n...`;
 
     const embed = successEmbed(
-      "🏆 Duel afgelopen!",
+      "🏆 Duel finished!",
       description
     );
 
