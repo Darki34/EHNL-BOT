@@ -107,10 +107,11 @@ export async function buildHome(client, guild, channel, viewer) {
                 button('lock', locked ? 'Unlock channel' : 'Lock channel', locked ? ButtonStyle.Success : ButtonStyle.Danger),
                 button('purge', 'Delete messages', ButtonStyle.Danger),
                 button('absences', 'View absences'),
-                ...(viewer?.id === guild.ownerId
+                ...(viewer && (viewer.id === guild.ownerId || isBotOwner(viewer.id))
                     ? [
                         new ButtonBuilder().setCustomId('panel_btn:tickets:open').setLabel('Ticket Manager').setEmoji('🎫').setStyle(ButtonStyle.Primary),
                         new ButtonBuilder().setCustomId('panel_btn:apps:open').setLabel('Applications').setEmoji('📋').setStyle(ButtonStyle.Primary),
+                        button('status', 'Bot status', ButtonStyle.Success),
                     ]
                     : []),
             ),
