@@ -666,13 +666,13 @@ async function generateTranscript(channel) {
 
     const rows = messages.map((msg) => {
       const ts = new Date(msg.createdTimestamp).toISOString().replace('T', ' ').slice(0, 19);
-      const author = escape(msg.author?.tag ?? msg.author?.username ?? 'Onbekend');
+      const author = escape(msg.author?.tag ?? msg.author?.username ?? 'Unknown');
       const content = escape(msg.content || (msg.embeds.length ? '[embed]' : '[attachment]'));
       return `<tr><td class="ts">${ts}</td><td class="author">${author}</td><td class="msg">${content}</td></tr>`;
     }).join('\n');
 
     const html = `<!DOCTYPE html>
-<html lang="nl">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -690,9 +690,9 @@ td{padding:4px 8px;border-bottom:1px solid #40444b;vertical-align:top}
 </head>
 <body>
 <h1>📜 Transcript – #${escape(channel.name)}</h1>
-<p style="color:#72767d">${messages.length} bericht(en) geëxporteerd op ${new Date().toUTCString()}</p>
+<p style="color:#72767d">${messages.length} message(s) exported at ${new Date().toUTCString()}</p>
 <table>
-<thead><tr><th>Tijdstip (UTC)</th><th>Auteur</th><th>Bericht</th></tr></thead>
+<thead><tr><th>Timestamp (UTC)</th><th>Auteur</th><th>Bericht</th></tr></thead>
 <tbody>
 ${rows}
 </tbody>
