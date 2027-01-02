@@ -20,10 +20,10 @@ import {
 function getApplicationStatusPresentation(statusValue) {
     const normalized = typeof statusValue === 'string' ? statusValue.trim().toLowerCase() : 'unknown';
     const statusLabel =
-        normalized === 'pending' ? 'Bezig' :
-        normalized === 'approved' ? 'Aangenomen' :
-        normalized === 'denied' ? 'Afgewezen' :
-        'Onbekend';
+        normalized === 'pending' ? 'Pending' :
+        normalized === 'approved' ? 'Approved' :
+        normalized === 'denied' ? 'Denied' :
+        'Unknown';
     const statusEmoji =
         normalized === 'pending' ? '🟡' :
         normalized === 'approved' ? '🟢' :
@@ -37,15 +37,15 @@ export default {
     slashOnly: true,
     data: new SlashCommandBuilder()
         .setName("apply")
-        .setDescription("Beheer sollicitaties voor rollen")
+        .setDescription("Manage role applications")
         .addSubcommand((subcommand) =>
             subcommand
                 .setName("submit")
-                .setDescription("Solliciteer voor een rol")
+                .setDescription("Apply for a role")
                 .addStringOption((option) =>
                     option
                         .setName("application")
-                        .setDescription("De sollicitatie die je wilt indienen")
+                        .setDescription("The application you want to submit")
                         .setRequired(true)
                         .setAutocomplete(true),
                 ),
@@ -53,25 +53,25 @@ export default {
         .addSubcommand((subcommand) =>
             subcommand
                 .setName("status")
-                .setDescription("Bekijk de status van je sollicitatie")
+                .setDescription("View the status of your application")
                 .addStringOption((option) =>
                     option
                         .setName("id")
-                        .setDescription("Sollicitatie-ID (laat leeg om alles te zien)")
+                        .setDescription("Application ID (leave empty to view all)")
                         .setRequired(false),
                 ),
         )
         .addSubcommand((subcommand) =>
             subcommand
                 .setName("list")
-                .setDescription("Toon de beschikbare sollicitaties"),
+                .setDescription("Show available applications"),
         ),
 
     category: "Community",
 
     execute: withErrorHandling(async (interaction) => {
         if (!interaction.inGuild()) {
-            return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Dit commando kan alleen in een server worden gebruikt.' });
+            return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'This command can only be used in a server.' });
         }
 
         const { options, guild, member } = interaction;
@@ -95,9 +95,9 @@ export default {
         
         if (!settings.enabled) {
             throw createError(
-                'Sollicitaties staan uit',
+                'Applications are disabled',
                 ErrorTypes.CONFIGURATION,
-                'Sollicitaties staan momenteel uit in deze server.',
+                'Applications are currently disabled in this server.',
                 { guildId: guild.id }
             );
         }
@@ -124,13 +124,13 @@ export async function handleApplicationModal(interaction) {
     const applicationRole = applicationRoles.find(appRole => appRole.roleId === roleId);
     
     if (!applicationRole) {
-        return await replyUserError(interaction, { type: ErrorTypes.CONFIGURATION, message: 'Instellingen van de sollicitatie niet gevonden.' });
+        return await replyUserError(interaction, { type: ErrorTypes.CONFIGURATION, message: 'Application settings could not be found.' });
     }
     
     const role = interaction.guild.roles.cache.get(roleId);
     
     if (!role) {
-        return await replyUserError(interaction, { type: ErrorTypes.USER_INPUT, message: 'Rol niet gevonden.' });
+        return await replyUserError(interaction, { type: ErrorTypes.USER_INPUT, message: 'Role not found.' });
     }
     
     await InteractionHelper.safeDefer(interaction, { flags: ["Ephemeral"] });
@@ -158,9 +158,9 @@ export async function handleApplicationModal(interaction) {
         });
         
         const embed = successEmbed(
-            'Sollicitatie ingediend',
-            `Je sollicitatie voor **${applicationRole.name}** is binnen.\n\n` +
-            `Je krijgt een privébericht zodra er een beslissing is. Met **Mijn sollicitaties** op het paneel zie je de status.`
+            'Application submitted',
+            `Your application for **${applicationRole.name}** has been submitted.\n\n` +
+            `You will receive a direct message when a decision has been made. You can check the status using **My Applications** on the panel.`
         );
         
         await InteractionHelper.safeEditReply(interaction, { embeds: [embed], flags: ["Ephemeral"] });
@@ -209,26 +209,26 @@ async function handleList(interaction) {
         const applicationRoles = await getApplicationRoles(interaction.client, interaction.guild.id);
         
         if (applicationRoles.length === 0) {
-            return await replyUserError(interaction, { type: ErrorTypes.USER_INPUT, message: 'Er zijn nu geen sollicitaties beschikbaar.' });
+            return await replyUserError(interaction, { type: ErrorTypes.USER_INPUT, message: 'There are currently no applications available.' });
         }
 
         const embed = createEmbed({
-            title: "Beschikbare sollicitaties",
-            description: "Voor deze rollen kun je solliciteren:"
+            title: "Available applications",
+            description: "You can apply for these roles:"
         });
 
         applicationRoles.forEach((appRole, index) => {
             const role = interaction.guild.roles.cache.get(appRole.roleId);
             embed.addFields({
                 name: `${index + 1}. ${appRole.name}`,
-                value: `**Rol:** ${role ?`<@&${appRole.roleId}>`: 'Rol niet gevonden'}\n` +
-                       `**Solliciteer met:** \`/apply submit application:"${appRole.name}"\``,
+                value: `**Rol:** ${role ?`<@&${appRole.roleId}>`: 'Role not found'}\n` +
+                       `**Apply using:** \`/apply submit application:"${appRole.name}"\``,
                 inline: false
             });
         });
 
         embed.setFooter({
-            text: "Gebruik /apply submit application:<naam> om voor een van deze rollen te solliciteren."
+            text: "Use /apply submit application:<name> to apply for one of these roles."
         });
 
         return InteractionHelper.safeEditReply(interaction, { embeds: [embed] });
@@ -240,9 +240,9 @@ async function handleList(interaction) {
         });
         
         throw createError(
-            'Sollicitaties laden mislukt',
+            'Failed to load applications',
             ErrorTypes.DATABASE,
-            'Sollicitaties laden mislukt. Probeer het later opnieuw.',
+            'Failed to load applications. Probeer het later opnieuw.',
             { guildId: interaction.guild.id }
         );
     }
@@ -259,7 +259,7 @@ async function handleSubmit(interaction, settings) {
     );
 
     if (!applicationRole) {
-        return await replyUserError(interaction, { type: ErrorTypes.USER_INPUT, message: 'Gebruik `/apply list` om de beschikbare sollicitaties te zien.' });
+        return await replyUserError(interaction, { type: ErrorTypes.USER_INPUT, message: 'Use `/apply list` to view the available applications.' });
     }
 
     const blocker = await findBlocker(interaction.client, member, applicationRole);
@@ -282,20 +282,20 @@ async function handleStatus(interaction) {
         );
 
         if (!application || application.userId !== interaction.user.id) {
-            return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'Sollicitatie niet gevonden of je mag hem niet bekijken.' });
+            return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'Application not found, or you do not have permission to view it.' });
         }
 
         const submittedAt = application?.createdAt ? new Date(application.createdAt) : null;
         const submittedAtDisplay = submittedAt && !Number.isNaN(submittedAt.getTime())
             ? submittedAt.toLocaleString()
-            : 'Onbekende datum';
+            : 'Unknown date';
         const statusView = getApplicationStatusPresentation(application.status);
         const embed = createEmbed({
-            title: `Sollicitatie #${application.id} - ${application.roleName || 'Onbekende rol'}`,
+            title: `Sollicitatie #${application.id} - ${application.roleName || 'Unknown role'}`,
             description:
-                `**Sollicitatie-ID:** \`${application.id}\`\n` +
+                `**Application ID:** \`${application.id}\`\n` +
                 `**Status:** ${statusView.statusEmoji} ${statusView.statusLabel}\n` +
-                `**Ingediend:** ${submittedAtDisplay}`
+                `**Submitted:** ${submittedAtDisplay}`
         });
 
         return InteractionHelper.safeEditReply(interaction, { embeds: [embed], flags: ["Ephemeral"] });
@@ -307,7 +307,7 @@ async function handleStatus(interaction) {
         );
 
         if (applications.length === 0) {
-            return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Je hebt nog geen sollicitaties ingediend.' });
+            return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'You have not submitted any applications yet.' });
         }
 
         const recentApplications = applications
@@ -315,29 +315,29 @@ async function handleStatus(interaction) {
             .slice(0, 10);
 
         const embed = createEmbed({
-            title: "Jouw sollicitaties",
-            description: `${recentApplications.length} recente sollicitatie(s) getoond.`
+            title: "Your applications",
+            description: `Showing ${recentApplications.length} recent application(s).`
         });
 
         recentApplications.forEach((application) => {
             const submittedAt = application?.createdAt ? new Date(application.createdAt) : null;
             const submittedAtDisplay = submittedAt && !Number.isNaN(submittedAt.getTime())
                 ? submittedAt.toLocaleDateString()
-                : 'Onbekende datum';
+                : 'Unknown date';
             const statusView = getApplicationStatusPresentation(application.status);
 
             embed.addFields({
-                name: `${statusView.statusEmoji} ${application.roleName || 'Onbekende rol'} (${statusView.statusLabel})`,
+                name: `${statusView.statusEmoji} ${application.roleName || 'Unknown role'} (${statusView.statusLabel})`,
                 value:
                     `**ID:** \`${application.id}\`\n` +
                     `**Status:** ${statusView.statusEmoji} ${statusView.statusLabel}\n` +
-                    `**Ingediend:** ${submittedAtDisplay}`,
+                    `**Submitted:** ${submittedAtDisplay}`,
                 inline: true,
             });
         });
 
         if (applications.length > recentApplications.length) {
-            embed.setFooter({ text: `De laatste ${recentApplications.length} van ${applications.length} sollicitaties getoond.` });
+            embed.setFooter({ text: `Showing the latest ${recentApplications.length} of ${applications.length} applications.` });
         }
 
         return InteractionHelper.safeEditReply(interaction, { embeds: [embed], flags: ["Ephemeral"] });
