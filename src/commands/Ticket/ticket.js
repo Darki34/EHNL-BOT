@@ -36,6 +36,10 @@ export default {
           option.setName('closed_category')
             .setDescription('Category where closed tickets will be moved.')
             .addChannelTypes(ChannelType.GuildCategory)
+            .setRequired(false))
+        .addRoleOption(option =>
+          option.setName('support_role')
+            .setDescription('Role allowed to view and manage support tickets.')
             .setRequired(false)))
     .addSubcommand(sub =>
       sub.setName('dashboard')
@@ -62,6 +66,7 @@ export default {
       const channel = interaction.options.getChannel('channel', true);
       const category = interaction.options.getChannel('category');
       const closedCategory = interaction.options.getChannel('closed_category');
+      const supportRole = interaction.options.getRole('support_role');
       const config = await getGuildConfig(client, interaction.guildId) || {};
 
       await interaction.deferReply({ flags: MessageFlags.Ephemeral });
@@ -71,6 +76,7 @@ export default {
         ticketPanelChannelId: channel.id,
         ticketCategoryId: category?.id || config.ticketCategoryId || null,
         ticketClosedCategoryId: closedCategory?.id || config.ticketClosedCategoryId || null,
+        ticketSupportRoleId: supportRole?.id || config.ticketSupportRoleId || null,
         maxTicketsPerUser: config.maxTicketsPerUser || 3,
         ticketPanelMessage: config.ticketPanelMessage || 'Choose a category below to open a private support ticket.',
       };
@@ -87,6 +93,7 @@ export default {
           .addFields(
             { name: 'Open ticket category', value: category ? category.toString() : (updated.ticketCategoryId ? '<#' + updated.ticketCategoryId + '>' : 'Automatic'), inline: true },
             { name: 'Closed ticket category', value: closedCategory ? closedCategory.toString() : (updated.ticketClosedCategoryId ? '<#' + updated.ticketClosedCategoryId + '>' : 'Not configured'), inline: true },
+            { name: 'Support team', value: updated.ticketSupportRoleId ? '<@&' + updated.ticketSupportRoleId + '>' : 'Not configured', inline: true },
             { name: 'Maximum open tickets per member', value: String(updated.maxTicketsPerUser), inline: true },
           )
           .setTimestamp()],
