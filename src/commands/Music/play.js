@@ -7,9 +7,9 @@ export default {
     category: 'Music',
     data: new SlashCommandBuilder()
         .setName('play')
-        .setDescription('Speel een nummer of zet het in de wachtrij')
+        .setDescription('Play a track or add it to the queue')
         .addStringOption((opt) =>
-            opt.setName('query').setDescription('Naam of URL van het nummer').setRequired(true)
+            opt.setName('query').setDescription('Song name or URL').setRequired(true)
                 .setNameLocalizations({ nl: 'zoekopdracht' })
                 .setDescriptionLocalizations({ nl: 'Een nummernaam of URL.' }),
         ),
