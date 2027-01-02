@@ -8,16 +8,16 @@ import { InteractionHelper } from '../../utils/interactionHelper.js';
 export default {
     data: new SlashCommandBuilder()
         .setName("unban")
-        .setDescription("Hef de ban van een gebruiker op")
+        .setDescription("Unban a user")
         .addStringOption(option =>
             option
                 .setName("target")
-                .setDescription("Het ID (of de vermelding) van de gebruiker")
+                .setDescription("The user's ID (or mention)")
                 .setRequired(true),
         )
         .addStringOption(option =>
             option.setName("reason")
-                .setDescription("Reden voor het opheffen van de ban")
+                .setDescription("Reason for the unban")
                 .setRequired(false),
         )
         .setDefaultMemberPermissions(PermissionFlagsBits.BanMembers),
@@ -40,7 +40,7 @@ export default {
         if (!/^\d{17,20}$/.test(targetId)) {
             return replyUserError(interaction, {
                 type: ErrorTypes.USER_INPUT,
-                message: 'Geef een geldig gebruikers-ID of vermelding op.',
+                message: 'Provide a valid user ID or mention.',
             });
         }
 
@@ -48,11 +48,11 @@ export default {
         if (!targetUser) {
             return replyUserError(interaction, {
                 type: ErrorTypes.USER_INPUT,
-                message: `Geen gebruiker gevonden met ID \`${targetId}\`.`,
+                message: `No user found with ID \`${targetId}\`.`,
             });
         }
 
-        const reason = interaction.options.getString("reason") || "Geen reden opgegeven";
+        const reason = interaction.options.getString("reason") || "No reason provided";
 
         const result = await ModerationService.unbanUser({
             guild: interaction.guild,
@@ -65,7 +65,7 @@ export default {
             embeds: [
                 successEmbed(
                     "✅ Ban opgeheven",
-                    `De ban van **${targetUser.tag}** is opgeheven.\n\n**Reden:** ${reason}\n**Zaak-ID:** #${result.caseId}`,
+                    `**${targetUser.tag}** has been unbanned.\n\n**Reden:** ${reason}\n**Zaak-ID:** #${result.caseId}`,
                 ),
             ],
         });
