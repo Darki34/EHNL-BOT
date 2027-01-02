@@ -11,7 +11,7 @@ const SHOP_ITEMS = shopItems;
 export default {
     data: new SlashCommandBuilder()
         .setName('buy')
-        .setDescription('Koop een item uit de winkel')
+        .setDescription('Buy an item from the shop')
         .addStringOption(option =>
             option
                 .setName('item_id')
@@ -65,9 +65,9 @@ export default {
 
             if (userData.wallet < totalCost) {
                 throw createError(
-                    "Niet genoeg geld",
+                    "Not enough money",
                     ErrorTypes.VALIDATION,
-                    `You purchased **$${totalCost.toLocaleString()}** nodig voor ${quantity}x **${item.name}**, maar je hebt maar **$${userData.wallet.toLocaleString()}** contant.`,
+                    `You need **${totalCost.toLocaleString()}** for ${quantity}x **${item.name}**, but you only have **${userData.wallet.toLocaleString()}** in cash.`,
                     { required: totalCost, current: userData.wallet, itemId, quantity }
                 );
             }
@@ -110,7 +110,7 @@ export default {
 
                 if (!role) {
                     throw createError(
-                        "Rol not found",
+                        "Role not found",
                         ErrorTypes.CONFIGURATION,
                         "The configured premium role no longer exists on this server.",
                         { roleId: PREMIUM_ROLE_ID }
@@ -120,7 +120,7 @@ export default {
                 try {
                     await member.roles.add(
                         role,
-                        `Rol gekocht: ${item.name}`,
+                        `Role purchased: ${item.name}`,
                     );
                     successDescription += `\n\n**👑 You already have the role ${role.toString()} gekregen!**`;
                 } catch (roleError) {
@@ -135,12 +135,12 @@ export default {
                 }
             } else if (item.type === "upgrade") {
                 userData.upgrades[itemId] = true;
-                successDescription += `\n\n**✨ Je upgrade is nu actief!**`;
+                successDescription += `\n\n**✨ Your upgrade is now active!**`;
             } else if (item.type === "consumable" || item.type === "tool") {
                 userData.inventory[itemId] =
                     (userData.inventory[itemId] || 0) + quantity;
                 if (item.type === "tool") {
-                    successDescription += `\n\n**🛠️ ${item.name} is aan je inventaris toegevoegd!**`;
+                    successDescription += `\n\n**🛠️ ${item.name} has been added to your inventory!**`;
                 }
             }
 
@@ -150,7 +150,7 @@ export default {
                 "💰 Aankoop gelukt",
                 successDescription,
             ).addFields({
-                name: "Nieuw saldo",
+                name: "New balance",
                 value: `$${userData.wallet.toLocaleString()}`,
                 inline: true,
             });
