@@ -9,11 +9,11 @@ import { replyUserError, ErrorTypes } from '../../utils/errorHandler.js';
 export default {
     data: new SlashCommandBuilder()
     .setName("purge")
-    .setDescription("Verwijder een aantal berichten")
+    .setDescription("Delete a number of messages")
     .addIntegerOption((option) =>
       option
         .setName("amount")
-        .setDescription("Aantal berichten (1-100)")
+        .setDescription("Number of messages (1–100)")
         .setRequired(true),
     )
 .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages),
@@ -48,10 +48,10 @@ export default {
         client,
         guild: interaction.guild,
         event: {
-          action: "Berichten gewist",
+          action: "Messages deleted",
           target: `${channel} (${deletedCount} messages)`,
           executor: `${interaction.user.tag} (${interaction.user.id})`,
-          reason: `${deletedCount} berichten verwijderd`,
+          reason: `${deletedCount} messages deleted`,
           metadata: {
             channelId: channel.id,
             messageCount: deletedCount,
@@ -64,8 +64,8 @@ export default {
       await InteractionHelper.safeEditReply(interaction, {
         embeds: [
           successEmbed(
-            "Berichten gewist",
-            `${deletedCount} berichten verwijderd in ${channel}.`,
+            "Messages deleted",
+            `${deletedCount} messages deleted in ${channel}.`,
           ),
         ],
         flags: MessageFlags.Ephemeral,
@@ -78,7 +78,7 @@ export default {
       }, 3000);
     } catch (error) {
       logger.error('Purge command error:', error);
-      await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Er ging onverwacht iets mis bij het verwijderen. Berichten ouder dan 14 dagen kunnen niet in bulk worden gewist.' });
+      await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'An unexpected error occurred while deleting messages. Messages older than 14 days cannot be bulk deleted.' });
     }
   }
 };
