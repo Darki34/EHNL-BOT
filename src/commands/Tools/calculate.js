@@ -19,7 +19,7 @@ export { calculationContexts };
 export default {
     data: new SlashCommandBuilder()
         .setName("calculate")
-        .setDescription("Bereken een wiskundige som")
+        .setDescription("Calculate a mathematical expression")
         .addStringOption((option) =>
             option
                 .setName("expression")
@@ -47,7 +47,7 @@ export default {
         ) {
             return await replyUserError(interaction, {
                 type: ErrorTypes.VALIDATION,
-                message: '**Bevat niet-ondersteunde tekens.**\n\n' +
+                message: '**Contains unsupported characters.**\n\n' +
                     '✅ Ondersteund: getallen, decimalen, + - * / ^ %, sin cos tan sqrt abs log exp, pi e, ()\n' +
                     '❌ Niet ondersteund: blokhaken, accolades en andere symbolen'
             });
@@ -66,7 +66,7 @@ export default {
             if (pattern.test(expression)) {
                 return await replyUserError(interaction, {
                     type: ErrorTypes.VALIDATION,
-                    message: '**Bevat geblokkeerde codepatronen.**\n\n' +
+                    message: '**Contains blocked code patterns.**\n\n' +
                         '🚫 **Blocked:** import, require, eval, Function, setTimeout, setInterval, process, fs, document, window, fetch, loops, async/await\n\n' +
                         'Code is niet toegestaan in berekeningen.'
                 });
@@ -92,7 +92,7 @@ export default {
             } else if (typeof result === "boolean") {
                 formattedResult = result ? "true" : "false";
             } else if (result === null || result === undefined) {
-                formattedResult = "Geen resultaat";
+                formattedResult = "No result";
             } else if (
                 Array.isArray(result) ||
                 typeof result === "object"
@@ -138,7 +138,7 @@ export default {
                     .setStyle(ButtonStyle.Primary),
                 new ButtonBuilder()
                     .setCustomId(`calc_${interaction.id}_history`)
-                    .setLabel("Geschiedenis")
+                    .setLabel("History")
                     .setStyle(ButtonStyle.Secondary),
             );
 
@@ -178,7 +178,7 @@ export default {
 
                         if (userHistory.length === 0) {
                             await i.followUp({
-                                content: "Geen rekengeschiedenis gevonden.",
+                                content: "No calculation history found.",
                                 flags: ["Ephemeral"],
                             });
                             return;
@@ -193,7 +193,7 @@ export default {
                             .join("\n\n");
 
                         await i.followUp({
-                            content: `📜 **Je rekengeschiedenis**\n\n${historyText}`,
+                            content: `📜 **Your calculation history**\n\n${historyText}`,
                             flags: ["Ephemeral"],
                         });
                         return;
@@ -251,7 +251,7 @@ export default {
                         logger.error("Failed to show modal:", modalError);
                         if (!i.replied && !i.deferred) {
                             await i.reply({
-                                content: "Rekenmachine openen mislukt. Probeer het opnieuw.",
+                                content: "Failed to open the calculator. Please try again.",
                                 flags: ["Ephemeral"],
                             }).catch(console.error);
                         }
@@ -262,7 +262,7 @@ export default {
                     logger.error("Button interaction error:", error);
                     if (!i.deferred && !i.replied) {
                         await i.followUp({
-                            content: "Er ging iets mis bij het verwerken van je verzoek.",
+                            content: "Something went wrong while processing your request.",
                             flags: ["Ephemeral"],
                         }).catch(console.error);
                     }
