@@ -28,7 +28,7 @@ function getApplicationStatusPresentation(statusValue) {
         normalized === 'pending' ? 'Bezig' :
         normalized === 'approved' ? 'Aangenomen' :
         normalized === 'denied' ? 'Afgewezen' :
-        'Onbekend';
+        'Unknown';
     const statusEmoji =
         normalized === 'pending' ? '🟡' :
         normalized === 'approved' ? '🟢' :
@@ -41,7 +41,7 @@ function getApplicationStatusPresentation(statusValue) {
 export default {
     data: new SlashCommandBuilder()
     .setName("app-admin")
-    .setDescription("Beheer sollicitaties voor staff")
+    .setDescription("Manage staff applications")
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addSubcommand((subcommand) =>
         subcommand
@@ -91,10 +91,10 @@ export default {
                     ),
             )
             .addStringOption((option) =>
-                option.setName("role").setDescription("Filter op rol-ID"),
+                option.setName("role").setDescription("Filter by role ID"),
             )
             .addUserOption((option) =>
-                option.setName("user").setDescription("Filter op gebruiker"),
+                option.setName("user").setDescription("Filter by user"),
             )
             .addNumberOption((option) =>
                 option
@@ -113,7 +113,7 @@ export default {
             .addStringOption((option) =>
                 option
                     .setName("application")
-                    .setDescription("Kies een sollicitatie om in te stellen")
+                    .setDescription("Choose an application to configure")
                     .setRequired(false)
                     .setAutocomplete(true),
             ),
@@ -123,7 +123,7 @@ export default {
 
     execute: withErrorHandling(async (interaction) => {
         if (!interaction.inGuild()) {
-            return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Dit commando kan alleen in een server worden gebruikt.' });
+            return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'This command can only be used in a server.' });
         }
 
         const { options, guild, member } = interaction;
@@ -159,7 +159,7 @@ export default {
 async function handleSetup(interaction) {
     
     if (interaction.deferred || interaction.replied) {
-        return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Deze actie is al verwerkt. Probeer het commando opnieuw.' });
+        return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'This action has already been processed. Please run the command again.' });
     }
 
     const modal = new ModalBuilder()
@@ -168,12 +168,12 @@ async function handleSetup(interaction) {
 
     const roleSelect = new RoleSelectMenuBuilder()
         .setCustomId('role_id')
-        .setPlaceholder('Kies de rol waarvoor gebruikers solliciteren')
+        .setPlaceholder('Choose the role users can apply for')
         .setRequired(true);
 
     const roleLabel = new LabelBuilder()
         .setLabel('Sollicitatierol')
-        .setDescription('De rol waarvoor gebruikers solliciteren')
+        .setDescription('The role users are applying for')
         .setRoleSelectMenuComponent(roleSelect);
 
     const appNameInput = new TextInputBuilder()
@@ -191,7 +191,7 @@ async function handleSetup(interaction) {
     const q1Input = new TextInputBuilder()
         .setCustomId('app_question_1')
         .setStyle(TextInputStyle.Short)
-        .setPlaceholder('Waarom wil je deze rol?')
+        .setPlaceholder('Why do you want this role?')
         .setMaxLength(100)
         .setMinLength(1)
         .setRequired(true);
@@ -242,7 +242,7 @@ async function handleSetup(interaction) {
     const roleId = selectedRoles.first()?.id;
 
     if (!roleId) {
-        await replyUserError(submitted, { type: ErrorTypes.USER_INPUT, message: 'Je moet een rol kiezen voor de sollicitatie.' });
+        await replyUserError(submitted, { type: ErrorTypes.USER_INPUT, message: 'You must choose a role for the application.' });
         return;
     }
 
@@ -254,13 +254,13 @@ async function handleSetup(interaction) {
 
     const role = await interaction.guild.roles.fetch(roleId).catch(() => null);
     if (!role) {
-        await replyUserError(submitted, { type: ErrorTypes.VALIDATION, message: 'De gekozen rol is niet gevonden.' });
+        await replyUserError(submitted, { type: ErrorTypes.VALIDATION, message: 'The selected role could not be found.' });
         return;
     }
 
     const existingRoles = await getApplicationRoles(interaction.client, interaction.guild.id);
     if (existingRoles.some(r => r.roleId === roleId)) {
-        await replyUserError(submitted, { type: ErrorTypes.CONFIGURATION, message: `De rol ${role} is al ingesteld als sollicitatie.` });
+        await replyUserError(submitted, { type: ErrorTypes.CONFIGURATION, message: `The role ${role} is already configured as an application.` });
         return;
     }
 
@@ -298,9 +298,9 @@ async function handlePanel(interaction) {
 
     const { client, guild, channel, options } = interaction;
     const applications = await getOpenApplications(client, guild);
-    if (!applications.length) return await fail('Er zijn nog geen open sollicitaties. Maak er eerst een met `/app-admin setup`.');
+    if (!applications.length) return await fail('There are no open applications yet. Create one first with `/app-admin setup`.');
     if (applications.length > MAX_PANEL_APPLICATIONS) {
-        return await fail(`Een paneel heeft plaats voor ${MAX_PANEL_APPLICATIONS} sollicitaties. Zet er een paar uit in het dashboard.`);
+        return await fail(`A panel can display up to ${MAX_PANEL_APPLICATIONS} applications. Disable some in the dashboard.`);
     }
 
     const settings = await getApplicationSettings(client, guild.id);
@@ -308,12 +308,12 @@ async function handlePanel(interaction) {
     const guildConfig = await getGuildConfig(client, guild.id);
     const reviewId = chosen?.id ?? resolveApplicationLogChannel(guildConfig, {}, settings);
     const review = reviewId ? await guild.channels.fetch(reviewId).catch(() => null) : null;
-    if (!review) return await fail('Kies een `beoordeelkanaal` waar de sollicitaties binnenkomen.');
+    if (!review) return await fail('Choose a review channel where applications will be sent.');
 
     const needed = [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.EmbedLinks];
     for (const target of [channel, review]) {
         if (!target.permissionsFor(guild.members.me)?.has(needed)) {
-            return await fail(`Ik heb **Kanaal bekijken**, **Berichten sturen** en **Links insluiten** nodig in ${target}.`);
+            return await fail(`I need **View Channel**, **Send Messages**, and **Embed Links** permissions in ${target}.`);
         }
     }
 
@@ -335,7 +335,7 @@ async function handlePanel(interaction) {
             `Sollicitaties komen binnen in ${review}.`,
             ...(chosen && resolveApplicationLogChannel(guildConfig, {}, { logChannelId: chosen.id }) !== chosen.id
                 ? [`Let op: het logkanaal voor sollicitaties (<#${guildConfig.logging.channels.applications}>) gaat voor.`] : []),
-            ...(tooHigh.length ? [`Let op: deze rollen staan boven de mijne, ik kan ze niet geven: ${tooHigh.map((app) => app.name).join(', ')}.`] : []),
+            ...(tooHigh.length ? [`Note: these roles are higher than mine, so I cannot assign them: ${tooHigh.map((app) => app.name).join(', ')}.`] : []),
         ].join('\n'))],
     });
 }
@@ -349,7 +349,7 @@ async function handleReview(interaction) {
         appId,
     );
     if (!application) {
-        return await replyUserError(interaction, { type: ErrorTypes.USER_INPUT, message: 'Sollicitatie niet gevonden.' });
+        return await replyUserError(interaction, { type: ErrorTypes.USER_INPUT, message: 'Application not found.' });
     }
 
     if (application.status !== "pending") {
@@ -358,7 +358,7 @@ async function handleReview(interaction) {
 
     const appEmbed = createEmbed({
         title: `Sollicitatie beoordelen`,
-        description: `**Gebruiker:** <@${application.userId}>\n**Sollicitatie:** ${application.roleName}\n**Sollicitatie-ID:** \`${appId}\``,
+        description: `**User:** <@${application.userId}>\n**Application:** ${application.roleName}\n**Application ID:** \`${appId}\``,
         color: 'info',
     });
 
@@ -366,7 +366,7 @@ async function handleReview(interaction) {
         application.answers.forEach((item, index) => {
             appEmbed.addFields({
                 name: `Q${index + 1}: ${item.question}`,
-                value: item.answer || '*Geen antwoord gegeven*',
+                value: item.answer || '*No answer provided*',
                 inline: false
             });
         });
@@ -430,7 +430,7 @@ async function handleReview(interaction) {
 
             if (!reasonSubmit) return;
 
-            const reason = reasonSubmit.fields.getTextInputValue('review_reason').trim() || "Geen reden opgegeven.";
+            const reason = reasonSubmit.fields.getTextInputValue('review_reason').trim() || "No reason provided.";
             const action = isApprove ? 'approve' : 'deny';
             const status = isApprove ? 'approved' : 'denied';
 
@@ -451,7 +451,7 @@ async function handleReview(interaction) {
                 const reviewStatus = getApplicationStatusPresentation(status);
                 const dmEmbed = createEmbed({
                     title: `${reviewStatus.statusEmoji} Sollicitatie: ${reviewStatus.statusLabel}`,
-                    description: `Je sollicitatie voor **${application.roleName}** is **${reviewStatus.statusLabel.toLowerCase()}**\n` +
+                    description: `Your application for **${application.roleName}** has been **${reviewStatus.statusLabel.toLowerCase()}**\n` +
                         `**Toelichting:** ${reason}\n\n` +
                         `Gebruik \`/apply status id:${appId}\` voor details.`
                 }).setColor(statusColor);
@@ -593,28 +593,28 @@ async function handleList(interaction) {
         
         if (applicationRoles.length > 0) {
             const embed = createEmbed({ 
-                title: "Geen sollicitaties gevonden", 
-                description: "Geen ingediende sollicitaties gevonden die hieraan voldoen.\n\nDeze sollicitatierollen zijn wel ingesteld:" 
+                title: "No applications found", 
+                description: "No submitted applications matched your filters.\n\nThese application roles are configured:" 
             });
 
             applicationRoles.forEach((appRole, index) => {
                 const role = interaction.guild.roles.cache.get(appRole.roleId);
                 embed.addFields({
                     name: `${index + 1}. ${appRole.name}`,
-                    value: `**Rol:** ${role ?`<@&${appRole.roleId}>`: 'Rol niet gevonden'}\n**Open voor sollicitaties:** Ja`,
+                    value: `**Role:** ${role ?`<@&${appRole.roleId}>`: 'Role not found'}\n**Accepting applications:** Yes`,
                     inline: false
                 });
             });
 
             embed.setFooter({
-                text: "Gebruikers kunnen solliciteren met /apply submit of de rollen bekijken met /apply list"
+                text: "Users can apply with /apply submit or view available roles with /apply list"
             });
 
             return InteractionHelper.safeEditReply(interaction, { embeds: [embed], flags: ["Ephemeral"] });
         } else {
             return await replyUserError(interaction, {
                 type: ErrorTypes.CONFIGURATION,
-                message: 'Geen sollicitaties gevonden en geen sollicitatierollen ingesteld.\n' +
+                message: 'No applications found en geen sollicitatierollen ingesteld.\n' +
                     'Gebruik eerst `/app-admin roles add` om sollicitatierollen in te stellen.'
             });
         }
@@ -628,12 +628,12 @@ async function handleList(interaction) {
 
     applications.forEach((app) => {
         const statusView = getApplicationStatusPresentation(app?.status);
-        const roleName = app?.roleName || 'Onbekende rol';
-        const username = app?.username || 'Onbekende gebruiker';
+        const roleName = app?.roleName || 'Unknowne rol';
+        const username = app?.username || 'Unknowne gebruiker';
         const createdAt = app?.createdAt ? new Date(app.createdAt) : null;
         const createdAtDisplay = createdAt && !Number.isNaN(createdAt.getTime())
             ? createdAt.toLocaleString()
-            : 'Onbekende datum';
+            : 'Unknowne datum';
 
         embed.addFields({
             name: `${statusView.statusEmoji} ${roleName} - ${username}`,
