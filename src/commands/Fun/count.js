@@ -17,7 +17,7 @@ import { replyUserError, ErrorTypes } from '../../utils/errorHandler.js';
 export default {
   data: new SlashCommandBuilder()
     .setName('count')
-    .setDescription('Beheer het telspel van de server')
+    .setDescription('Manage the server counting game')
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .setDMPermission(false)
     .addSubcommand((subcommand) =>
@@ -27,7 +27,7 @@ export default {
         .addChannelOption((option) =>
           option
             .setName('channel')
-            .setDescription('Het kanaal waar geteld wordt')
+            .setDescription('The channel where counting takes place')
             .setRequired(true)
             .addChannelTypes(ChannelType.GuildText),
         )
@@ -40,7 +40,7 @@ export default {
         ),
     )
     .addSubcommand((subcommand) =>
-      subcommand.setName('disable').setDescription('Zet het telspel uit voor deze server'),
+      subcommand.setName('disable').setDescription('Disable the counting game for this server'),
     )
     .addSubcommand((subcommand) =>
       subcommand.setName('status').setDescription('Bekijk de status van het telspel'),
@@ -70,7 +70,7 @@ export default {
       }
 
       if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) {
-        return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'Je hebt **Server beheren** nodig om dit commando te gebruiken.' });
+        return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'You need **Manage Server** permission to use this command.' });
       }
 
       const guildId = interaction.guildId;
@@ -81,18 +81,18 @@ export default {
         const channel = interaction.options.getChannel('channel');
         const system = interaction.options.getString('system');
         if (!channel || channel.type !== ChannelType.GuildText) {
-          return await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'Kies een tekstkanaal voor het telspel.' });
+          return await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'Choose a text channel for the counting game.' });
         }
 
         if (config.enabled && config.channelId && config.channelId !== channel.id) {
-          return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: `Deze server heeft al een telkanaal: <#${config.channelId}>. Zet eerst dat telspel uit, of gebruik dat kanaal.` });
+          return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: `This server already has a counting channel: <#${config.channelId}>. Disable that game first or use that channel.` });
         }
 
         await activateCountingGame(interaction.client, guildId, channel.id, system);
         return await InteractionHelper.safeEditReply(interaction, {
           embeds: [
             successEmbed(
-              'Telspel ingeschakeld',
+              'Counting game enabled',
               `Het telspel is actief in ${channel} met het systeem **${getCountingSystemLabel(system)}**. Tel vanaf **1** omhoog; niemand mag twee keer achter elkaar.`,
             ),
           ],
@@ -102,25 +102,25 @@ export default {
       if (subcommand === 'disable') {
         if (!config.enabled) {
           return await InteractionHelper.safeEditReply(interaction, {
-            embeds: [infoEmbed('Telspel uitgeschakeld', 'Het telspel staat al uit in deze server.')],
+            embeds: [infoEmbed('Counting game disabled', 'The counting game is already disabled in this server.')],
           });
         }
 
         await disableCountingGame(interaction.client, guildId);
         return await InteractionHelper.safeEditReply(interaction, {
-          embeds: [successEmbed('Telspel uitgeschakeld', 'Het telspel is uitgezet.')],
+          embeds: [successEmbed('Counting game disabled', 'The counting game has been disabled.')],
         });
       }
 
       if (subcommand === 'status') {
         const fields = [
           { name: 'Aan', value: config.enabled ? 'Ja' : 'Nee', inline: true },
-          { name: 'Kanaal', value: config.channelId ? `<#${config.channelId}>` : 'Niet ingesteld', inline: true },
+          { name: 'Channel', value: config.channelId ? `<#${config.channelId}>` : 'Not configured', inline: true },
           { name: 'Systeem', value: getCountingSystemLabel(config.system), inline: true },
           { name: 'Volgende getal', value: getExpectedCountValue(config), inline: true },
           { name: 'Huidige reeks', value: `${config.currentStreak}`, inline: true },
           { name: 'Beste reeks', value: `${config.bestStreak || 0}`, inline: true },
-          { name: 'Laatste teller', value: config.lastUserId ? `<@${config.lastUserId}>` : 'Geen', inline: true },
+          { name: 'Last counter', value: config.lastUserId ? `<@${config.lastUserId}>` : 'None', inline: true },
         ];
 
         return await InteractionHelper.safeEditReply(interaction, {
@@ -160,14 +160,14 @@ export default {
           embeds: [
             createEmbed({
               title: 'Ranglijst van het telspel',
-              description: leaderboard.length > 0 ? leaderboard.join('\n') : 'Er is nog niet geteld.',
+              description: leaderboard.length > 0 ? leaderboard.join('\n') : 'No numbers have been counted yet.',
               color: 'primary',
             }),
           ],
         });
       }
 
-      return await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'Kies een geldige actie voor het telspel.' });
+      return await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'Choose a valid action for the counting game.' });
     } catch (error) {
       logger.error('Count command error:', error);
       return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Er ging iets mis bij het beheren van het telspel.' });
