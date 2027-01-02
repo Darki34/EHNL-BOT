@@ -46,7 +46,7 @@ export default {
                 throw createError(
                     "Beg cooldown active",
                     ErrorTypes.RATE_LIMIT,
-                    `Je bent moe van het bedelen! Probeer het over **${timeMessage}** weer.`,
+                    `You're tired from begging! Try again in **${timeMessage}**.`,
                     { remainingTime, minutes, seconds, cooldownType: 'beg' }
                 );
             }
@@ -63,10 +63,10 @@ export default {
                 newCash += amountWon;
 
                 const successMessages = [
-                    `Een vriendelijke vreemdeling gooit **$${amountWon.toLocaleString()}** in je bekertje.`,
-                    `Je zag een verlaten portemonnee! Je grijpt **$${amountWon.toLocaleString()}** en rent weg.`,
+                    `A kind stranger tosses **${amountWon.toLocaleString()}** into your cup.`,
+                    `You spotted an abandoned wallet! You grab **${amountWon.toLocaleString()}** and run away.`,
                     `Iemand had medelijden en gaf je **$${amountWon.toLocaleString()}**!`,
-                    `Je vond **$${amountWon.toLocaleString()}** onder een bankje in het park.`,
+                    `You found **${amountWon.toLocaleString()}** under a park bench.`,
                 ];
 
                 replyEmbed = successEmbed(
@@ -77,14 +77,14 @@ export default {
                 );
             } else {
                 const failMessages = [
-                    "De politie joeg je weg. Je kreeg niets.",
+                    "The police chased you away. You got nothing.",
                     "Iemand riep 'Zoek een baan!' en liep door.",
-                    "Een eekhoorn stal je enige muntje.",
-                    "Je wilde bedelen, maar schaamde je en gaf het op.",
+                    "A squirrel stole your only coin.",
+                    "You wanted to beg, but felt embarrassed and gave up.",
                 ];
 
                 replyEmbed = warningEmbed(
-                    'Niet genoeg geld',
+                    'Not enough money',
                     failMessages[Math.floor(Math.random() * failMessages.length)]
                 );
             }
