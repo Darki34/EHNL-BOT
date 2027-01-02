@@ -41,7 +41,7 @@ export default {
         .addStringOption((option) =>
             option
                 .setName("prize")
-                .setDescription("De prijs die wordt weggegeven.")
+                .setDescription("The prize being given away.")
                 .setRequired(true),
         )
         .addChannelOption((option) =>
@@ -116,7 +116,7 @@ export default {
         const row = createGiveawayButtons(false);
 
         const giveawayMessage = await targetChannel.send({
-            content: "🎉 **NIEUWE GIVEAWAY** 🎉",
+            content: "🎉 **NEW GIVEAWAY** 🎉",
             embeds: [embed],
             components: [row],
         });
@@ -138,12 +138,12 @@ export default {
                 guildId: interaction.guildId,
                 eventType: EVENT_TYPES.GIVEAWAY_CREATE,
                 data: {
-                    description: `Giveaway gemaakt: ${prizeName}`,
+                    description: `Giveaway created: ${prizeName}`,
                     channelId: targetChannel.id,
                     userId: interaction.user.id,
                     fields: [
                         {
-                            name: 'Prijs',
+                            name: 'Prize',
                             value: prizeName,
                             inline: true
                         },
@@ -153,7 +153,7 @@ export default {
                             inline: true
                         },
                         {
-                            name: 'Duur',
+                            name: 'Duration',
                             value: durationString,
                             inline: true
                         },
@@ -174,8 +174,8 @@ export default {
         await InteractionHelper.safeReply(interaction, {
             embeds: [
                 successEmbed(
-                    `Giveaway gestart! 🎉`,
-                    `Een nieuwe giveaway voor **${prizeName}** is gestart in ${targetChannel} en eindigt over **${durationString}**.`,
+                    `Giveaway started! 🎉`,
+                    `A new giveaway for **${prizeName}** is gestart in ${targetChannel} and ends in **${durationString}**.`,
                 ),
             ],
             flags: MessageFlags.Ephemeral,
