@@ -18,11 +18,11 @@ const durationChoices = [
 export default {
     data: new SlashCommandBuilder()
         .setName("timeout")
-        .setDescription("Geef een gebruiker een time-out.")
+        .setDescription("Timeout a user.")
         .addUserOption((option) =>
             option
                 .setName("target")
-                .setDescription("Gebruiker die een time-out krijgt")
+                .setDescription("User to timeout")
                 .setRequired(true),
         )
         .addIntegerOption(
@@ -34,7 +34,7 @@ export default {
                     .addChoices(...durationChoices),
         )
         .addStringOption((option) =>
-            option.setName("reason").setDescription("Reden voor de time-out"),
+            option.setName("reason").setDescription("Reason for the timeout"),
         )
         .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers),
     category: "moderation",
@@ -53,13 +53,13 @@ export default {
         const targetUser = interaction.options.getUser("target");
         const member = interaction.options.getMember("target");
         const durationMinutes = interaction.options.getInteger("duration");
-        const reason = interaction.options.getString("reason") || "Geen reden opgegeven";
+        const reason = interaction.options.getString("reason") || "No reason provided";
 
         if (!targetUser) {
             throw new TitanBotError(
                 'Missing target user',
                 ErrorTypes.USER_INPUT,
-                'Geef een gebruiker op voor de time-out.',
+                'Please specify a user to timeout.',
                 { subtype: 'invalid_user' },
             );
         }
@@ -68,21 +68,21 @@ export default {
             throw new TitanBotError(
                 "Cannot timeout self",
                 ErrorTypes.VALIDATION,
-                "Je kunt jezelf geen time-out geven.",
+                "You cannot timeout yourself.",
             );
         }
         if (targetUser.id === client.user.id) {
             throw new TitanBotError(
                 "Cannot timeout bot",
                 ErrorTypes.VALIDATION,
-                "Je kunt de bot geen time-out geven.",
+                "You cannot timeout the bot.",
             );
         }
         if (!member) {
             throw new TitanBotError(
                 "Target not found",
                 ErrorTypes.USER_INPUT,
-                "Deze gebruiker zit niet in de server.",
+                "This user is not in the server.",
             );
         }
 
