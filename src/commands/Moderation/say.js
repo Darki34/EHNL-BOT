@@ -32,18 +32,18 @@ function resolveTargetChannel(interaction) {
 export default {
     data: new SlashCommandBuilder()
         .setName('say')
-        .setDescription('Verstuur een bericht als de bot')
+        .setDescription('Send a message as the bot')
         .addStringOption((option) =>
             option
                 .setName('message')
-                .setDescription('Het bericht dat de bot moet sturen')
+                .setDescription('The message the bot should send')
                 .setRequired(true)
                 .setMaxLength(2000),
         )
         .addChannelOption((option) =>
             option
                 .setName('channel')
-                .setDescription('Kanaal om in te sturen (standaard dit kanaal)')
+                .setDescription('Channel to send it in (defaults to this channel)')
                 .addChannelTypes(...TEXT_CHANNEL_TYPES)
                 .setRequired(false),
         )
@@ -71,7 +71,7 @@ export default {
         if (!message) {
             return replyUserError(interaction, {
                 type: ErrorTypes.VALIDATION,
-                message: 'Het bericht mag niet leeg zijn.',
+                message: 'The message cannot be empty.',
             });
         }
 
@@ -79,7 +79,7 @@ export default {
         if (!channel) {
             return replyUserError(interaction, {
                 type: ErrorTypes.VALIDATION,
-                message: 'Kies een tekstkanaal of voer dit commando in een tekstkanaal uit.',
+                message: 'Choose a text channel or run this command in a text channel.',
             });
         }
 
@@ -89,14 +89,14 @@ export default {
         if (!memberPermissions?.has(PermissionFlagsBits.SendMessages)) {
             return replyUserError(interaction, {
                 type: ErrorTypes.PERMISSION,
-                message: `Je mag geen berichten sturen in ${channel}.`,
+                message: `You cannot send messages in ${channel}.`,
             });
         }
 
         if (!botPermissions?.has(PermissionFlagsBits.SendMessages)) {
             return replyUserError(interaction, {
                 type: ErrorTypes.PERMISSION,
-                message: `Ik mag geen berichten sturen in ${channel}.`,
+                message: `I cannot send messages in ${channel}.`,
             });
         }
 
@@ -124,8 +124,8 @@ export default {
         await InteractionHelper.safeEditReply(interaction, {
             embeds: [
                 successEmbed(
-                    'Bericht verstuurd',
-                    `Geplaatst in ${channel}. [Naar het bericht](${sentMessage.url})`,
+                    'Message sent',
+                    `Posted in ${channel}. [View message](${sentMessage.url})`,
                 ),
             ],
             flags: MessageFlags.Ephemeral,
