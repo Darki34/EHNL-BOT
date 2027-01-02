@@ -20,7 +20,8 @@ import { SECURITY_TOGGLES, buildHome, buildMemberView, canManageAdminRoles, hasA
 const P = PermissionFlagsBits;
 // Every action checks the clicker again: the panel stays usable after roles change.
 const REQUIRED = {
-    home: [P.ManageGuild, 'Server beheren'],
+    home: [P.ManageGuild, 'Manage Server'],
+    status: [P.ManageGuild, 'Manage Server'],
     toggle: [P.ManageGuild, 'Server beheren'],
     absences: [P.ManageGuild, 'Server beheren'],
     applications: [P.ManageGuild, 'Server beheren'],
@@ -99,6 +100,29 @@ export const adminButton = {
     async execute(interaction, client, [action, target]) {
         return guarded(interaction, client, action, async () => {
             const { guild, channel } = interaction;
+
+            if (action === 'status') {
+                if (guild.ownerId !== interaction.user.id && !isBotOwner(interaction.user.id)) {
+                    return tell(interaction, 'Only the server owner or bot owner can view bot status.');
+                }
+                const uptime = Math.floor((client.uptime || 0) / 1000);
+                const days = Math.floor(uptime / 86400);
+                const hours = Math.floor((uptime % 86400) / 3600);
+                const minutes = Math.floor((uptime % 3600) / 60);
+                await interaction.reply({
+                    embeds: [createEmbed({
+                        title: '🤖 Bot Status',
+                        fields: [
+                            { name: 'Status', value: '🟢 Online', inline: true },
+                            { name: 'Latency', value: `${Math.round(client.ws.ping)} ms`, inline: true },
+                            { name: 'Servers', value: `${client.guilds.cache.size}`, inline: true },
+                            { name: 'Uptime', value: `${days}d ${hours}h ${minutes}m`, inline: true },
+                        ],
+                    })],
+                    flags: MessageFlags.Ephemeral,
+                });
+                return;
+            }
 
             if (action === 'home') {
                 await interaction.deferUpdate();
