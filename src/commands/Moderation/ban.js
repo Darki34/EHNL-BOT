@@ -7,28 +7,28 @@ import { TitanBotError, ErrorTypes } from '../../utils/errorHandler.js';
 export default {
     data: new SlashCommandBuilder()
         .setName("ban")
-        .setDescription("Ban een gebruiker van de server")
+        .setDescription("Ban a user from the server")
         .addUserOption((option) =>
             option
                 .setName("target")
-                .setDescription("De gebruiker om te bannen")
+                .setDescription("The user to ban")
                 .setRequired(true),
         )
         .addStringOption((option) =>
-            option.setName("reason").setDescription("Reden voor de ban"),
+            option.setName("reason").setDescription("Reason for the ban"),
         )
         .setDefaultMemberPermissions(PermissionFlagsBits.BanMembers),
     category: "moderation",
 
     async execute(interaction, config, client) {
         const user = interaction.options.getUser("target");
-        const reason = interaction.options.getString("reason") || "Geen reden opgegeven";
+        const reason = interaction.options.getString("reason") || "No reason provided";
 
         if (!user) {
             throw new TitanBotError(
                 'Missing target user',
                 ErrorTypes.USER_INPUT,
-                'Geef een gebruiker op om te bannen.',
+                'Please specify a user to ban.',
                 { subtype: 'invalid_user' },
             );
         }
@@ -37,14 +37,14 @@ export default {
             throw new TitanBotError(
                 'Cannot ban self',
                 ErrorTypes.VALIDATION,
-                'Je kunt jezelf niet bannen.',
+                'You cannot ban yourself.',
             );
         }
         if (user.id === client.user.id) {
             throw new TitanBotError(
                 'Cannot ban bot',
                 ErrorTypes.VALIDATION,
-                'Je kunt de bot niet bannen.',
+                'You cannot ban the bot.',
             );
         }
 
