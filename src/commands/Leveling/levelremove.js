@@ -9,17 +9,17 @@ import { InteractionHelper } from '../../utils/interactionHelper.js';
 export default {
   data: new SlashCommandBuilder()
     .setName('levelremove')
-    .setDescription('Haal levels van een gebruiker af')
+    .setDescription('Remove levels from a user')
     .addUserOption((option) =>
       option
         .setName('user')
-        .setDescription('De gebruiker die levels verliest')
+        .setDescription('The user who will lose levels')
         .setRequired(true)
     )
     .addIntegerOption((option) =>
       option
         .setName('levels')
-        .setDescription('Aantal levels om te verwijderen')
+        .setDescription('Number of levels to remove')
         .setRequired(true)
         .setMinValue(1)
     )
@@ -33,7 +33,7 @@ export default {
     const hasPermission = await checkUserPermissions(
       interaction,
       PermissionFlagsBits.ManageGuild,
-      'Je hebt Server beheren nodig om dit commando te gebruiken.'
+      'You need Manage Server permission to use this command.'
     );
     if (!hasPermission) return;
 
@@ -43,7 +43,7 @@ export default {
         embeds: [
           new EmbedBuilder()
             .setColor('#f1c40f')
-            .setDescription('Het levelsysteem staat uit in deze server.')
+            .setDescription('The leveling system is disabled in this server.')
         ],
         flags: MessageFlags.Ephemeral
       });
@@ -58,7 +58,7 @@ export default {
       throw new TitanBotError(
         `User ${targetUser.id} not found in this guild`,
         ErrorTypes.USER_INPUT,
-        'Deze gebruiker zit niet in deze server.'
+        'This user is not in this server.'
       );
     }
 
@@ -76,8 +76,8 @@ export default {
     await InteractionHelper.safeEditReply(interaction, {
       embeds: [
         createEmbed({
-          title: 'Levels verwijderd',
-          description: `${levelsToRemove} levels verwijderd van ${targetUser.tag}.\n**Nieuw level:** ${updatedData.level}`,
+          title: 'Levels removed',
+          description: `Removed ${levelsToRemove} levels from ${targetUser.tag}.\n**New level:** ${updatedData.level}`,
           color: 'success'
         })
       ]
