@@ -32,7 +32,7 @@ function requireTicket(ticketData, channel) {
   if (!ticketData) {
     ticketUserError(
       'Geen ticketkanaal',
-      'Dit is geen ticketkanaal.',
+      'This is not a ticket channel.',
       ErrorTypes.VALIDATION,
       { channelId: channel?.id, guildId: channel?.guild?.id }
     );
@@ -55,14 +55,14 @@ function rethrowTicketError(error, operation, userMessage, context = {}) {
 export function buildTicketControlRows({ claimedBy = null, priority = 'none' } = {}) {
   const buttons = new ActionRowBuilder().addComponents(
     claimedBy
-      ? new ButtonBuilder().setCustomId('ticket_unclaim').setLabel('Vrijgeven').setStyle(ButtonStyle.Secondary).setEmoji('↩️')
-      : new ButtonBuilder().setCustomId('ticket_claim').setLabel('Ik pak dit op').setStyle(ButtonStyle.Success).setEmoji('🙋'),
-    new ButtonBuilder().setCustomId('ticket_close').setLabel('Sluiten').setStyle(ButtonStyle.Danger).setEmoji('🔒'),
+      ? new ButtonBuilder().setCustomId('ticket_unclaim').setLabel('Unclaim').setStyle(ButtonStyle.Secondary).setEmoji('↩️')
+      : new ButtonBuilder().setCustomId('ticket_claim').setLabel('Claim ticket').setStyle(ButtonStyle.Success).setEmoji('🙋'),
+    new ButtonBuilder().setCustomId('ticket_close').setLabel('Close').setStyle(ButtonStyle.Danger).setEmoji('🔒'),
   );
   const priorities = new ActionRowBuilder().addComponents(
     new StringSelectMenuBuilder()
       .setCustomId('ticket_setpriority')
-      .setPlaceholder('Prioriteit (alleen voor het team)')
+      .setPlaceholder('Priority (staff only)')
       .addOptions(Object.entries(PRIORITY_MAP).map(([value, info]) => ({
         value,
         label: info.label,
@@ -87,7 +87,7 @@ export const getUserTicketCount = wrapServiceBoundary(async function getUserTick
   context: {},
 });
 
-export async function createTicket(guild, member, categoryId, reason = 'Geen reden opgegeven', priority = 'none', { type = null, subject = null } = {}) {
+export async function createTicket(guild, member, categoryId, reason = 'No reason provided', priority = 'none', { type = null, subject = null } = {}) {
   try {
     const config = await getGuildConfig(guild.client, guild.id);
     const ticketConfig = config.tickets || {};
@@ -199,7 +199,7 @@ export async function createTicket(guild, member, categoryId, reason = 'Geen red
     const embed = createEmbed({
       title: `Ticket #${ticketNumber}${type ? ` · ${type.emoji} ${type.name}` : ''}`,
       description: [
-        `Welkom ${member}, fijn dat je er bent. De eigenaar reageert hier zo snel mogelijk.`,
+        `Welcome ${member}! The server owner will respond here as soon as possible.`,
         '',
         ...(subject ? [`**${subject}**`] : []),
         reason,
@@ -207,9 +207,9 @@ export async function createTicket(guild, member, categoryId, reason = 'Geen red
       color: (PRIORITY_MAP[priority] || PRIORITY_MAP.none).color,
       fields: [
         { name: 'Status', value: '🟢 Open', inline: true },
-        { name: 'Geclaimd door', value: 'Niet geclaimd', inline: true },
+        { name: 'Geclaimd door', value: 'Unclaimed', inline: true },
         { name: 'Prioriteit', value: priorityText(priority), inline: true },
-        { name: 'Gemaakt', value: `<t:${Math.floor(Date.now() / 1000)}:R>`, inline: true },
+        { name: 'Created', value: `<t:${Math.floor(Date.now() / 1000)}:R>`, inline: true },
       ],
       thumbnail: member.user?.displayAvatarURL?.() ?? null,
     });
@@ -249,13 +249,13 @@ export async function createTicket(guild, member, categoryId, reason = 'Geen red
     // The logger hides user errors, so record why Discord refused.
     logger.warn(`Ticket creation failed in guild ${guild?.id}: ${error.message}`);
     const userMessage = error.code === 50013
-      ? 'Ik mis rechten om een ticketkanaal te maken. Geef mijn rol **Kanalen beheren**, **Kanalen bekijken**, **Berichten sturen**, **Bestanden bijvoegen** en **Berichtgeschiedenis lezen**.'
-      : 'Ticket maken mislukt. Probeer het zo opnieuw.';
+      ? 'I am missing permissions to create ticket channels. Grant my role **Manage Channels**, **View Channels**, **Send Messages**, **Attach Files**, and **Read Message History**.'
+      : 'Failed to create the ticket. Please try again.';
     rethrowTicketError(error, 'createTicket', userMessage, { guildId: guild?.id, userId: member?.id });
   }
 }
 
-export async function closeTicket(channel, closer, reason = 'Geen reden opgegeven') {
+export async function closeTicket(channel, closer, reason = 'No reason provided') {
   try {
     const ticketData = requireTicket(await getTicketData(channel.guild.id, channel.id), channel);
     
@@ -292,8 +292,8 @@ export async function closeTicket(channel, closer, reason = 'Geen reden opgegeve
         const ticketCreator = await channel.client.users.fetch(ticketData.userId).catch(() => null);
         if (ticketCreator) {
           const dmEmbed = createEmbed({
-            title: '🎫 Je ticket is gesloten',
-            description: `Je ticket **${channel.name}** is gesloten.\n\n**Reden:** ${reason}\n**Gesloten door:** ${closer.tag}\n**Gesloten op:** <t:${Math.floor(Date.now() / 1000)}:F>\n\nBedankt voor het gebruiken van ons supportsysteem! Heb je nog vragen, maak dan gerust een nieuw ticket.`,
+            title: '🎫 Your ticket has been closed',
+            description: `Your ticket **${channel.name}** has been closed.\n\n**Reason:** ${reason}\n**Closed by:** ${closer.tag}\n**Closed at:** <t:${Math.floor(Date.now() / 1000)}:F>\n\nThank you for using our support system! If you have any other questions, feel free to open a new ticket.`,
             color: '#e74c3c',
             footer: { text: `Ticket-ID: ${ticketData.id}` }
           });
@@ -302,8 +302,8 @@ export async function closeTicket(channel, closer, reason = 'Geen reden opgegeve
 
           try {
             const feedbackEmbed = createEmbed({
-              title: '⭐ Hoe was de hulp?',
-              description: `We horen graag hoe het ging met **${channel.name}**.\nKies hieronder een beoordeling, dat duurt maar even!`,
+              title: '⭐ How was the support?',
+              description: `We would love to hear how your experience with **${channel.name}** went.\nChoose a rating below; it only takes a moment!`,
               color: '#F1C40F',
               footer: { text: 'Met je feedback kunnen we verbeteren.' },
             });
@@ -378,7 +378,7 @@ export async function closeTicket(channel, closer, reason = 'Geen reden opgegeve
       
       const updatedEmbed = createEmbed({
         title: embed.title || 'Ticket',
-        description: embed.description || 'Ticketgesprek',
+        description: embed.description || 'Ticket conversation',
         color: '#e74c3c',
         fields: embed.fields || [],
         footer: embed.footer
@@ -392,7 +392,7 @@ components: []
     
     const closeEmbed = createEmbed({
       title: 'Ticket gesloten',
-      description: `Dit ticket is gesloten door ${closer}.\n**Reden:** ${reason}${dmOnClose ? '\n\n📩 De maker van het ticket heeft een DM gekregen.' : ''}`,
+      description: `This ticket was closed by ${closer}.\n**Reason:** ${reason}${dmOnClose ? '\n\n📩 The ticket creator has received a DM.' : ''}`,
       color: '#e74c3c',
       footer: { text: `Ticket-ID: ${ticketData.id}` }
     });
@@ -400,12 +400,12 @@ components: []
     const controlRow = new ActionRowBuilder().addComponents(
       new ButtonBuilder()
         .setCustomId('ticket_reopen')
-        .setLabel('Ticket heropenen')
+        .setLabel('Reopen ticket')
         .setStyle(ButtonStyle.Success)
         .setEmoji('🔓'),
       new ButtonBuilder()
         .setCustomId('ticket_delete')
-        .setLabel('Ticket verwijderen')
+        .setLabel('Delete ticket')
         .setStyle(ButtonStyle.Danger)
         .setEmoji('🗑️')
     );
@@ -476,14 +476,14 @@ export async function claimTicket(channel, claimer) {
     }
     
     const claimEmbed = createEmbed({
-      title: 'Ticket geclaimd',
-      description: `🎉 ${claimer} heeft dit ticket geclaimd!`,
+      title: 'Ticket claimed',
+      description: `🎉 ${claimer} has claimed this ticket!`,
       color: '#2ecc71'
     });
     
     const claimStatusMessage = messages.find(m =>
       m.embeds.length > 0 &&
-      ['Ticket Claimed', 'Ticket Unclaimed', 'Ticket geclaimd', 'Ticket vrijgegeven'].includes(m.embeds[0].title)
+      ['Ticket Claimed', 'Ticket Unclaimed', 'Ticket claimed', 'Ticket unclaimed'].includes(m.embeds[0].title)
     );
 
     if (claimStatusMessage) {
@@ -592,8 +592,8 @@ export async function reopenTicket(channel, reopener) {
     }
     
     const reopenEmbed = createEmbed({
-      title: 'Ticket heropend',
-      description: `🔓 ${reopener} heeft dit ticket heropend!`,
+      title: 'Ticket reopened',
+      description: `🔓 ${reopener} has reopened this ticket!`,
       color: '#2ecc71'
     });
 
@@ -613,7 +613,7 @@ export async function reopenTicket(channel, reopener) {
     return { ticketData, movedToOpenCategory, openCategoryMoveFailed };
     
   } catch (error) {
-    rethrowTicketError(error, 'reopenTicket', 'Ticket heropenen mislukt. Probeer het zo opnieuw.', { guildId: channel?.guild?.id, channelId: channel?.id, reopenerId: reopener?.id });
+    rethrowTicketError(error, 'reopenTicket', 'Reopen ticket mislukt. Probeer het zo opnieuw.', { guildId: channel?.guild?.id, channelId: channel?.id, reopenerId: reopener?.id });
   }
 }
 
@@ -717,8 +717,8 @@ export async function deleteTicket(channel, deleter) {
     const ticketData = requireTicket(await getTicketData(channel.guild.id, channel.id), channel);
     
     const deleteEmbed = createEmbed({
-      title: 'Ticket verwijderd',
-      description: `🗑️ Dit ticket wordt over ${TICKET_DELETE_DELAY_SECONDS} seconden definitief verwijderd.`,
+      title: 'Ticket deleted',
+      description: `🗑️ This ticket will be permanently deleted in ${TICKET_DELETE_DELAY_SECONDS} seconds.`,
       color: '#e74c3c',
       footer: { text: `Ticket-ID: ${ticketData.id}` }
     });
@@ -794,7 +794,7 @@ export async function deleteTicket(channel, deleter) {
                 
                 const transcriptEmbed = buildStandardLogEmbed({
                   color: 0x3498db,
-                  title: 'Transcript van ticket',
+                  title: 'Ticket transcript',
                   description: [
                     formatLogLine('Ticket', `#${ticketData.id}`),
                     formatLogLine('Channel', `#${channel.name}`),
@@ -859,7 +859,7 @@ export async function deleteTicket(channel, deleter) {
     return ticketData;
     
   } catch (error) {
-    rethrowTicketError(error, 'deleteTicket', 'Ticket verwijderen mislukt. Probeer het zo opnieuw.', { guildId: channel?.guild?.id, channelId: channel?.id, deleterId: deleter?.id });
+    rethrowTicketError(error, 'deleteTicket', 'Delete ticket mislukt. Probeer het zo opnieuw.', { guildId: channel?.guild?.id, channelId: channel?.id, deleterId: deleter?.id });
   }
 }
 
@@ -902,7 +902,7 @@ export async function unclaimTicket(channel, unclaimer) {
       const claimedField = embed.fields?.find(f => ['Claimed By', 'Geclaimd door'].includes(f.name));
       
       if (claimedField) {
-        claimedField.value = 'Niet geclaimd';
+        claimedField.value = 'Unclaimed';
       }
       
       await ticketMessage.edit({ 
@@ -913,13 +913,13 @@ export async function unclaimTicket(channel, unclaimer) {
     
     const claimMessage = messages.find(m => 
       m.embeds.length > 0 && 
-      ['Ticket Claimed', 'Ticket Unclaimed', 'Ticket geclaimd', 'Ticket vrijgegeven'].includes(m.embeds[0].title)
+      ['Ticket Claimed', 'Ticket Unclaimed', 'Ticket claimed', 'Ticket unclaimed'].includes(m.embeds[0].title)
     );
     
     if (claimMessage) {
       const unclaimEmbed = createEmbed({
-        title: 'Ticket vrijgegeven',
-        description: `🔓 ${unclaimer} heeft dit ticket vrijgegeven!`,
+        title: 'Ticket unclaimed',
+        description: `🔓 ${unclaimer} has unclaimed this ticket!`,
         color: '#f39c12'
       });
       
@@ -929,8 +929,8 @@ export async function unclaimTicket(channel, unclaimer) {
       });
     } else {
       const unclaimEmbed = createEmbed({
-        title: 'Ticket vrijgegeven',
-        description: `🔓 ${unclaimer} heeft dit ticket vrijgegeven!`,
+        title: 'Ticket unclaimed',
+        description: `🔓 ${unclaimer} has unclaimed this ticket!`,
         color: '#f39c12'
       });
       
@@ -1022,7 +1022,7 @@ export async function updateTicketPriority(channel, priority, updater) {
     
     const updateEmbed = createEmbed({
       title: 'Prioriteit bijgewerkt',
-      description: `📊 Prioriteit van het ticket gewijzigd naar **${priorityInfo.emoji} ${priorityInfo.label}** door ${updater}`,
+      description: `📊 Ticket priority changed to **${priorityInfo.emoji} ${priorityInfo.label}** by ${updater}`,
       color: priorityInfo.color
     });
     
