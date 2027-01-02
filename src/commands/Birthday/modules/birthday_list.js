@@ -15,8 +15,8 @@ export default {
         if (sortedBirthdays.length === 0) {
             const embed = new EmbedBuilder()
                 .setColor(0xFF0000)
-                .setTitle('Geen verjaardagen')
-                .setDescription('Er zijn nog geen verjaardagen ingesteld in deze server.');
+                .setTitle('No Birthdays')
+                .setDescription('No birthdays have been set on this server yet.');
             return await InteractionHelper.safeEditReply(interaction, {
                 embeds: [embed]
             });
@@ -47,8 +47,8 @@ export default {
         if (displayIndex === 0) {
             const embed = new EmbedBuilder()
                 .setColor(0xFF0000)
-                .setTitle('Geen verjaardagen')
-                .setDescription('Geen van de huidige leden heeft een verjaardag ingesteld.');
+                .setTitle('No Birthdays')
+                .setDescription('None of the current members have set a birthday.');
             return await InteractionHelper.safeEditReply(interaction, {
                 embeds: [embed]
             });
@@ -58,8 +58,8 @@ export default {
 
         const embed = new EmbedBuilder()
             .setColor(0x00FF00)
-            .setTitle('Verjaardagen in de server')
-            .setDescription(`${birthdayList}\n\nTotaal: ${displayIndex} verjaardag${displayIndex !== 1 ? 'en' : ''}`);
+            .setTitle('Server Birthdays')
+            .setDescription(`${birthdayList}\n\nTotal: ${displayIndex} verjaardag${displayIndex !== 1 ? 'en' : ''}`);
 
         await InteractionHelper.safeEditReply(interaction, {
             embeds: [embed]
