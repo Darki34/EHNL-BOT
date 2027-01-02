@@ -15,7 +15,7 @@ export default {
         .addStringOption(option =>
             option
                 .setName('item_id')
-                .setDescription('ID van het item dat je wilt kopen')
+                .setDescription('ID of the item you want to buy')
                 .setRequired(true)
         )
         .addIntegerOption(option =>
@@ -40,7 +40,7 @@ export default {
 
             if (!item) {
                 throw createError(
-                    `Item ${itemId} niet gevonden`,
+                    `Item ${itemId} not found`,
                     ErrorTypes.VALIDATION,
                     `Het item-ID \`${itemId}\` bestaat niet in de winkel.`,
                     { itemId }
@@ -51,7 +51,7 @@ export default {
                 throw createError(
                     "Ongeldig aantal",
                     ErrorTypes.VALIDATION,
-                    "Je moet minstens 1 kopen.",
+                    "You must buy at least 1.",
                     { quantity }
                 );
             }
@@ -67,7 +67,7 @@ export default {
                 throw createError(
                     "Niet genoeg geld",
                     ErrorTypes.VALIDATION,
-                    `Je hebt **$${totalCost.toLocaleString()}** nodig voor ${quantity}x **${item.name}**, maar je hebt maar **$${userData.wallet.toLocaleString()}** contant.`,
+                    `You purchased **$${totalCost.toLocaleString()}** nodig voor ${quantity}x **${item.name}**, maar je hebt maar **$${userData.wallet.toLocaleString()}** contant.`,
                     { required: totalCost, current: userData.wallet, itemId, quantity }
                 );
             }
@@ -75,25 +75,25 @@ export default {
             if (item.type === "role" && itemId === "premium_role") {
                 if (!PREMIUM_ROLE_ID) {
                     throw createError(
-                        "Premium-rol niet ingesteld",
+                        "Premium role not configured",
                         ErrorTypes.CONFIGURATION,
-                        "Een beheerder heeft de **Premium-winkelrol** nog niet ingesteld.",
+                        "An administrator has not configured the **Premium shop role** yet.",
                         { itemId }
                     );
                 }
                 if (interaction.member.roles.cache.has(PREMIUM_ROLE_ID)) {
                     throw createError(
-                        "Je hebt deze rol al",
+                        "You already have this role",
                         ErrorTypes.VALIDATION,
-                        `Je hebt de rol **${item.name}** al.`,
+                        `You already have the role **${item.name}** al.`,
                         { itemId, roleId: PREMIUM_ROLE_ID }
                     );
                 }
                 if (quantity > 1) {
                     throw createError(
-                        "Ongeldig aantal voor rol",
+                        "Invalid quantity for role",
                         ErrorTypes.VALIDATION,
-                        `Je kunt de rol **${item.name}** maar één keer kopen.`,
+                        `You can only purchase the role **${item.name}** maar één keer kopen.`,
                         { itemId, quantity }
                     );
                 }
@@ -101,7 +101,7 @@ export default {
 
             userData.wallet -= totalCost;
 
-            let successDescription = `Je hebt ${quantity}x **${item.name}** gekocht voor **$${totalCost.toLocaleString()}**!`;
+            let successDescription = `You purchased ${quantity}x **${item.name}** for **$${totalCost.toLocaleString()}**!`;
 
             if (item.type === "role" && itemId === "premium_role") {
                 const member = interaction.member;
@@ -110,9 +110,9 @@ export default {
 
                 if (!role) {
                     throw createError(
-                        "Rol niet gevonden",
+                        "Rol not found",
                         ErrorTypes.CONFIGURATION,
-                        "De ingestelde premium-rol bestaat niet meer in deze server.",
+                        "The configured premium role no longer exists on this server.",
                         { roleId: PREMIUM_ROLE_ID }
                     );
                 }
@@ -122,14 +122,14 @@ export default {
                         role,
                         `Rol gekocht: ${item.name}`,
                     );
-                    successDescription += `\n\n**👑 Je hebt de rol ${role.toString()} gekregen!**`;
+                    successDescription += `\n\n**👑 You already have the role ${role.toString()} gekregen!**`;
                 } catch (roleError) {
                     userData.wallet += totalCost;
                     await setEconomyData(client, guildId, userId, userData);
                     throw createError(
-                        "Rol geven mislukt",
+                        "Failed to assign role",
                         ErrorTypes.DISCORD_API,
-                        "Het geld is afgeschreven, maar de rol geven mislukte. Je geld is teruggestort.",
+                        "The money was deducted, but the role could not be assigned. Your money has been refunded.",
                         { roleId: PREMIUM_ROLE_ID, originalError: roleError.message }
                     );
                 }
