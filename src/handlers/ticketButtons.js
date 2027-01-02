@@ -72,7 +72,7 @@ async function assertTicketPermission(interaction, client, actionLabel, options 
       ? 'Only the **server owner** or the **ticket creator** can do this.'
       : 'Only the **server owner** can do this.';
     throw createError(
-      'Geen toegang tot ticket',
+      'No access to ticket',
       ErrorTypes.PERMISSION,
       `${permissionMessage}\n\nYou are not allowed to: ${actionLabel}.`
     );
@@ -215,7 +215,7 @@ const myTicketsHandler = {
       const name = open ? `<#${ticket.id}>` : `Ticket${ticket.number ? ` #${ticket.number}` : ''}`;
       return `${open ? '🟢' : '🔴'} ${name}${ticket.subject ? ` — ${ticket.subject}` : ''} · <t:${Math.floor(new Date(ticket.createdAt) / 1000)}:R>`;
     });
-    await interaction.editReply({ embeds: [createEmbed({ title: '📂 Mijn tickets', description: lines.join('\n') || 'Je hebt nog geen tickets.' })] });
+    await interaction.editReply({ embeds: [createEmbed({ title: '📂 My tickets', description: lines.join('\n') || 'You do not have any tickets yet.' })] });
   }
 };
 
@@ -232,7 +232,7 @@ const closeTicketHandler = {
     try {
       if (!(await ensureGuildContext(interaction))) return;
 
-      await assertTicketPermission(interaction, client, 'dit ticket sluiten', { allowTicketCreator: true }, 2000);
+      await assertTicketPermission(interaction, client, 'close this ticket', { allowTicketCreator: true }, 2000);
 
       const modal = new ModalBuilder()
         .setCustomId('ticket_close_modal')
@@ -266,7 +266,7 @@ const closeTicketModalHandler = {
     try {
       if (!(await ensureGuildContext(interaction))) return;
 
-      await assertTicketPermission(interaction, client, 'dit ticket sluiten', { allowTicketCreator: true }, 2000);
+      await assertTicketPermission(interaction, client, 'close this ticket', { allowTicketCreator: true }, 2000);
 
       const deferSuccess = await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });
       if (!deferSuccess) return;
@@ -275,7 +275,7 @@ const closeTicketModalHandler = {
       const reason = providedReason || 'Closed via the ticket button without a reason.';
 
       await closeTicket(interaction.channel, interaction.user, reason);
-      await interaction.editReply({ embeds: [successEmbed('Ticket gesloten', 'This ticket has been closed.')] });
+      await interaction.editReply({ embeds: [successEmbed('Ticket closed', 'This ticket has been closed.')] });
     } catch (error) {
       logger.error('Error submitting close ticket modal:', error);
       if (!interaction.replied && !interaction.deferred) {
@@ -299,13 +299,13 @@ const claimTicketHandler = {
       if (!deferSuccess) return;
       
       await claimTicket(interaction.channel, interaction.user);
-      await interaction.editReply({ embeds: [successEmbed('Ticket geclaimd', 'Je hebt dit ticket geclaimd.')] });
+      await interaction.editReply({ embeds: [successEmbed('Ticket claimed', 'You have claimed this ticket.')] });
     } catch (error) {
       logger.error('Error claiming ticket:', error);
       if (!interaction.replied && !interaction.deferred) {
-        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: error.userMessage || 'Er ging iets mis bij het claimen van het ticket.' });
+        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: error.userMessage || 'Something went wrong while claiming the ticket.' });
       } else if (interaction.deferred) {
-        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: error.userMessage || 'Er ging iets mis bij het claimen van het ticket.' });
+        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: error.userMessage || 'Something went wrong while claiming the ticket.' });
       }
     }
   }
@@ -317,25 +317,25 @@ const priorityTicketHandler = {
     try {
       if (!(await ensureGuildContext(interaction))) return;
 
-      await assertTicketPermission(interaction, client, 'de prioriteit van tickets wijzigen', {}, 2000);
+      await assertTicketPermission(interaction, client, 'change ticket priority', {}, 2000);
 
       const deferSuccess = await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });
       if (!deferSuccess) return;
       
       const priority = args?.[0];
       if (!priority) {
-        await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'Een prioriteit is verplicht.' });
+        await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'A priority is required.' });
         return;
       }
 
       await updateTicketPriority(interaction.channel, priority, interaction.user);
-      await interaction.editReply({ embeds: [successEmbed('Prioriteit bijgewerkt', `Prioriteit van het ticket ingesteld op **${priority.toUpperCase()}**.`)] });
+      await interaction.editReply({ embeds: [successEmbed('Priority updated', `Ticket priority set to **${priority.toUpperCase()}**.`)] });
     } catch (error) {
       logger.error('Error updating ticket priority:', error);
       if (!interaction.replied && !interaction.deferred) {
-        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: error.userMessage || 'Er ging iets mis bij het wijzigen van de prioriteit.' });
+        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: error.userMessage || 'Something went wrong while updating the ticket priority.' });
       } else if (interaction.deferred) {
-        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: error.userMessage || 'Er ging iets mis bij het wijzigen van de prioriteit.' });
+        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: error.userMessage || 'Something went wrong while updating the ticket priority.' });
       }
     }
   }
@@ -347,7 +347,7 @@ const pinTicketHandler = {
     try {
       if (!(await ensureGuildContext(interaction))) return;
 
-      await assertTicketPermission(interaction, client, 'tickets vastpinnen', {}, 2000);
+      await assertTicketPermission(interaction, client, 'pin tickets', {}, 2000);
 
       const deferSuccess = await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });
       if (!deferSuccess) return;
@@ -356,7 +356,7 @@ const pinTicketHandler = {
       const category = channel.parent;
 
       if (!category) {
-        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Dit ticket staat niet in een categorie.' });
+        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'This ticket is not in a category.' });
         return;
       }
 
@@ -372,8 +372,8 @@ const pinTicketHandler = {
 
         await interaction.editReply({
           embeds: [createEmbed({
-            title: '📌 Ticket losgemaakt',
-            description: 'Dit ticket is losgemaakt en staat weer op de normale plek.',
+            title: '📌 Ticket unpinned',
+            description: 'This ticket has been unpinned and returned to its normal position.',
             color: 0x95A5A6
           })],
           flags: MessageFlags.Ephemeral
@@ -395,8 +395,8 @@ const pinTicketHandler = {
 
         await interaction.editReply({
           embeds: [createEmbed({
-            title: '📌 Ticket vastgepind',
-            description: 'Dit ticket is bovenaan de categorie vastgepind.',
+            title: '📌 Ticket pinned',
+            description: 'This ticket has been pinned to the top of the category.',
             color: 0x3498db
           })],
           flags: MessageFlags.Ephemeral
@@ -429,9 +429,9 @@ const pinTicketHandler = {
     } catch (error) {
       logger.error('Error pinning/unpinning ticket:', error);
       if (!interaction.replied && !interaction.deferred) {
-        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Vastpinnen of losmaken van het ticket mislukt.' });
+        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Failed to pin or unpin the ticket.' });
       } else if (interaction.deferred) {
-        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Vastpinnen of losmaken van het ticket mislukt.' });
+        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Failed to pin or unpin the ticket.' });
       }
     }
   }
@@ -443,20 +443,20 @@ const unclaimTicketHandler = {
     try {
       if (!(await ensureGuildContext(interaction))) return;
 
-      await assertTicketPermission(interaction, client, 'tickets vrijgeven', {}, 2000);
+      await assertTicketPermission(interaction, client, 'unclaim tickets', {}, 2000);
 
       const deferSuccess = await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });
       if (!deferSuccess) return;
       
       const { unclaimTicket } = await import('../services/ticket.js');
       await unclaimTicket(interaction.channel, interaction.member);
-      await interaction.editReply({ embeds: [successEmbed('Ticket vrijgegeven', 'Dit ticket is vrijgegeven.')] });
+      await interaction.editReply({ embeds: [successEmbed('Ticket unclaimed', 'This ticket has been unclaimed.')] });
     } catch (error) {
       logger.error('Error unclaiming ticket:', error);
       if (!interaction.replied && !interaction.deferred) {
-        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: error.userMessage || 'Er ging iets mis bij het vrijgeven van het ticket.' });
+        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: error.userMessage || 'Something went wrong while unclaiming the ticket.' });
       } else if (interaction.deferred) {
-        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: error.userMessage || 'Er ging iets mis bij het vrijgeven van het ticket.' });
+        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: error.userMessage || 'Something went wrong while unclaiming the ticket.' });
       }
     }
   }
@@ -468,24 +468,24 @@ const reopenTicketHandler = {
     try {
       if (!(await ensureGuildContext(interaction))) return;
 
-      await assertTicketPermission(interaction, client, 'tickets heropenen', {}, 2000);
+      await assertTicketPermission(interaction, client, 'reopen tickets', {}, 2000);
 
       const deferSuccess = await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });
       if (!deferSuccess) return;
       
       const { reopenTicket } = await import('../services/ticket.js');
       const { movedToOpenCategory, openCategoryMoveFailed } = await reopenTicket(interaction.channel, interaction.member);
-      let reopenMessage = 'Dit ticket is heropend.';
+      let reopenMessage = 'This ticket has been reopened.';
       if (openCategoryMoveFailed) {
-        reopenMessage += ' Let op: het kanaal kon niet terug naar de categorie met open tickets.';
+        reopenMessage += ' Note: the channel could not be moved back to the open tickets category.';
       }
-      await interaction.editReply({ embeds: [successEmbed('Ticket heropend', reopenMessage)] });
+      await interaction.editReply({ embeds: [successEmbed('Ticket reopened', reopenMessage)] });
     } catch (error) {
       logger.error('Error reopening ticket:', error);
       if (!interaction.replied && !interaction.deferred) {
-        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: error.userMessage || 'Er ging iets mis bij het heropenen van het ticket.' });
+        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: error.userMessage || 'Something went wrong while reopening the ticket.' });
       } else if (interaction.deferred) {
-        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: error.userMessage || 'Er ging iets mis bij het heropenen van het ticket.' });
+        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: error.userMessage || 'Something went wrong while reopening the ticket.' });
       }
     }
   }
@@ -497,14 +497,14 @@ const deleteTicketHandler = {
     try {
       if (!(await ensureGuildContext(interaction))) return;
 
-      await assertTicketPermission(interaction, client, 'tickets verwijderen', {}, 2000);
+      await assertTicketPermission(interaction, client, 'delete tickets', {}, 2000);
 
       const deferSuccess = await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });
       if (!deferSuccess) return;
       
       const { deleteTicket } = await import('../services/ticket.js');
       await deleteTicket(interaction.channel, interaction.member);
-      await interaction.editReply({ embeds: [successEmbed('Ticket verwijderd', 'Dit ticket wordt zo verwijderd.')] });
+      await interaction.editReply({ embeds: [successEmbed('Ticket deleted', 'This ticket will be deleted shortly.')] });
     } catch (error) {
       logger.error('Error deleting ticket:', error);
       if (!interaction.replied && !interaction.deferred) {
