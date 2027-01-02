@@ -3,23 +3,23 @@ import { InteractionHelper } from '../../utils/interactionHelper.js';
 
 export const PARTNERSHIP_AD = `🎄🚨 **EHNL | Emergency Hamburg Nederland 🇳🇱** 🚨🎄
 
-Ben jij klaar voor een geweldige Roleplay-ervaring in Emergency Hamburg? Dan zoeken wij jou!
+Are you ready for an amazing roleplay experience in Emergency Hamburg? We are looking for you!
 
-🔥 **Waarom EHNL joinen?**
-- 🚔 Een gezellige Nederlandse Roleplay-community.
-- 🤖 Een eigen, unieke EHNL Discord-bot.
-- 👑 Een Owner met veel ervaring en kennis.
-- 🚒 Leuke en realistische Roleplay-sessies.
-- 🤝 Een actieve community waar iedereen welkom is!
+🔥 **Why join EHNL?**
+- 🚔 A friendly Dutch roleplay community.
+- 🤖 Our own unique EHNL Discord bot.
+- 👑 An experienced and knowledgeable owner.
+- 🚒 Fun and realistic roleplay sessions.
+- 🤝 An active community where everyone is welcome!
 
-🎅 **Vier de feestdagen samen met EHNL!**
+🎅 **Celebrate the holidays with EHNL!**
 
-Wil jij onderdeel worden van onze community?
+Would you like to become part of our community?
 
-🔗 **Join ons hier:**
+🔗 **Join us here:**
 https://discord.gg/JwpVKVq9n
 
-🇳🇱 **EHNL – Jouw Roleplay-avontuur begint hier!**`;
+🇳🇱 **EHNL – Your roleplay adventure starts here!**`;
 
 export default {
   // Discord's 100 global commands are all taken.
@@ -27,9 +27,9 @@ export default {
   slashOnly: true,
   data: new SlashCommandBuilder()
     .setName('partnership')
-    .setDescription('Partnerschap met EHNL')
+    .setDescription('EHNL partnership')
     .setDMPermission(false)
-    .addSubcommand((sub) => sub.setName('ad').setDescription('Plaats de EHNL-advertentie in dit kanaal')),
+    .addSubcommand((sub) => sub.setName('ad').setDescription('Post the EHNL advertisement in this channel')),
 
   async execute(interaction) {
     return InteractionHelper.safeReply(interaction, { content: PARTNERSHIP_AD, allowedMentions: { parse: [] } });
