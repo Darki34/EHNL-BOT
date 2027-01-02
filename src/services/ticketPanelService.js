@@ -53,7 +53,7 @@ export const formatTicketTypes = (types) => types.map((type) => `${type.emoji} |
 export function buildTicketPanel(config) {
     const types = getTicketTypes(config);
     const embed = createEmbed({
-        title: (!config.ticketPanelTitle || /^hulp nodig\??$/i.test(config.ticketPanelTitle.trim())) ? '🎫 Need help?' : config.ticketPanelTitle,
+        title: (!config.ticketPanelTitle || String(config.ticketPanelTitle).toLowerCase().includes('hulp nodig')) ? '🎫 Need help?' : config.ticketPanelTitle,
         description: [
             (!config.ticketPanelMessage || config.ticketPanelMessage.trim().toLowerCase() === 'maak hier je ticket aan') ? 'Create your ticket here.' : config.ticketPanelMessage,
             '',
