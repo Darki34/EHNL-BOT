@@ -41,7 +41,7 @@ function buildButtonRow(guildConfig, guildId, disabled = false, panelStatus = nu
         buttons.push(
             new ButtonBuilder()
                 .setCustomId(`ticket_cfg_repost_${guildId}`)
-                .setLabel('Paneel opnieuw plaatsen')
+                .setLabel('Repost panel')
                 .setStyle(ButtonStyle.Primary)
                 .setEmoji('📌')
                 .setDisabled(disabled),
@@ -51,13 +51,13 @@ function buildButtonRow(guildConfig, guildId, disabled = false, panelStatus = nu
     buttons.push(
         new ButtonBuilder()
             .setCustomId(`ticket_cfg_dm_toggle_${guildId}`)
-            .setLabel('Privébericht bij sluiten')
+            .setLabel('DM on close')
             .setStyle(dmEnabled ? ButtonStyle.Success : ButtonStyle.Danger)
             .setEmoji(dmEnabled ? '📬' : '📭')
             .setDisabled(disabled),
         new ButtonBuilder()
             .setCustomId(`ticket_cfg_delete_${guildId}`)
-            .setLabel('Systeem verwijderen')
+            .setLabel('Delete system')
             .setStyle(ButtonStyle.Danger)
             .setEmoji('🗑️')
             .setDisabled(disabled),
@@ -78,9 +78,9 @@ async function repostTicketPanel(client, guild, guildConfig, guildId) {
     const channel = await guild.channels.fetch(guildConfig.ticketPanelChannelId).catch(() => null);
     if (!channel) {
         throw new TitanBotError(
-            'Paneelkanaal ontbreekt',
+            'Panel channel missing',
             ErrorTypes.CONFIGURATION,
-            'Het ingestelde paneelkanaal bestaat niet meer. Kies een nieuw kanaal in het dashboard.',
+            'The configured panel channel no longer exists. Choose a new channel in the dashboard.',
         );
     }
 
@@ -99,17 +99,17 @@ function formatCloseDuration(ms) {
 }
 
 function buildDashboardEmbed(config, guild, panelStatus = null, ticketStats = null) {
-    const panelChannel = config.ticketPanelChannelId ? `<#${config.ticketPanelChannelId}>` : '`Niet ingesteld`';
-    const ticketLogsChannel = config.ticketLogsChannelId ? `<#${config.ticketLogsChannelId}>` : '`Niet ingesteld`';
-    const transcriptChannel = config.ticketTranscriptChannelId ? `<#${config.ticketTranscriptChannelId}>` : '`Niet ingesteld`';
+    const panelChannel = config.ticketPanelChannelId ? `<#${config.ticketPanelChannelId}>` : '`Not configured`';
+    const ticketLogsChannel = config.ticketLogsChannelId ? `<#${config.ticketLogsChannelId}>` : '`Not configured`';
+    const transcriptChannel = config.ticketTranscriptChannelId ? `<#${config.ticketTranscriptChannelId}>` : '`Not configured`';
 
     const openCategoryChannel = config.ticketCategoryId ? guild.channels.cache.get(config.ticketCategoryId) : null;
-    const openCategory = openCategoryChannel ? openCategoryChannel.toString() : '`Niet ingesteld`';
+    const openCategory = openCategoryChannel ? openCategoryChannel.toString() : '`Not configured`';
     
     const closedCategoryChannel = config.ticketClosedCategoryId ? guild.channels.cache.get(config.ticketClosedCategoryId) : null;
-    const closedCategory = closedCategoryChannel ? closedCategoryChannel.toString() : '`Niet ingesteld`';
+    const closedCategory = closedCategoryChannel ? closedCategoryChannel.toString() : '`Not configured`';
 
-    const rawMsg = config.ticketPanelMessage || 'Klik op de knop hieronder om een supportticket te maken.';
+    const rawMsg = config.ticketPanelMessage || 'Click the button below to create a support ticket.';
     const panelMsg = `\`${rawMsg.length > 60 ? rawMsg.substring(0, 60) + '…' : rawMsg}\``;
 
     let panelStatusValue = formatPanelStatusField(panelStatus);
@@ -118,66 +118,66 @@ function buildDashboardEmbed(config, guild, panelStatus = null, ticketStats = nu
     const avgCloseTime = ticketStats ? formatCloseDuration(ticketStats.avgCloseTimeMs) : '`—`';
     const feedbackSummary = ticketStats?.feedbackCount
         ? `${ticketStats.avgRating}/5 (${ticketStats.feedbackCount} rating${ticketStats.feedbackCount !== 1 ? 's' : ''})`
-        : '`Nog geen beoordelingen`';
+        : '`No ratings yet`';
 
     return new EmbedBuilder()
-        .setTitle('🎫 Dashboard ticketsysteem')
-        .setDescription(`Beheer het ticketsysteem van **${guild.name}**.\nKies hieronder een optie om een instelling te wijzigen.`)
+        .setTitle('🎫 Ticket System Dashboard')
+        .setDescription(`Manage the ticket system for **${guild.name}**.\nChoose an option below to update a setting.`)
         .setColor(getColor('info'))
         .addFields(
-            { name: 'Status van paneel', value: panelStatusValue, inline: false },
-            { name: 'Paneelkanaal', value: panelChannel, inline: true },
+            { name: 'Panel status', value: panelStatusValue, inline: false },
+            { name: 'Panel channel', value: panelChannel, inline: true },
             { name: '\u200B', value: '\u200B', inline: true },
-            { name: 'Categorie open tickets', value: openCategory, inline: true },
-            { name: 'Categorie gesloten tickets', value: closedCategory, inline: true },
+            { name: 'Open ticket category', value: openCategory, inline: true },
+            { name: 'Closed ticket category', value: closedCategory, inline: true },
             { name: '\u200B', value: '\u200B', inline: true },
-            { name: 'Paneelbericht', value: panelMsg, inline: false },
-            { name: 'Max. tickets per gebruiker', value: String(config.maxTicketsPerUser || 3), inline: true },
-            { name: 'Privébericht bij sluiten', value: config.dmOnClose !== false ? 'Aan' : 'Uit', inline: true },
-            { name: 'Kanaal ticketlogs', value: ticketLogsChannel, inline: true },
-            { name: 'Kanaal transcripten', value: transcriptChannel, inline: true },
+            { name: 'Panel message', value: panelMsg, inline: false },
+            { name: 'Max. tickets per user', value: String(config.maxTicketsPerUser || 3), inline: true },
+            { name: 'DM on close', value: config.dmOnClose !== false ? 'On' : 'Off', inline: true },
+            { name: 'Ticket log channel', value: ticketLogsChannel, inline: true },
+            { name: 'Transcript channel', value: transcriptChannel, inline: true },
             { name: '\u200B', value: '\u200B', inline: true },
             { name: 'Open tickets', value: openTickets, inline: true },
-            { name: 'Gem. afhandeltijd', value: avgCloseTime, inline: true },
-            { name: 'Beoordeling', value: feedbackSummary, inline: true },
+            { name: 'Average resolution time', value: avgCloseTime, inline: true },
+            { name: 'Rating', value: feedbackSummary, inline: true },
         )
-        .setFooter({ text: 'Kies hieronder een optie • Dashboard sluit na 10 minuten inactiviteit' })
+        .setFooter({ text: 'Choose an option below • Dashboard closes after 10 minutes of inactivity' })
         .setTimestamp();
 }
 
 function buildSelectMenu(guildId) {
     return new StringSelectMenuBuilder()
         .setCustomId(`ticket_config_${guildId}`)
-        .setPlaceholder('Kies een instelling...')
+        .setPlaceholder('Choose a setting...')
         .addOptions(
             new StringSelectMenuOptionBuilder()
-                .setLabel('Paneelbericht bewerken')
-                .setDescription('Wijzig het bericht op het ticketpaneel')
+                .setLabel('Panel message bewerken')
+                .setDescription('Change the message shown on the ticket panel')
                 .setValue('panel_message')
                 .setEmoji('📝'),
             new StringSelectMenuOptionBuilder()
-                .setLabel('Categorie open tickets wijzigen')
-                .setDescription('Categorie voor nieuwe tickets')
+                .setLabel('Open ticket category wijzigen')
+                .setDescription('Category for new tickets')
                 .setValue('open_category')
                 .setEmoji('📁'),
             new StringSelectMenuOptionBuilder()
-                .setLabel('Categorie gesloten tickets wijzigen')
-                .setDescription('Categorie voor gesloten tickets')
+                .setLabel('Closed ticket category wijzigen')
+                .setDescription('Category for closed tickets')
                 .setValue('closed_category')
                 .setEmoji('📂'),
             new StringSelectMenuOptionBuilder()
-                .setLabel('Max. tickets per gebruiker instellen')
-                .setDescription('Beperk het aantal open tickets per gebruiker')
+                .setLabel('Max. tickets per user instellen')
+                .setDescription('Limit the number of open tickets per user')
                 .setValue('max_tickets')
                 .setEmoji('🔢'),
             new StringSelectMenuOptionBuilder()
-                .setLabel('Kanaal ticketlogs instellen')
-                .setDescription('Kanaal voor feedback, gebeurtenissen en logs van tickets')
+                .setLabel('Ticket log channel instellen')
+                .setDescription('Channel for ticket feedback, events, and logs')
                 .setValue('logs_channel')
                 .setEmoji('🎫'),
             new StringSelectMenuOptionBuilder()
-                .setLabel('Kanaal transcripten instellen')
-                .setDescription('Kanaal voor transcripten bij het verwijderen')
+                .setLabel('Transcript channel instellen')
+                .setDescription('Channel for transcripts when tickets are deleted')
                 .setValue('transcript_channel')
                 .setEmoji('📜'),
         );
@@ -227,9 +227,9 @@ export default {
 
             if (!guildConfig.ticketPanelChannelId) {
                 throw new TitanBotError(
-                    'Ticketsysteem niet ingesteld',
+                    'Ticket system not configured',
                     ErrorTypes.CONFIGURATION,
-                    'Het ticketsysteem is nog niet ingesteld. Voer eerst `/ticket setup` uit.',
+                    'The ticket system has not been configured yet. Run `/ticket setup` first.',
                 );
             }
 
@@ -300,21 +300,21 @@ export default {
 async function handlePanelMessage(selectInteraction, rootInteraction, guildConfig, guildId, client) {
     const modal = new ModalBuilder()
         .setCustomId('ticket_cfg_panel_msg')
-        .setTitle('📝 Paneelbericht bewerken')
+        .setTitle('📝 Panel message bewerken')
         .addComponents(
             new ActionRowBuilder().addComponents(
                 new TextInputBuilder()
                     .setCustomId('panel_msg_input')
-                    .setLabel('Paneelbericht')
+                    .setLabel('Panel message')
                     .setStyle(TextInputStyle.Paragraph)
                     .setValue(
                         guildConfig.ticketPanelMessage ||
-                            'Klik op de knop hieronder om een supportticket te maken.',
+                            'Click the button below to create a support ticket.',
                     )
                     .setMaxLength(2000)
                     .setMinLength(1)
                     .setRequired(true)
-                    .setPlaceholder('Klik op de knop hieronder om een supportticket te maken.'),
+                    .setPlaceholder('Click the button below to create a support ticket.'),
             ),
         );
 
@@ -339,11 +339,11 @@ async function handlePanelMessage(selectInteraction, rootInteraction, guildConfi
     await submitted.reply({
         embeds: [
             successEmbed(
-                '✅ Paneelbericht bijgewerkt',
+                '✅ Panel message bijgewerkt',
                 `Het paneelbericht is bijgewerkt.${
                     panelUpdated
                         ? '\nHet live paneel is ook ververst.'
-                        : '\n> **Let op:** het live paneel is niet gevonden. Gebruik **Paneel opnieuw plaatsen** in het dashboard.'
+                        : '\n> **Let op:** het live paneel is niet gevonden. Gebruik **Repost panel** in het dashboard.'
                 }`,
             ),
         ],
@@ -365,9 +365,9 @@ async function handleOpenCategory(selectInteraction, rootInteraction, guildConfi
     await selectInteraction.followUp({
         embeds: [
             new EmbedBuilder()
-                .setTitle('📁 Categorie open tickets wijzigen')
+                .setTitle('📁 Open ticket category wijzigen')
                 .setDescription(
-                    `**Huidig:** ${guildConfig.ticketCategoryId ? `<#${guildConfig.ticketCategoryId}>` : '`Niet ingesteld`'}\n\nKies de categorie voor nieuwe tickets.`,
+                    `**Huidig:** ${guildConfig.ticketCategoryId ? `<#${guildConfig.ticketCategoryId}>` : '`Not configured`'}\n\nKies de categorie voor nieuwe tickets.`,
                 )
                 .setColor(getColor('info')),
         ],
@@ -393,7 +393,7 @@ async function handleOpenCategory(selectInteraction, rootInteraction, guildConfi
         await catInteraction.followUp({
             embeds: [
                 successEmbed(
-                    'Categorie open tickets bijgewerkt',
+                    'Open ticket category bijgewerkt',
                     `Nieuwe tickets komen nu in **${category.name}**.`,
                 ),
             ],
@@ -425,9 +425,9 @@ async function handleClosedCategory(selectInteraction, rootInteraction, guildCon
     await selectInteraction.followUp({
         embeds: [
             new EmbedBuilder()
-                .setTitle('📂 Categorie gesloten tickets wijzigen')
+                .setTitle('📂 Closed ticket category wijzigen')
                 .setDescription(
-                    `**Huidig:** ${guildConfig.ticketClosedCategoryId ? `<#${guildConfig.ticketClosedCategoryId}>` : '`Niet ingesteld`'}\n\nKies de categorie voor gesloten tickets.`,
+                    `**Huidig:** ${guildConfig.ticketClosedCategoryId ? `<#${guildConfig.ticketClosedCategoryId}>` : '`Not configured`'}\n\nKies de categorie voor gesloten tickets.`,
                 )
                 .setColor(getColor('info')),
         ],
@@ -453,7 +453,7 @@ async function handleClosedCategory(selectInteraction, rootInteraction, guildCon
         await catInteraction.followUp({
             embeds: [
                 successEmbed(
-                    'Categorie gesloten tickets bijgewerkt',
+                    'Closed ticket category bijgewerkt',
                     `Gesloten tickets gaan nu naar **${category.name}**.`,
                 ),
             ],
@@ -476,7 +476,7 @@ async function handleClosedCategory(selectInteraction, rootInteraction, guildCon
 async function handleMaxTickets(selectInteraction, rootInteraction, guildConfig, guildId, client) {
     const modal = new ModalBuilder()
         .setCustomId('ticket_cfg_max_tickets')
-        .setTitle('Max. tickets per gebruiker instellen')
+        .setTitle('Max. tickets per user instellen')
         .addComponents(
             new ActionRowBuilder().addComponents(
                 new TextInputBuilder()
@@ -540,7 +540,7 @@ async function handleDmOnClose(btnInteraction, rootInteraction, guildConfig, gui
     await btnInteraction.followUp({
         embeds: [
             successEmbed(
-                'Privébericht bij sluiten bijgewerkt',
+                'DM on close bijgewerkt',
                 `Gebruikers krijgen **${newState ? 'nu' : 'niet meer'}** een privébericht als hun ticket wordt gesloten.`,
             ),
         ],
@@ -562,7 +562,7 @@ async function handleLogsChannel(selectInteraction, rootInteraction, guildConfig
     await selectInteraction.followUp({
         embeds: [
             new EmbedBuilder()
-                .setTitle('🎫 Kanaal ticketlogs kiezen')
+                .setTitle('🎫 Ticket log channel kiezen')
                 .setDescription('Kies waar feedback, gebeurtenissen (openen, sluiten, claimen) en andere logs heen gaan.')
                 .setColor(getColor('info')),
         ],
@@ -614,7 +614,7 @@ async function handleTranscriptChannel(selectInteraction, rootInteraction, guild
     await selectInteraction.followUp({
         embeds: [
             new EmbedBuilder()
-                .setTitle('📜 Kanaal transcripten kiezen')
+                .setTitle('📜 Transcript channel kiezen')
                 .setDescription('Kies waar transcripten heen gaan als tickets worden verwijderd.')
                 .setColor(getColor('info'))
         ],
@@ -739,7 +739,7 @@ async function handleRepostPanel(btnInteraction, rootInteraction, guildConfig, g
             successEmbed(
                 'Paneel opnieuw geplaatst',
                 `Een nieuw ticketpaneel is geplaatst in <#${guildConfig.ticketPanelChannelId}>.${
-                    sentPanel.url ? `\n[Paneelbericht openen](${sentPanel.url})` : ''
+                    sentPanel.url ? `\n[Panel message openen](${sentPanel.url})` : ''
                 }`,
             ),
         ],
