@@ -261,7 +261,7 @@ export const adminModal = {
                 if (!isBotOwner(interaction.user.id)) return interaction.editReply('Only the bot owner can remove the bot from a server.');
                 const guildId = interaction.fields.getTextInputValue('guild_id').trim();
                 const confirmedName = interaction.fields.getTextInputValue('guild_name').trim();
-                if (!/^\\d{17,20}$/.test(guildId)) return interaction.editReply('That server ID is not valid.');
+                if (!/^\d{17,20}$/.test(guildId)) return interaction.editReply('That server ID is not valid.');
                 const targetGuild = await client.guilds.fetch(guildId).catch(() => null);
                 if (!targetGuild) return interaction.editReply('I could not find a server with that ID.');
                 if (targetGuild.name !== confirmedName) return interaction.editReply('The server name does not match exactly. Nothing was changed.');
