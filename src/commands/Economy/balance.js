@@ -12,7 +12,7 @@ export default {
         .addUserOption(option =>
             option
                 .setName('user')
-                .setDescription('Gebruiker van wie je het saldo wilt zien')
+                .setDescription('User whose balance you want to view')
                 .setRequired(false)
         ),
 
@@ -32,7 +32,7 @@ export default {
             throw createError(
                 "Bot user queried for balance",
                 ErrorTypes.VALIDATION,
-                "Bots hebben geen saldo."
+                "Bots do not have a balance."
             );
         }
 
@@ -42,9 +42,9 @@ export default {
 
         if (!userData) {
             throw createError(
-                "Economiegegevens laden mislukt",
+                "Failed to load economy data",
                 ErrorTypes.DATABASE,
-                "Economiegegevens laden mislukt. Probeer het later opnieuw.",
+                "Failed to load economy data. Please try again.",
                 { userId: targetUser.id, guildId }
             );
         }
