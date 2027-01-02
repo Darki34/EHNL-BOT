@@ -15,7 +15,7 @@ const PREMIUM_BONUS_PERCENTAGE = 0.1;
 export default {
     data: new SlashCommandBuilder()
         .setName('daily')
-        .setDescription('Claim je dagelijkse beloning'),
+        .setDescription('Claim your daily reward'),
 
     execute: withErrorHandling(async (interaction, config, client) => {
         const deferred = await InteractionHelper.safeDefer(interaction);
@@ -33,7 +33,7 @@ export default {
                 throw createError(
                     "Failed to load economy data for daily",
                     ErrorTypes.DATABASE,
-                    "Je economiegegevens laden mislukt. Probeer het later opnieuw.",
+                    "Failed to load your economy data. Please try again later.",
                     { userId, guildId }
                 );
             }
@@ -45,7 +45,7 @@ export default {
                 throw createError(
                     "Daily cooldown active",
                     ErrorTypes.RATE_LIMIT,
-                    `Je moet wachten voor je je beloning weer kunt claimen. Probeer het over **${formatDuration(timeRemaining)}**.`,
+                    `You must wait before claiming your reward again. Try again in **${formatDuration(timeRemaining)}**.`,
                     { timeRemaining, cooldownType: 'daily' }
                 );
             }
@@ -85,11 +85,11 @@ export default {
             });
 
             const embed = successEmbed(
-                "✅ Dagbeloning geclaimd!",
-                `Je hebt je dagelijkse **$${earned.toLocaleString()}** geclaimd!${bonusMessage}`
+                "✅ Dagbeloning !",
+                `You claimed your daily **$${earned.toLocaleString()}** !${bonusMessage}`
             )
                 .addFields({
-                    name: "Nieuw contant saldo",
+                    name: "New Cash Balance",
                     value: `$${userData.wallet.toLocaleString()}`,
                     inline: true,
                 })
