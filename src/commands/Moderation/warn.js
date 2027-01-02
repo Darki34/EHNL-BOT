@@ -100,7 +100,7 @@ export default {
             embeds: [
                 successEmbed(
                     `⚠️ **Gewaarschuwd:** ${target.tag}`,
-                    `**Reden:** ${reason}\n**Aantal waarschuwingen:** ${totalCount}`,
+                    `**Reason:** ${reason}\n**Ontal warningen:** ${totalCount}`,
                 ),
             ],
         });
