@@ -78,7 +78,7 @@ export default {
 
             if (availableSpace <= 0) {
                 throw createError(
-                    "De bank is vol",
+                    "The bank is full",
                     ErrorTypes.VALIDATION,
                     `Your bank is full (maximum: $${maxBank.toLocaleString()}). Purchase a **Bank Upgrade** to increase your limit.`,
                     { maxBank, currentBank: userData.bank, userId }
