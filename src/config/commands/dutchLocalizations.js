@@ -1,141 +1,14 @@
-export const DUTCH_COMMAND_LOCALIZATIONS = Object.freeze({
-  absence: { name: 'afwezigheid', description: 'Meld je afwezigheid of bekijk wie er niet beschikbaar is.' },
-  admin: { name: 'adminpaneel', description: 'Open het beheer voor beveiliging, leden en kanaalacties.' },
-  'app-admin': { name: 'sollicitatiesstaff', description: 'Beheer sollicitaties en wijs ze toe aan medewerkers.' },
-  apply: { name: 'sollicitaties', description: 'Beheer sollicitaties voor rollen op de server.' },
-  ask: { name: 'vraag', description: 'Stel een vraag aan de AI-assistent.' },
-  autorole: { name: 'welkomstrol', description: 'Stel in welke rol nieuwe leden automatisch krijgen.' },
-  autoverify: { name: 'automatischverifiëren', description: 'Stel automatische verificatie van nieuwe leden in.' },
-  avatar: { name: 'profielfoto', description: 'Bekijk de profielfoto van jezelf of een ander lid.' },
-  balance: { name: 'saldo', description: 'Bekijk je saldo of dat van een ander lid.' },
-  ban: { name: 'verbannen', description: 'Verwijder een lid permanent van de server.' },
-  baseconvert: { name: 'talstelsel', description: 'Reken een getal om tussen talstelsels, zoals decimaal en binair.' },
-  beg: { name: 'bedelen', description: 'Ontvang een klein bedrag door te bedelen.' },
-  birthday: { name: 'verjaardag', description: 'Stel je verjaardag in en beheer verjaardagsmeldingen.' },
-  buy: { name: 'kopen', description: 'Koop een item met je saldo.' },
-  calculate: { name: 'berekenen', description: 'Bereken een wiskundige uitdrukking.' },
-  cases: { name: 'moderatiezaken', description: 'Bekijk en filter moderatiezaken en auditlogs.' },
-  claim: { name: 'claimticket', description: 'Claim een open ticket en word de behandelaar.' },
-  close: { name: 'sluitticket', description: 'Sluit het huidige ticket.' },
-  commands: { name: 'commandobeheer', description: 'Schakel servercommando’s en categorieën in of uit.' },
-  configwizard: { name: 'installatiewizard', description: 'Stel de bot stap voor stap in voor deze server.' },
-  count: { name: 'telspel', description: 'Stel het telspel in en beheer de instellingen.' },
-  countdown: { name: 'aftellen', description: 'Start een afteltimer in een kanaal.' },
-  crime: { name: 'misdaad', description: 'Verdien geld met een misdaad, maar loop kans te verliezen.' },
-  daily: { name: 'dagbeloning', description: 'Claim je dagelijkse beloning.' },
-  deposit: { name: 'storten', description: 'Stort geld uit je portemonnee naar je bank.' },
-  dm: { name: 'privebericht', description: 'Stuur als medewerker een privébericht naar een lid.' },
-  economy: { name: 'economiebeheer', description: 'Beheer de economie-instellingen van de server.' },
-  eleaderboard: { name: 'rijkdomranglijst', description: 'Bekijk de rijkste leden van de server.' },
-  embedbuilder: { name: 'embedmaken', description: 'Bouw een embed en bekijk vooraf hoe die eruitziet.' },
-  fight: { name: 'vechten', description: 'Speel een tekstgevecht tegen een ander lid.' },
-  firstmsg: { name: 'eerstbericht', description: 'Open het eerste bericht in dit kanaal.' },
-  fish: { name: 'vissen', description: 'Ga vissen en verdien geld of vangst.' },
-  flip: { name: 'muntgooien', description: 'Gooi een munt op en kies kop of munt.' },
-  gamble: { name: 'gokken', description: 'Waag geld om mogelijk meer te winnen.' },
-  gcreate: { name: 'weggeefactie', description: 'Start een weggeefactie in een kanaal.' },
-  gdelete: { name: 'weggeefactie-wissen', description: 'Verwijder een weggeefactie en de bijbehorende registratie.' },
-  gend: { name: 'weggeefactie-beeindigen', description: 'Beëindig een weggeefactie en kies de winnaar(s).' },
-  generatepassword: { name: 'wachtwoordmaken', description: 'Genereer een sterk, willekeurig wachtwoord.' },
-  goodbye: { name: 'afscheidsbericht', description: 'Stel afscheidsberichten voor de server in.' },
-  greet: { name: 'welkombeheer', description: 'Beheer de instellingen voor welkom en afscheid.' },
-  greroll: { name: 'winnaaropnieuw', description: 'Trek nieuwe winnaar(s) voor een afgelopen weggeefactie.' },
-  help: { name: 'hulp', description: 'Bekijk uitleg en blader door alle botcommando’s.' },
-  hexcolor: { name: 'hexkleur', description: 'Genereer een hexkleur en bekijk een voorbeeld.' },
-  ingame: { name: 'spelstatus', description: 'Beheer de lijst met leden die ingame zijn.' },
-  inventory: { name: 'inventaris', description: 'Bekijk de items in je inventaris.' },
-  join: { name: 'spraakkanaal', description: 'Verbind de bot met je spraakkanaal zonder muziek.' },
-  jointocreate: { name: 'kanaalmaker', description: 'Stel tijdelijke spraakkanalen in en beheer ze.' },
-  kick: { name: 'verwijderen', description: 'Verwijder een lid van de server; die kan later terugkomen.' },
-  leaderboard: { name: 'levelranglijst', description: 'Bekijk de levelranglijst van de server.' },
-  level: { name: 'levelbeheer', description: 'Stel het levelsysteem en de bijbehorende instellingen in.' },
-  leveladd: { name: 'levelsgeven', description: 'Geef een lid extra levels.' },
-  levelremove: { name: 'levelswissen', description: 'Verwijder levels van een lid.' },
-  levelset: { name: 'levelinstellen', description: 'Stel het level van een lid rechtstreeks in.' },
-  lock: { name: 'kanaalvergrendelen', description: 'Blokkeer berichten in dit kanaal voor leden.' },
-  logging: { name: 'logbeheer', description: 'Stel logkanalen, filters en serverlogboeken in.' },
-  massban: { name: 'massaverbannen', description: 'Verban meerdere leden tegelijk met één actie.' },
-  masskick: { name: 'massaverwijderen', description: 'Verwijder meerdere leden tegelijk van de server.' },
-  mine: { name: 'mijnen', description: 'Ga mijnen voor een kans op geld en voorwerpen.' },
-  music: { name: 'muziek', description: 'Beheer muziek, afspelen, de wachtrij en spraaksessie.' },
-  nowplaying: { name: 'nuafspelend', description: 'Bekijk informatie over het nummer dat nu speelt.' },
-  partnership: { name: 'partnerschap', description: 'Beheer de partnerschapsfunctie van EHNL.' },
-  pay: { name: 'betalen', description: 'Maak geld over naar een ander lid.' },
-  ping: { name: 'vertraging', description: 'Bekijk de bot- en API-vertraging.' },
-  play: { name: 'afspelen', description: 'Speel muziek af of voeg een nummer toe aan de wachtrij.' },
-  poll: { name: 'peiling', description: 'Maak een peiling met maximaal tien keuzes.' },
-  priority: { name: 'ticketprioriteit', description: 'Wijzig de prioriteit van het huidige ticket.' },
-  purge: { name: 'berichtenwissen', description: 'Verwijder meerdere recente berichten uit dit kanaal.' },
-  queue: { name: 'muziekwachtrij', description: 'Bekijk de huidige muziekwachtrij.' },
-  randomuser: { name: 'willekeurigelid', description: 'Kies willekeurig een lid uit de server.' },
-  rank: { name: 'levelrang', description: 'Bekijk jouw level of dat van een ander lid.' },
-  reactroles: { name: 'reactierollen', description: 'Beheer reactierollen en bijbehorende panelen.' },
-  report: { name: 'melden', description: 'Meld een lid bij medewerkers of stel het meldkanaal in.' },
-  rob: { name: 'beroven', description: 'Probeer geld van een ander lid te stelen; dit kan mislukken.' },
-  roll: { name: 'dobbelsteen', description: 'Gooi dobbelstenen met een notatie zoals 2d20 of 1d6+5.' },
-  say: { name: 'botbericht', description: 'Laat de bot een bericht in een kanaal plaatsen.' },
-  search: { name: 'zoeken', description: 'Zoek op het web of zoek een woord op.' },
-  security: { name: 'beveiliging', description: 'Stel bescherming in tegen spam, uitnodigingen, vermeldingen en raids.' },
-  serverinfo: { name: 'servergegevens', description: 'Bekijk details en statistieken van de server.' },
-  serverstats: { name: 'serverstatistieken', description: 'Beheer statistiekkanalen voor leden en kanalen.' },
-  shop: { name: 'winkel', description: 'Bekijk de serverwinkel en beschikbare items.' },
-  'shop-config': { name: 'winkelbeheer', description: 'Stel winkelitems en de serverwinkel in.' },
-  shorten: { name: 'urlinkorten', description: 'Verkort een URL met de is.gd-linkverkorter.' },
-  slut: { name: 'klusje', description: 'Doe een gewaagd klusje voor een willekeurige winst of verlies.' },
-  stats: { name: 'botstatistieken', description: 'Bekijk gebruiks- en systeemstatistieken van de bot.' },
-  support: { name: 'supportticket', description: 'Maak een supportticket aan bij de medewerkers.' },
-  ticket: { name: 'ticketbeheer', description: 'Beheer het ticketsysteem van de server.' },
-  time: { name: 'tijdzone', description: 'Bekijk de lokale tijd in een tijdzone.' },
-  timeout: { name: 'time-outgeven', description: 'Geef een lid tijdelijk een time-out.' },
-  todo: { name: 'takenlijst', description: 'Maak en beheer je persoonlijke takenlijst.' },
-  unban: { name: 'ontbannen', description: 'Hef de ban van een gebruiker op.' },
-  unixtime: { name: 'unixtijd', description: 'Bekijk de huidige Unix-tijdstempel.' },
-  unlock: { name: 'kanaalopenen', description: 'Sta leden weer toe berichten te sturen in dit kanaal.' },
-  untimeout: { name: 'time-outopheffen', description: 'Hef de time-out van een lid op.' },
-  uptime: { name: 'botduur', description: 'Bekijk hoelang de bot onafgebroken online is.' },
-  userinfo: { name: 'gebruikersinfo', description: 'Bekijk gegevens en serverinformatie over een lid.' },
-  usernotes: { name: 'moderatienotities', description: 'Bekijk en beheer interne moderatienotities over leden.' },
-  verification: { name: 'verificatiebeheer', description: 'Beheer verificatie en toegang voor nieuwe leden.' },
-  verify: { name: 'verifieren', description: 'Rond de serververificatie af en krijg toegang.' },
-  warn: { name: 'waarschuwen', description: 'Geef een lid een officiële waarschuwing.' },
-  warnings: { name: 'waarschuwingen', description: 'Bekijk de waarschuwingen van een lid.' },
-  weather: { name: 'weer', description: 'Bekijk het actuele weer voor een plaats.' },
-  welcome: { name: 'welkomstbeheer', description: 'Stel het welkomstbericht voor nieuwe leden in.' },
-  wipedata: { name: 'gegevenswissen', description: 'Verwijder definitief je persoonlijke gegevens van de bot.' },
-  withdraw: { name: 'opnemen', description: 'Neem geld op van je bank naar je portemonnee.' },
-  work: { name: 'werken', description: 'Werk voor een willekeurige geldbeloning.' },
-});
-
-const DUTCH_NAME_TO_COMMAND = new Map(
-  Object.entries(DUTCH_COMMAND_LOCALIZATIONS).map(([commandName, localization]) => [
-    localization.name,
-    commandName,
-  ]),
-);
-
+// English-only command registration. Keep this compatibility module because
+// older command handlers still import these helper functions.
 export function localizeCommandData(commandData) {
-  const localization = DUTCH_COMMAND_LOCALIZATIONS[commandData.name];
-  if (!localization) {
-    throw new Error(`Missing Dutch localization for command "${commandData.name}"`);
-  }
-
-  return {
-    ...commandData,
-    name_localizations: {
-      ...commandData.name_localizations,
-      nl: localization.name,
-    },
-    description_localizations: {
-      ...commandData.description_localizations,
-      nl: localization.description,
-    },
-  };
+  const { name_localizations, description_localizations, ...englishCommand } = commandData;
+  return englishCommand;
 }
 
 export function resolveDutchCommandName(commandName) {
-  return DUTCH_NAME_TO_COMMAND.get(String(commandName || '').toLowerCase()) || commandName;
+  return commandName;
 }
 
-export function getDutchCommandLocalization(commandName) {
-  return DUTCH_COMMAND_LOCALIZATIONS[commandName] || null;
+export function getDutchCommandLocalization() {
+  return null;
 }
