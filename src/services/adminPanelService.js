@@ -123,7 +123,7 @@ export async function buildHome(client, guild, channel, viewer) {
             new ActionRowBuilder().addComponents(
                 new UserSelectMenuBuilder().setCustomId('admin_user').setPlaceholder('Select a member to manage...'),
             ),
-            ...(viewer && canManageAdminRoles(viewer) ? [new ActionRowBuilder().addComponents(roleSelect)] : []),
+            ...(viewer && canManageAdminRoles(viewer) && !isBotOwner(viewer.id) ? [new ActionRowBuilder().addComponents(roleSelect)] : []),
         ],
     };
 }
