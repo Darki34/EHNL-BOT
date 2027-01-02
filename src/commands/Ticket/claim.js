@@ -24,7 +24,7 @@ export default {
         }
 
         if (!permissionContext.canManageTicket) {
-            return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'Only the server owner can claim tickets.' });
+            return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'Only the server owner or configured support team can claim tickets.' });
         }
 
         await claimTicket(interaction.channel, interaction.user);
