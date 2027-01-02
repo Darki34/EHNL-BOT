@@ -68,13 +68,17 @@ export async function buildHome(client, guild, channel, viewer) {
     const pending = (await getApplications(client, guild.id, { status: 'pending' })).length;
     const locked = isLocked(channel);
     const botDisabled = Boolean(config.botDisabled);
-    const ownerServerOptions = isBotOwner(viewer?.id)
-        ? [...client.guilds.cache.values()].sort((a, b) => a.name.localeCompare(b.name)).slice(0, 25).map((server) => ({
-            label: server.name.slice(0, 100),
-            description: `Bot is ${server.id === guild.id ? (botDisabled ? 'OFF' : 'ON') : 'managed separately'}`.slice(0, 100),
-            value: server.id,
-        }))
+    const ownerServers = isBotOwner(viewer?.id)
+        ? [...client.guilds.cache.values()].sort((a, b) => a.name.localeCompare(b.name)).slice(0, 25)
         : [];
+    const ownerServerOptions = await Promise.all(ownerServers.map(async (server) => {
+        const serverConfig = server.id === guild.id ? config : await getGuildConfig(client, server.id);
+        return {
+            label: server.name.slice(0, 100),
+            description: serverConfig.botDisabled ? 'Bot is currently OFF' : 'Bot is currently ON',
+            value: server.id,
+        };
+    }));
     const securityEntries = Object.entries(SECURITY_TOGGLES);
     const securityRows = [];
 
@@ -128,7 +132,6 @@ export async function buildHome(client, guild, channel, viewer) {
                 ? [new ActionRowBuilder().addComponents(
                     button('status', 'Bot status', ButtonStyle.Success),
                     button('serverinfo', 'Server info', ButtonStyle.Secondary),
-                    ...(isBotOwner(viewer.id) ? [button('status', 'Bot status', ButtonStyle.Success)] : []),
                 )]
                 : []),
             ...(isBotOwner(viewer?.id) && ownerServerOptions.length ? [new ActionRowBuilder().addComponents(
