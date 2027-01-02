@@ -7,7 +7,7 @@ import { InteractionHelper } from '../../utils/interactionHelper.js';
 export default {
   data: new SlashCommandBuilder()
     .setName('leaderboard')
-    .setDescription("Toont de level-ranglijst van de server")
+    .setDescription("Shows the server level leaderboard")
     .setDMPermission(false),
   category: 'Leveling',
 
@@ -21,7 +21,7 @@ export default {
         embeds: [
           new EmbedBuilder()
             .setColor('#f1c40f')
-            .setDescription('Het levelsysteem staat uit in deze server.')
+            .setDescription('The leveling system is disabled in this server.')
         ],
         flags: MessageFlags.Ephemeral
       });
@@ -32,16 +32,16 @@ export default {
 
     if (leaderboard.length === 0) {
       throw new TitanBotError(
-        'Geen ranglijstgegevens gevonden',
+        'No leaderboard data found',
         ErrorTypes.DATABASE,
-        'Nog geen levelgegevens. Begin met chatten om XP te verdienen!'
+        'No level data yet. Start chatting to earn XP!'
       );
     }
 
     const embed = new EmbedBuilder()
-      .setTitle('Level-ranglijst')
+      .setTitle('Level leaderboard')
       .setColor('#2ecc71')
-      .setDescription("De 10 actiefste leden van deze server:")
+      .setDescription("The 10 most active members of this server:")
       .setTimestamp();
 
     const leaderboardText = await Promise.all(
@@ -59,13 +59,13 @@ export default {
 
           return `${rankPrefix} ${userMention} - Level ${user.level} (${user.xp}/${xpForNextLevel} XP)`;
         } catch {
-          return `**${index + 1}.** Fout bij laden van gebruiker ${user.userId}`;
+          return `**${index + 1}.** Failed to load user ${user.userId}`;
         }
       })
     );
 
     embed.addFields({
-      name: 'Ranglijst',
+      name: 'Leaderboard',
       value: leaderboardText.join('\n')
     });
 
