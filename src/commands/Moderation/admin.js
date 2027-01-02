@@ -11,7 +11,7 @@ export default {
     .setDMPermission(false)
     .addSubcommand(sub =>
       sub.setName('panel')
-        .setDescription('Open the interactive admin panel.')) ,
+        .setDescription('Open the interactive admin panel.')),
 
   async execute(interaction, config, client) {
     if (!isBotOwner(interaction.user.id) && interaction.guild?.ownerId !== interaction.user.id && !interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild) && !(await hasAdminRole(client, interaction.member))) {
