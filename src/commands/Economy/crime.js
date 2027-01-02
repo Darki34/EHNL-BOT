@@ -9,7 +9,7 @@ const JAIL_TIME = 2 * 60 * 60 * 1000;
 const FINE_RATE = 0.2;
 
 const CRIME_TYPES = [
-    { name: "Zakkenrollen", min: 100, max: 500, risk: 0.3 },
+    { name: "Pickpocketing", min: 100, max: 500, risk: 0.3 },
     { name: "Inbraak", min: 300, max: 1000, risk: 0.4 },
     { name: "Bankoverval", min: 1000, max: 5000, risk: 0.6 },
     { name: "Kunstroof", min: 2000, max: 10000, risk: 0.7 },
@@ -26,7 +26,7 @@ export default {
                 .setDescription('Soort misdaad')
                 .setRequired(true)
                 .addChoices(
-                    { name: 'Zakkenrollen', value: 'pickpocketing' },
+                    { name: 'Pickpocketing', value: 'pickpocketing' },
                     { name: 'Inbraak', value: 'burglary' },
                     { name: 'Bankoverval', value: 'bank-heist' },
                     { name: 'Kunstroof', value: 'art-theft' },
@@ -48,9 +48,9 @@ export default {
             if (isJailed) {
                 const timeLeft = Math.ceil((userData.jailedUntil - now) / (1000 * 60));
                 throw createError(
-                    "Gebruiker zit vast",
+                    "User is in jail",
                     ErrorTypes.RATE_LIMIT,
-                    `Je zit nog ${timeLeft} minuten in de gevangenis!`,
+                    `You are still in jail for ${timeLeft} more minutes!`,
                     { jailTimeRemaining: userData.jailedUntil - now }
                 );
             }
@@ -60,7 +60,7 @@ export default {
                 throw createError(
                     "Crime cooldown active",
                     ErrorTypes.RATE_LIMIT,
-                    `Wacht nog ${timeLeft} minuten voor je weer een misdaad pleegt.`,
+                    `Wait ${timeLeft} minutes before committing another crime.`,
                     { remaining: lastCrime + CRIME_COOLDOWN - now, cooldownType: 'crime' }
                 );
             }
@@ -74,7 +74,7 @@ export default {
                 throw createError(
                     "Ongeldige misdaad",
                     ErrorTypes.VALIDATION,
-                    "Kies een geldige misdaad.",
+                    "Choose a valid crime.",
                     { crimeType }
                 );
             }
@@ -94,7 +94,7 @@ export default {
                 
                 const embed = successEmbed(
                     "🕵️ Misdaad gelukt!",
-                    `Je pleegde ${crime.name} en verdiende **${amountEarned}** munten!`
+                    `You committed ${crime.name} and earned **${amountEarned}** coins!`
                 );
                 
                 await InteractionHelper.safeEditReply(interaction, { embeds: [embed] });
@@ -108,9 +108,9 @@ export default {
                 await setEconomyData(client, guildId, userId, userData);
                 
                 const embed = warningEmbed(
-                    "🚔 Misdaad mislukt!",
-                    `Je werd betrapt bij ${crime.name} en zit nu in de gevangenis! ` +
-                    `Je kreeg ${fine.toLocaleString()} munten boete en zit 2 uur vast.`
+                    "🚔 Crime Failed!",
+                    `You were caught while committing ${crime.name} and are now in jail! ` +
+                    `Je kreeg ${fine.toLocaleString()} coins as a fine and will spend 2 hours in jail.`
                 );
                 
                 await InteractionHelper.safeEditReply(interaction, { embeds: [embed] });
