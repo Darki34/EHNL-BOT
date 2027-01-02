@@ -9,12 +9,12 @@ import { closeTicket } from '../../services/ticket.js';
 export default {
     data: new SlashCommandBuilder()
         .setName("close")
-        .setDescription("Sluit dit ticket.")
+        .setDescription("Close this ticket.")
         .setDMPermission(false)
         .addStringOption((option) =>
             option
                 .setName("reason")
-                .setDescription("De reden om het ticket te sluiten.")
+                .setDescription("The reason for closing the ticket.")
                 .setRequired(false),
         ),
 
@@ -26,24 +26,24 @@ export default {
 
         const permissionContext = await getTicketPermissionContext({ client, interaction });
         if (!permissionContext.ticketData) {
-            return await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'Dit commando werkt alleen in een ticketkanaal.' });
+            return await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'This command can only be used in a ticket channel.' });
         }
 
         if (!permissionContext.canCloseTicket) {
-            return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'Alleen de eigenaar van de server of de maker van het ticket kan het sluiten.' });
+            return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'Only the server owner or the ticket creator can close this ticket.' });
         }
 
         const reason =
             interaction.options?.getString("reason") ||
-            "Gesloten via commando zonder reden.";
+            "Closed via command without a reason.";
 
         await closeTicket(interaction.channel, interaction.user, reason);
 
         await InteractionHelper.safeEditReply(interaction, {
             embeds: [
                 successEmbed(
-                    "Ticket gesloten!",
-                    "Dit ticket is gesloten.",
+                    "Ticket closed!",
+                    "This ticket has been closed.",
                 ),
             ],
         });
