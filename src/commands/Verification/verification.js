@@ -12,60 +12,60 @@ import verificationDashboard from './modules/verification_dashboard.js';
 export default {
     data: new SlashCommandBuilder()
         .setName("verification")
-        .setDescription("Beheer het verificatiesysteem")
+        .setDescription("Manage the verification system")
         .addSubcommand(subcommand =>
             subcommand
                 .setName("setup")
-                .setDescription("Stel het verificatiesysteem in")
+                .setDescription("Set up the verification system")
                 .addChannelOption(option =>
                     option
                         .setName("verification_channel")
-                        .setDescription("Kanaal voor verificatieberichten")
+                        .setDescription("Channel for verification messages")
                         .addChannelTypes(ChannelType.GuildText)
                         .setRequired(true)
                 )
                 .addRoleOption(option =>
                     option
                         .setName("verified_role")
-                        .setDescription("Rol voor geverifieerde gebruikers")
+                        .setDescription("Role for verified users")
                         .setRequired(true)
                 )
                 .addStringOption(option =>
                     option
                         .setName("message")
-                        .setDescription("Eigen verificatiebericht")
+                        .setDescription("Custom verification message")
                         .setMaxLength(2000)
                         .setRequired(false)
                 )
                 .addStringOption(option =>
                     option
                         .setName("button_text")
-                        .setDescription("Tekst op de verificatieknop")
+                        .setDescription("Verification button text")
                         .setMaxLength(80)
                         .setRequired(false)
                 )
                 .addRoleOption(option =>
                     option
                         .setName("remove_role")
-                        .setDescription("Rol die wordt weggehaald na verificatie")
+                        .setDescription("Role to remove after verification")
                         .setRequired(false)
                 )
         )
         .addSubcommand(subcommand =>
             subcommand
                 .setName("remove")
-                .setDescription("Haal de verificatie van een gebruiker weg")
+                .setDescription("Remove a user's verification")
                 .addUserOption(option =>
                     option
                         .setName("user")
-                        .setDescription("Gebruiker van wie de verificatie wordt weggehaald")
+                        .setDescription("User whose verification should be removed")
                         .setRequired(true)
                 )
         )
         .addSubcommand(subcommand =>
             subcommand
                 .setName("dashboard")
-                .setDescription("Open het configuratiedashboard voor verificatie")
+                .setDescription("Open the verification configuration dashboard")
         ),
 
     async execute(interaction, config, client) {
@@ -77,7 +77,7 @@ export default {
                 throw createError(
                     'Missing ManageGuild permission for verification admin subcommand',
                     ErrorTypes.PERMISSION,
-                    'Je hebt **Server beheren** nodig voor dit verificatiecommando.',
+                    'You need **Manage Server** permission to use this verification command.',
                     { subcommand, requiredPermission: 'ManageGuild', userId: interaction.user.id }
                 );
             }
@@ -115,7 +115,7 @@ async function handleSetup(interaction, guild, client) {
         throw createError(
             'Bot member not found in guild cache',
             ErrorTypes.CONFIGURATION,
-            'Ik kon mijn rechten niet controleren. Probeer het zo opnieuw.',
+            'I couldn't check my permissions. Please try again.',
             { guildId: guild.id }
         );
     }
@@ -133,7 +133,7 @@ async function handleSetup(interaction, guild, client) {
         throw createError(
             `Missing channel permissions: ${missingChannelPerms.join(', ')}`,
             ErrorTypes.PERMISSION,
-            'Ik heb **Kanaal bekijken**, **Berichten sturen** en **Links insluiten** nodig in het verificatiekanaal.',
+            'I need **View Channel**, **Send Messages**, and **Embed Links** permissions in the verification channel.',
             { missingPermissions: missingChannelPerms, channel: verificationChannel.id }
         );
     }
@@ -142,7 +142,7 @@ async function handleSetup(interaction, guild, client) {
         throw createError(
             "Missing ManageRoles permission",
             ErrorTypes.PERMISSION,
-            "Ik heb 'Rollen beheren' nodig om rollen te geven.",
+            "I need **Manage Roles** permission to assign roles.",
             { missingPermission: "ManageRoles" }
         );
     }
@@ -151,7 +151,7 @@ async function handleSetup(interaction, guild, client) {
         throw createError(
             'Invalid verified role selected',
             ErrorTypes.VALIDATION,
-            'Kies een gewone rol (niet @everyone of een integratierol).',
+            'Choose a regular role (not @everyone or an integration role).',
             { roleId: verifiedRole.id, managed: verifiedRole.managed }
         );
     }
@@ -161,7 +161,7 @@ async function handleSetup(interaction, guild, client) {
         throw createError(
             "Role hierarchy error",
             ErrorTypes.PERMISSION,
-            "De geverifieerde rol moet onder mijn hoogste rol staan.",
+            "The verified role must be below my highest role.",
             { rolePosition: verifiedRole.position, botRolePosition: botRole.position }
         );
     }
@@ -170,7 +170,7 @@ async function handleSetup(interaction, guild, client) {
         throw createError(
             'Invalid role to remove selected',
             ErrorTypes.VALIDATION,
-            'De rol om weg te halen moet een gewone rol zijn, onder mijn hoogste rol staan en niet de geverifieerde rol zijn.',
+            'The role to remove must be a regular role, below my highest role, and different from the verified role.',
             { roleId: removeRole.id }
         );
     }
@@ -184,7 +184,7 @@ async function handleSetup(interaction, guild, client) {
         throw createError(
             'Verification setup blocked by conflicting onboarding system',
             ErrorTypes.CONFIGURATION,
-            'Je kunt verificatie niet aanzetten zolang **AutoVerify** of **AutoRole** is ingesteld. Zet die eerst uit.',
+            'You cannot enable verification while **AutoVerify** or **AutoRole** is configured. Disable it first.',
             {
                 guildId: guild.id,
                 hasAutoVerifyEnabled,
@@ -198,7 +198,7 @@ async function handleSetup(interaction, guild, client) {
     await InteractionHelper.safeDefer(interaction);
 
     const verifyEmbed = createEmbed({
-        title: "Serververificatie",
+        title: "Server Verification",
         description: message,
         color: getColor('success')
     });
@@ -233,12 +233,12 @@ async function handleSetup(interaction, guild, client) {
 
     await InteractionHelper.safeEditReply(interaction, {
         embeds: [successEmbed(
-            'Verificatiesysteem bijgewerkt',
+            'Verification system updated',
             [
                 `Channel: ${verificationChannel}`,
-                `Geverifieerde rol: ${verifiedRole}`,
-                `Knoptekst: ${buttonText}`,
-                ...(removeRoleIds.length ? [`Weg na verificatie: ${removeRoleIds.map(id => `<@&${id}>`).join(', ')}`] : [])
+                `Verified role: ${verifiedRole}`,
+                `Button text: ${buttonText}`,
+                ...(removeRoleIds.length ? [`Removed after verification: ${removeRoleIds.map(id => `<@&${id}>`).join(', ')}`] : [])
             ].join('\n')
         )]
     });
@@ -254,7 +254,7 @@ async function handleRemove(interaction, guild, client) {
 
     if (result.status === 'not_verified') {
         return await InteractionHelper.safeReply(interaction, {
-            embeds: [infoEmbed('Niet geverifieerd', `${targetUser.tag} heeft de geverifieerde rol niet.`)],
+            embeds: [infoEmbed('Not verified', `${targetUser.tag} does not have the verified role.`)],
             flags: MessageFlags.Ephemeral
         });
     }
@@ -266,6 +266,6 @@ async function handleRemove(interaction, guild, client) {
     });
 
     return await InteractionHelper.safeReply(interaction, {
-        embeds: [successEmbed('Verificatie verwijderd', `Verificatie van ${targetUser.tag} verwijderd.`)]
+        embeds: [successEmbed('Verification removed', `Verification for ${targetUser.tag} has been removed.`)]
     });
 }
