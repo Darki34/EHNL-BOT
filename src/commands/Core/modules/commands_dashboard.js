@@ -86,16 +86,16 @@ export function buildOverviewEmbed(snapshot, guild) {
 
   const fields = [
     {
-      name: '📊 Overzicht',
+      name: '📊 Overview',
       value: [
-        `**${snapshot.enabledTotal}/${snapshot.totalCommands}** onderdelen aan`,
-        `${STATUS.enabled} ${fullyEnabled} volledig aan · ${STATUS.partial} ${partial} deels · ${STATUS.disabled} ${disabled} uit`,
+        `**${snapshot.enabledTotal}/${snapshot.totalCommands}** features enabled`,
+        `${STATUS.enabled} ${fullyEnabled} fully enabled · ${STATUS.partial} ${partial} partially · ${STATUS.disabled} ${disabled} disabled`,
       ].join('\n'),
       inline: false,
     },
     {
       name: '🔑 Legenda',
-      value: `${STATUS.enabled} Alles aan · ${STATUS.partial} Deels uit · ${STATUS.disabled} Categorie uit`,
+      value: `${STATUS.enabled} Alles enabled · ${STATUS.partial} Deels disabled · ${STATUS.disabled} Categorie disabled`,
       inline: false,
     },
   ];
@@ -110,17 +110,17 @@ export function buildOverviewEmbed(snapshot, guild) {
   });
 
   fields.push({
-    name: 'Gebruik',
+    name: 'How to use',
     value: [
       '• Kies hieronder een categorie om commando\'s en subcommando\'s te beheren',
-      '• `/commands disable`: zet een categorie of commando uit',
-      '• `/commands enable`: zet iets weer aan',
+      '• `/commands disable`: zet een categorie of commando disabled',
+      '• `/commands enable`: zet iets weer enabled',
     ].join('\n'),
   });
 
   return createEmbed({
-    title: '⚙️ Commandotoegang',
-    description: `Beheer slash- en voorvoegselcommando's van **${guild.name}**. Subcommando's (bijv. \`birthday list\`) staan apart.`,
+    title: '⚙️ Command Access',
+    description: `Manage slash and prefix commands for **${guild.name}**. Subcommando's (bijv. \`birthday list\`) stenabled apart.`,
     color: 'info',
     fields,
     footer: '🔒 commands en configwizard blijven altijd beschikbaar',
@@ -130,9 +130,9 @@ export function buildOverviewEmbed(snapshot, guild) {
 export function buildCategoryEmbed(category, guild) {
   const statusIcon = getCategoryStatus(category);
   const statusText = category.categoryDisabled
-    ? 'Categorie uitgeschakeld'
+    ? 'Categorie disabledgeschakeld'
     : category.disabledCount === 0
-      ? 'Alle onderdelen staan aan'
+      ? 'Alle onderdelen stenabled enabled'
       : `${category.disabledCount} of ${category.totalCount} disabled`;
 
   const commandLines = category.commands.map((command) => {
@@ -149,8 +149,8 @@ export function buildCategoryEmbed(category, guild) {
       inline: true,
     },
     {
-      name: '📈 Aantal',
-      value: `${category.enabledCount}/${category.totalCount} aan`,
+      name: '📈 Count',
+      value: `${category.enabledCount}/${category.totalCount} enabled`,
       inline: true,
     },
   ];
@@ -165,20 +165,20 @@ export function buildCategoryEmbed(category, guild) {
   });
 
   fields.push({
-    name: 'Gebruik',
+    name: 'How to use',
     value: [
-      '• Gebruik het keuzemenu om losse (sub)commando\'s aan of uit te zetten',
-      '• **Alles uit** zet de hele categorie uit',
-      '• **Uitzonderingen wissen** zet los uitgezette onderdelen weer aan',
+      '• How to use het keuzemenu om losse (sub)commando\'s enabled of disabled te zetten',
+      '• **Alles disabled** zet de hele categorie disabled',
+      '• **Reset overrides** zet los disabledgezette onderdelen weer enabled',
     ].join('\n'),
   });
 
   return createEmbed({
     title: `${category.icon} ${category.displayName}`,
-    description: `Commandotoegang voor **${guild.name}**.`,
+    description: `Command Access voor **${guild.name}**.`,
     color: category.categoryDisabled ? 'error' : category.disabledCount > 0 ? 'warning' : 'success',
     fields,
-    footer: '🔒 Beschermde onderdelen kunnen niet uit',
+    footer: '🔒 Beschermde onderdelen kunnen niet disabled',
   });
 }
 
@@ -187,7 +187,7 @@ export function buildOverviewComponents(guildId, snapshot) {
     const status = getCategoryStatus(category);
     return new StringSelectMenuOptionBuilder()
       .setLabel(`${category.displayName}`.slice(0, 100))
-      .setDescription(`${status} ${category.enabledCount}/${category.totalCount} aan`.slice(0, 100))
+      .setDescription(`${status} ${category.enabledCount}/${category.totalCount} enabled`.slice(0, 100))
       .setValue(category.key)
       .setEmoji(category.icon);
   });
@@ -196,13 +196,13 @@ export function buildOverviewComponents(guildId, snapshot) {
     new ActionRowBuilder().addComponents(
       new StringSelectMenuBuilder()
         .setCustomId(customId(DASHBOARD_CATEGORY_SELECT, guildId))
-        .setPlaceholder('📁 Kies een categorie...')
+        .setPlaceholder('📁 Choose a category...')
         .addOptions(categoryOptions),
     ),
     new ActionRowBuilder().addComponents(
       new ButtonBuilder()
         .setCustomId(customId(DASHBOARD_REFRESH, guildId))
-        .setLabel('Vernieuwen')
+        .setLabel('Refresh')
         .setEmoji('🔄')
         .setStyle(ButtonStyle.Secondary),
     ),
@@ -219,7 +219,7 @@ export function buildCategoryComponents(guildId, category) {
 
     return new StringSelectMenuOptionBuilder()
       .setLabel(label)
-      .setDescription((enabled ? '🟢 Aan: klik om uit te zetten' : '🔴 Uit: klik om aan te zetten').slice(0, 100))
+      .setDescription((enabled ? '🟢 Aan: klik om disabled te zetten' : '🔴 Uit: klik om enabled te zetten').slice(0, 100))
       .setValue(command.name);
   });
 
@@ -227,27 +227,27 @@ export function buildCategoryComponents(guildId, category) {
     new ActionRowBuilder().addComponents(
       new ButtonBuilder()
         .setCustomId(customId(DASHBOARD_HOME, guildId))
-        .setLabel('Terug')
+        .setLabel('Back')
         .setEmoji('◀️')
         .setStyle(ButtonStyle.Secondary),
       new ButtonBuilder()
         .setCustomId(customId(DASHBOARD_TOGGLE_CATEGORY, guildId, category.key))
-        .setLabel(category.categoryDisabled ? 'Categorie aanzetten' : 'Categorie uitzetten')
+        .setLabel(category.categoryDisabled ? 'Categorie enabledzetten' : 'Categorie disabledzetten')
         .setEmoji(category.categoryDisabled ? '🟢' : '🔴')
         .setStyle(category.categoryDisabled ? ButtonStyle.Success : ButtonStyle.Danger),
       new ButtonBuilder()
         .setCustomId(customId(DASHBOARD_ENABLE_ALL, guildId, category.key))
-        .setLabel('Alles aan')
+        .setLabel('Alles enabled')
         .setEmoji('✅')
         .setStyle(ButtonStyle.Success),
       new ButtonBuilder()
         .setCustomId(customId(DASHBOARD_DISABLE_ALL, guildId, category.key))
-        .setLabel('Alles uit')
+        .setLabel('Alles disabled')
         .setEmoji('⛔')
         .setStyle(ButtonStyle.Danger),
       new ButtonBuilder()
         .setCustomId(customId(DASHBOARD_RESET_COMMANDS, guildId, category.key))
-        .setLabel('Uitzonderingen wissen')
+        .setLabel('Reset overrides')
         .setEmoji('🧹')
         .setStyle(ButtonStyle.Secondary),
     ),
@@ -258,7 +258,7 @@ export function buildCategoryComponents(guildId, category) {
       new ActionRowBuilder().addComponents(
         new StringSelectMenuBuilder()
           .setCustomId(customId(DASHBOARD_COMMAND_SELECT, guildId, category.key))
-          .setPlaceholder('Zet een (sub)commando aan of uit...')
+          .setPlaceholder('Zet een (sub)commando enabled of disabled...')
           .addOptions(commandOptions),
       ),
     );
@@ -301,7 +301,7 @@ export async function handleDashboardComponent(interaction, client) {
 
   if (guildId !== interaction.guildId) {
     return interaction.reply({
-      content: 'Dit dashboard hoort bij een andere server.',
+      content: 'This dashboard belongs to another server.',
       ephemeral: true,
     });
   }
@@ -373,7 +373,7 @@ export async function handleDashboardComponent(interaction, client) {
     return interaction.editReply({ embeds: [view.embed], components: view.components });
   }
 
-  return interaction.editReply({ content: 'Onbekende dashboardactie.', embeds: [], components: [] });
+  return interaction.editReply({ content: 'Unknown dashboard action.', embeds: [], components: [] });
 }
 
 export function isCommandAccessCustomId(customIdValue) {
