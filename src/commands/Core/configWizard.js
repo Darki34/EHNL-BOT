@@ -125,7 +125,7 @@ function buildDashboardEmbed(config, guild) {
             },
             {
                 name: '⚡ Command Access',
-                value: 'Gebruik `/commands dashboard` om commando\'s en subcommando\'s aan of uit te zetten.',
+                value: 'Use `/commands dashboard` to enable or disable commands and subcommands.',
                 inline: false,
             },
             {
@@ -153,7 +153,7 @@ function buildSettingsSelect(guildId) {
                     .setEmoji('⌨️'),
                 new StringSelectMenuOptionBuilder()
                     .setLabel('Moderatorrol')
-                    .setDescription('Rol voor moderatiecommando\'s')
+                    .setDescription('Role for moderation commands')
                     .setValue('modRole')
                     .setEmoji('🛡️'),
                 new StringSelectMenuOptionBuilder()
@@ -313,7 +313,7 @@ async function runSetupWizard(buttonInteraction, config, guild, client, rootInte
         {
             key: 'logChannelId',
             skipMessage: 'The current log channel will be kept.',
-            question: 'Which channel should receive bot logs?\nStuur een kanaalvermelding of kanaal-ID, `none` om te wissen, `skip` om te houden, of `cancel` om te stoppen.',
+            question: 'Which channel should receive bot logs?\nMention a channel or provide a channel ID, `none` to clear, `skip` to keep, or `cancel` to stop.',
             parse: async (answer) => {
                 const normalized = answer.trim();
                 if (normalized.toLowerCase() === 'skip') return undefined;
@@ -326,7 +326,7 @@ async function runSetupWizard(buttonInteraction, config, guild, client, rootInte
         {
             key: 'modRole',
             skipMessage: 'The current moderator role will be kept.',
-            question: 'Which role should moderators use?\nStuur een rolvermelding of rol-ID, `none` om te wissen, `skip` om te houden, of `cancel` om te stoppen.',
+            question: 'Which role should moderators use?\nMention a role or provide a role ID, `none` to clear, `skip` to keep, or `cancel` to stop.',
             parse: async (answer) => {
                 const normalized = answer.trim();
                 if (normalized.toLowerCase() === 'skip') return undefined;
@@ -482,7 +482,7 @@ async function showSettingModal(selectInteraction, guildId, setting) {
 
         const channelLabel = new LabelBuilder()
             .setLabel('Log Channel')
-            .setDescription('Kanaal waar systeemlogberichten heen gaan')
+            .setDescription('Channel where system log messages are sent')
             .setChannelSelectMenuComponent(channelSelect);
 
         modal.addLabelComponents(channelLabel);
@@ -504,7 +504,7 @@ async function showSettingModal(selectInteraction, guildId, setting) {
 
         const roleLabel = new LabelBuilder()
             .setLabel('Moderatorrol')
-            .setDescription('Rol voor moderatiecommando\'s')
+            .setDescription('Role for moderation commands')
             .setRoleSelectMenuComponent(roleSelect);
 
         modal.addLabelComponents(roleLabel);
@@ -555,15 +555,15 @@ function resolveSettingModalValue(setting, submitted) {
 function buildSettingSuccessMessage(setting, value, guild) {
     if (setting === 'logChannelId') {
         const channel = guild.channels.cache.get(value);
-        return `Log Channel ingesteld op ${channel ?? `<#${value}>`}.`;
+        return `Log channel set to ${channel ?? `<#${value}>`}.`;
     }
 
     if (setting === 'modRole') {
         const role = guild.roles.cache.get(value);
-        return `Moderatorrol ingesteld op ${role ?? `<@&${value}>`}.`;
+        return `Moderator role set to ${role ?? `<@&${value}>`}.`;
     }
 
-    return `Voorvoegsel ingesteld op \`${value}\`.`;
+    return `Prefix set to \`${value}\`.`;
 }
 
 async function handleSettingModalSubmit(selectInteraction, rootInteraction, setting, guildId, client) {
@@ -672,7 +672,7 @@ export default {
                     logger.error('Config dashboard interaction error:', error);
                     await replyUserError(componentInteraction, {
                         type: ErrorTypes.UNKNOWN,
-                        message: 'Je keuze verwerken mislukt. Please try again.',
+                        message: 'Failed to process your choice. Please try again.',
                     }).catch(() => {});
                 }
             });
@@ -680,7 +680,7 @@ export default {
             logger.error('Config command error:', error);
             await replyUserError(interaction, {
                 type: ErrorTypes.CONFIGURATION,
-                message: 'Het dashboard openen mislukt. Please try again.',
+                message: 'Failed to open the dashboard. Please try again.',
             });
         }
     },
