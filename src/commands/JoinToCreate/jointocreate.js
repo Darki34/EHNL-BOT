@@ -17,7 +17,7 @@ import {
 export default {
     data: new SlashCommandBuilder()
         .setName("jointocreate")
-        .setDescription("Beheer 'Join to Create'-spraakkanalen.")
+        .setDescription("Manage 'Join to Create' voice channels.")
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
         .setDMPermission(false)
         .addSubcommand((subcommand) =>
@@ -27,16 +27,16 @@ export default {
                 .addChannelOption((option) =>
                     option
                         .setName("category")
-                        .setDescription("Categorie waarin het kanaal wordt gemaakt.")
+                        .setDescription("Category where the channel will be created.")
                         .addChannelTypes(ChannelType.GuildCategory)
                 )
                 .addStringOption((option) =>
                     option
                         .setName("channel_name")
-                        .setDescription("Kies een sjabloon voor de namen van tijdelijke kanalen.")
+                        .setDescription("Choose a naming template for temporary channels.")
                         .addChoices(
                             { name: "Kamer van {username} (Standaard)", value: "{username}'s Room" },
-                            { name: "Kanaal van {username}", value: "Kanaal van {username}" },
+                            { name: "Channel of {username}", value: "Channel of {username}" },
                             { name: "{username}'s Lounge", value: "{username}'s Lounge" },
                             { name: "{username}'s Space", value: "{username}'s Space" },
                             { name: "{displayName}'s Room", value: "{displayName}'s Room" },
@@ -50,7 +50,7 @@ export default {
                 .addIntegerOption((option) =>
                     option
                         .setName("user_limit")
-                        .setDescription("Maximaal aantal gebruikers in tijdelijke kanalen. (0 = onbeperkt)")
+                        .setDescription("Maximum number of users in temporary channels. (0 = unlimited)")
                 )
                 .addIntegerOption((option) =>
                     option
@@ -79,7 +79,7 @@ export default {
                 throw new TitanBotError(
                     'User lacks ManageGuild permission',
                     ErrorTypes.PERMISSION,
-                    'Je hebt **Server beheren** nodig om dit commando te gebruiken.'
+                    'You need **Manage Server** permission to use this command.'
                 );
             }
 
@@ -98,14 +98,14 @@ export default {
 
         } catch (error) {
             try {
-                let errorMessage = 'Er ging iets mis bij het uitvoeren van dit commando.';
+                let errorMessage = 'Something went wrong while executing this command.';
                 
                 if (error instanceof TitanBotError) {
-                    errorMessage = error.userMessage || 'Er ging iets mis. Probeer het opnieuw.';
+                    errorMessage = error.userMessage || 'Something went wrong. Please try again.';
                     logger.debug(`TitanBotError [${error.type}]: ${error.message}`, error.context || {});
                 } else {
                     logger.error('Unexpected error in jointocreate command:', error);
-                    errorMessage = 'Er ging onverwacht iets mis. Probeer het opnieuw of neem contact op met support.';
+                    errorMessage = 'An unexpected error occurred. Please try again or contact support.';
                 }
 
                 return replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: errorMessage });
@@ -150,7 +150,7 @@ async function handleSetupSubcommand(interaction, client) {
 
             if (activeTriggerChannels.length > 0) {
                 const primaryTrigger = activeTriggerChannels[0];
-                const errorMessage = `Deze server heeft al een 'Join to Create'-kanaal: ${primaryTrigger}\n\nPas het aan met \`/jointocreate dashboard\`, of verwijder het eerst.`;
+                const errorMessage = `This server already has a 'Join to Create' channel: ${primaryTrigger}\n\nEdit it with \`/jointocreate dashboard\` or delete it first.`;
 
                 throw new TitanBotError(
                     'Guild already has a Join to Create channel',
@@ -201,10 +201,10 @@ async function handleSetupSubcommand(interaction, client) {
 
         const responseEmbed = successEmbed(
             '✅ Instellen voltooid',
-            `'Join to Create'-kanaal gemaakt: ${triggerChannel}\n\n` +
+            `'Join to Create' channel created: ${triggerChannel}\n\n` +
             `**Settings:**\n` +
             `• Template: \`${nameTemplate}\`\n` +
-            `• Gebruikerslimiet: ${userLimit === 0 ? 'Onbeperkt' : userLimit + ' gebruikers'}\n` +
+            `• User limit: ${userLimit === 0 ? 'Unlimited' : userLimit + ' users'}\n` +
             `• Bitrate: ${bitrate} kbps\n` +
             `${category ?`• Categorie: ${category.name}`: '• Categorie: bovenaan'}`
         );
@@ -217,7 +217,7 @@ async function handleSetupSubcommand(interaction, client) {
             throw error;
         }
         throw new TitanBotError(
-            `Instellen mislukt: ${error.message}`,
+            `Setup failed: ${error.message}`,
             ErrorTypes.DISCORD_API,
             '\'Join to Create\' instellen mislukt. Controleer de rechten van de bot.'
         );
@@ -233,8 +233,8 @@ async function handleConfigSubcommand(interaction, client) {
         const channelConfig = currentConfig.channelConfig || {};
 
         const configEmbed = new EmbedBuilder()
-            .setTitle('Instellingen van Join to Create')
-            .setDescription(`Instellingen voor ${triggerChannel}`)
+            .setTitle('Join to Create Settings')
+            .setDescription(`Settings for ${triggerChannel}`)
             .setColor(getColor('info'))
             .addFields(
                 {
@@ -253,7 +253,7 @@ async function handleConfigSubcommand(interaction, client) {
                     inline: true
                 }
             )
-            .setFooter({ text: 'Gebruik de knoppen om instellingen te wijzigen • Per server is er maar één startkanaal' })
+            .setFooter({ text: 'Use the buttons to change settings • Each server can have only one trigger channel' })
             .setTimestamp();
 
         const nameButton = new ButtonBuilder()
@@ -273,7 +273,7 @@ async function handleConfigSubcommand(interaction, client) {
 
         const deleteButton = new ButtonBuilder()
             .setCustomId(`jtc_config_delete_${triggerChannel.id}`)
-            .setLabel('🗑️ Kanaal verwijderen')
+            .setLabel('🗑️ Delete channel')
             .setStyle(ButtonStyle.Danger);
 
         const row = new ActionRowBuilder().addComponents(nameButton, limitButton, bitrateButton, deleteButton);
@@ -289,7 +289,7 @@ async function handleConfigSubcommand(interaction, client) {
             throw new TitanBotError(
                 'Failed to fetch interaction reply for collector setup',
                 ErrorTypes.DISCORD_API,
-                'Bediening openen mislukt. Voer `/jointocreate dashboard` opnieuw uit.'
+                'Failed to open controls. Run `/jointocreate dashboard` again.'
             );
         }
 
@@ -303,7 +303,7 @@ async function handleConfigSubcommand(interaction, client) {
                 
                 if (!hasManageGuildPermission(buttonInteraction.member)) {
                     await buttonInteraction.reply({
-                        content: '❌ Je hebt **Server beheren** nodig om dit te gebruiken.',
+                        content: '❌ You need **Manage Server** permission to use this.',
                         flags: MessageFlags.Ephemeral
                     });
                     return;
@@ -323,7 +323,7 @@ async function handleConfigSubcommand(interaction, client) {
             } catch (error) {
                 const userMessage = error instanceof TitanBotError
                     ? error.userMessage || 'Er ging iets mis.'
-                    : 'Er ging iets mis bij het verwerken van je verzoek.';
+                    : 'Something went wrong while processing your request.';
 
                 if (error instanceof TitanBotError) {
                     logger.debug(`Button interaction validation error: ${error.message}`, error.context || {});
@@ -348,7 +348,7 @@ async function handleConfigSubcommand(interaction, client) {
 
             message.edit({
                 components: [disabledRow],
-                embeds: [configEmbed.setFooter({ text: 'De sessie is verlopen. Voer het commando opnieuw uit.' })]
+                embeds: [configEmbed.setFooter({ text: 'The session has expired. Run the command again.' })]
             }).catch(() => {});
         });
 
@@ -357,9 +357,9 @@ async function handleConfigSubcommand(interaction, client) {
             throw error;
         }
         throw new TitanBotError(
-            `Instellen mislukt: ${error.message}`,
+            `Setup failed: ${error.message}`,
             ErrorTypes.DATABASE,
-            'Instellingen laden mislukt.'
+            'Failed to load settings.'
         );
     }
 }
@@ -368,7 +368,7 @@ async function handleNameTemplateModal(interaction, triggerChannel, currentConfi
     try {
         const TEMPLATE_OPTIONS = [
             { label: "Kamer van {username} (Standaard)", value: "{username}'s Room" },
-            { label: "Kanaal van {username}",        value: "Kanaal van {username}" },
+            { label: "Channel of {username}",        value: "Channel of {username}" },
             { label: "{username}'s Lounge",         value: "{username}'s Lounge" },
             { label: "{username}'s Space",          value: "{username}'s Space" },
             { label: "{displayName}'s Room",        value: "{displayName}'s Room" },
@@ -385,7 +385,7 @@ async function handleNameTemplateModal(interaction, triggerChannel, currentConfi
 
         const templateSelect = new StringSelectMenuBuilder()
             .setCustomId('template')
-            .setPlaceholder('Kies een naamsjabloon...')
+            .setPlaceholder('Choose a name template...')
             .setOptions(
                 TEMPLATE_OPTIONS.map(o => ({
                     label: o.label,
@@ -412,7 +412,7 @@ async function handleNameTemplateModal(interaction, triggerChannel, currentConfi
 
         if (!hasManageGuildPermission(modalSubmission.member)) {
             await modalSubmission.reply({
-                content: '❌ Je hebt **Server beheren** nodig om dit te wijzigen.',
+                content: '❌ You need **Manage Server** permission to change this.',
                 flags: MessageFlags.Ephemeral
             });
             return;
@@ -430,7 +430,7 @@ async function handleNameTemplateModal(interaction, triggerChannel, currentConfi
         });
 
         await modalSubmission.reply({
-            embeds: [successEmbed('Bijgewerkt', `Naamsjabloon gewijzigd naar \`${newTemplate}\``)],
+            embeds: [successEmbed('Updated', `Name template changed to \`${newTemplate}\``)],
             flags: MessageFlags.Ephemeral
         });
 
@@ -462,7 +462,7 @@ async function handleUserLimitModal(interaction, triggerChannel, currentConfig, 
                     new TextInputBuilder()
                         .setCustomId('user_limit')
                         .setLabel('Limiet (0-99, 0 = onbeperkt)')
-                        .setPlaceholder('Vul een getal van 0 tot 99 in')
+                        .setPlaceholder('Enter a number from 0 to 99')
                         .setStyle(TextInputStyle.Short)
                         .setRequired(true)
                         .setMinLength(1)
@@ -480,7 +480,7 @@ async function handleUserLimitModal(interaction, triggerChannel, currentConfig, 
 
         if (!hasManageGuildPermission(modalSubmission.member)) {
             await modalSubmission.reply({
-                content: '❌ Je hebt **Server beheren** nodig om dit te wijzigen.',
+                content: '❌ You need **Manage Server** permission to change this.',
                 flags: MessageFlags.Ephemeral
             });
             return;
@@ -498,7 +498,7 @@ async function handleUserLimitModal(interaction, triggerChannel, currentConfig, 
         });
 
         await modalSubmission.reply({
-            embeds: [successEmbed('Bijgewerkt', `Gebruikerslimiet gewijzigd naar ${parseInt(userInput) === 0 ? 'Onbeperkt' : parseInt(userInput) + ' gebruikers'}`)],
+            embeds: [successEmbed('Updated', `Gebruikerslimiet gewijzigd naar ${parseInt(userInput) === 0 ? 'Onbeperkt' : parseInt(userInput) + ' gebruikers'}`)],
             flags: MessageFlags.Ephemeral
         });
 
@@ -548,7 +548,7 @@ async function handleBitrateModal(interaction, triggerChannel, currentConfig, cl
 
         if (!hasManageGuildPermission(modalSubmission.member)) {
             await modalSubmission.reply({
-                content: '❌ Je hebt **Server beheren** nodig om dit te wijzigen.',
+                content: '❌ You need **Manage Server** permission to change this.',
                 flags: MessageFlags.Ephemeral
             });
             return;
@@ -566,7 +566,7 @@ async function handleBitrateModal(interaction, triggerChannel, currentConfig, cl
         });
 
         await modalSubmission.reply({
-            embeds: [successEmbed('Bijgewerkt', `Bitrate gewijzigd naar ${parseInt(userInput)} kbps`)],
+            embeds: [successEmbed('Updated', `Bitrate gewijzigd naar ${parseInt(userInput)} kbps`)],
             flags: MessageFlags.Ephemeral
         });
 
@@ -658,7 +658,7 @@ async function handleChannelDeletion(interaction, triggerChannel, currentConfig,
             } catch (collectError) {
                 logger.error('Error handling delete confirmation:', collectError);
                 await buttonInteraction.reply({
-                    content: '❌ Er ging iets mis bij het verwerken van je verzoek.',
+                    content: '❌ Something went wrong while processing your request.',
                     flags: MessageFlags.Ephemeral
                 }).catch(() => {});
             }
