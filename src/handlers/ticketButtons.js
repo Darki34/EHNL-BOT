@@ -69,8 +69,8 @@ async function assertTicketPermission(interaction, client, actionLabel, options 
   const allowed = allowTicketCreator ? context.canCloseTicket : context.canManageTicket;
   if (!allowed) {
     const permissionMessage = allowTicketCreator
-      ? 'Only the **server owner** or the **ticket creator** can do this.'
-      : 'Only the **server owner** can do this.';
+      ? 'Only the **server owner**, **support team**, or **ticket creator** can do this.'
+      : 'Only the **server owner** or **support team** can do this.';
     throw createError(
       'No access to ticket',
       ErrorTypes.PERMISSION,
@@ -94,8 +94,8 @@ async function ensureTicketPermission(interaction, client, actionLabel, options 
   const allowed = allowTicketCreator ? context.canCloseTicket : context.canManageTicket;
   if (!allowed) {
     const permissionMessage = allowTicketCreator
-      ? 'Only the **server owner** or the **ticket creator** can do this.'
-      : 'Only the **server owner** can do this.';
+      ? 'Only the **server owner**, **support team**, or **ticket creator** can do this.'
+      : 'Only the **server owner** or **support team** can do this.';
 
     await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: `${permissionMessage}\n\nYou are not allowed to: ${actionLabel}.` });
     return null;
