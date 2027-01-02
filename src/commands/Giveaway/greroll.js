@@ -14,11 +14,11 @@ import { InteractionHelper } from '../../utils/interactionHelper.js';
 export default {
     data: new SlashCommandBuilder()
         .setName("greroll")
-        .setDescription("Kiest opnieuw winnaar(s) voor een afgelopen giveaway.")
+        .setDescription("Selects new winner(s) for an ended giveaway.")
         .addStringOption((option) =>
             option
                 .setName("messageid")
-                .setDescription("Het bericht-ID van de afgelopen giveaway.")
+                .setDescription("The message ID of the ended giveaway.")
                 .setRequired(true),
         )
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
@@ -28,7 +28,7 @@ export default {
             throw new TitanBotError(
                 'Giveaway command used outside guild',
                 ErrorTypes.VALIDATION,
-                'Dit commando kan alleen in een server worden gebruikt.',
+                'This command can only be used in a server.',
                 { userId: interaction.user.id }
             );
         }
@@ -37,7 +37,7 @@ export default {
             throw new TitanBotError(
                 'User lacks ManageGuild permission',
                 ErrorTypes.PERMISSION,
-                "Je hebt 'Server beheren' nodig om opnieuw te loten.",
+                "You need 'Manage Server' permission to reroll.",
                 { userId: interaction.user.id, guildId: interaction.guildId }
             );
         }
@@ -50,7 +50,7 @@ export default {
             throw new TitanBotError(
                 'Invalid message ID format',
                 ErrorTypes.VALIDATION,
-                'Geef een geldig bericht-ID.',
+                'Provide a valid message ID.',
                 { providedId: messageId }
             );
         }
@@ -66,7 +66,7 @@ export default {
             throw new TitanBotError(
                 `Giveaway not found: ${messageId}`,
                 ErrorTypes.VALIDATION,
-                "Geen giveaway met dat bericht-ID in de database.",
+                "No giveaway with that message ID was found in the database.",
                 { messageId, guildId: interaction.guildId }
             );
         }
@@ -86,7 +86,7 @@ export default {
             throw new TitanBotError(
                 `Insufficient participants for reroll: ${participants.length} < ${giveaway.winnerCount}`,
                 ErrorTypes.VALIDATION,
-                "Niet genoeg deelnames om genoeg winnaars te kiezen.",
+                "Not enough entries to select the required number of winners.",
                 { participantsCount: participants.length, winnersNeeded: giveaway.winnerCount }
             );
         }
@@ -123,8 +123,8 @@ export default {
             return InteractionHelper.safeReply(interaction, {
                 embeds: [
                     successEmbed(
-                        "Opnieuw geloot",
-                        "De nieuwe winnaars zijn opgeslagen. Geen kanaal gevonden om ze bekend te maken.",
+                        "Rerolled",
+                        "The new winners have been saved. No channel was found to announce them.",
                     ),
                 ],
                 flags: MessageFlags.Ephemeral,
@@ -155,11 +155,11 @@ export default {
                 : null;
             if (existingPingMsg) {
                 await existingPingMsg.edit({
-                    content: `🔄 **OPNIEUW GELOOT** 🔄 Nieuwe winnaars voor **${giveaway.prize}**: ${winnerMentions}!`,
+                    content: `🔄 **GIVEAWAY REROLLED** 🔄 New winners for **${giveaway.prize}**: ${winnerMentions}!`,
                 });
             } else {
                 const newPingMsg = await channel.send({
-                    content: `🔄 **OPNIEUW GELOOT** 🔄 Nieuwe winnaars voor **${giveaway.prize}**: ${winnerMentions}!`,
+                    content: `🔄 **GIVEAWAY REROLLED** 🔄 New winners for **${giveaway.prize}**: ${winnerMentions}!`,
                 });
                 updatedGiveaway.winnerPingMessageId = newPingMsg.id;
             }
@@ -172,7 +172,7 @@ export default {
                     guildId: interaction.guildId,
                     eventType: EVENT_TYPES.GIVEAWAY_REROLL,
                     data: {
-                        description: `Giveaway opnieuw getrokken: ${giveaway.prize}`,
+                        description: `Giveaway rerolled: ${giveaway.prize}`,
                         channelId: giveaway.channelId,
                         userId: interaction.user.id,
                         fields: [
@@ -182,7 +182,7 @@ export default {
                                 inline: true
                             },
                             {
-                                name: 'Nieuwe winnaars',
+                                name: 'New winners',
                                 value: winnerMentions,
                                 inline: false
                             },
@@ -201,8 +201,8 @@ export default {
             return InteractionHelper.safeReply(interaction, {
                 embeds: [
                     successEmbed(
-                        "Opnieuw geloot",
-                        `De nieuwe winnaars zijn bekendgemaakt in ${channel}. (Origineel bericht niet gevonden).`,
+                        "Rerolled",
+                        `The new winners have been announced in ${channel}. (Original message not found).`,
                     ),
                 ],
                 flags: MessageFlags.Ephemeral,
@@ -219,7 +219,7 @@ export default {
         const newRow = createGiveawayButtons(true);
 
         await message.edit({
-            content: "🔄 **GIVEAWAY OPNIEUW GELOOT** 🔄",
+            content: "🔄 **GIVEAWAY REROLLED** 🔄",
             embeds: [newEmbed],
             components: [newRow],
         });
@@ -233,11 +233,11 @@ export default {
             : null;
         if (existingPingMsg) {
             await existingPingMsg.edit({
-                content: `🔄 **NIEUWE WINNAARS** 🔄 GEFELICITEERD ${winnerMentions}! Je bent de nieuwe winnaar van **${giveaway.prize}**! Neem contact op met host <@${giveaway.hostId}> om je prijs te claimen.`,
+                content: `🔄 **NEW WINNERS** 🔄 CONGRATULATIONS ${winnerMentions}! You are the new winner of **${giveaway.prize}**! Contact the host <@${giveaway.hostId}> to claim your prize.`,
             });
         } else {
             const newPingMsg = await channel.send({
-                content: `🔄 **NIEUWE WINNAARS** 🔄 GEFELICITEERD ${winnerMentions}! Je bent de nieuwe winnaar van **${giveaway.prize}**! Neem contact op met host <@${giveaway.hostId}> om je prijs te claimen.`,
+                content: `🔄 **NEW WINNERS** 🔄 CONGRATULATIONS ${winnerMentions}! You are the new winner of **${giveaway.prize}**! Contact the host <@${giveaway.hostId}> to claim your prize.`,
             });
             updatedGiveaway.winnerPingMessageId = newPingMsg.id;
         }
@@ -250,7 +250,7 @@ export default {
                 guildId: interaction.guildId,
                 eventType: EVENT_TYPES.GIVEAWAY_REROLL,
                 data: {
-                    description: `Giveaway opnieuw getrokken: ${giveaway.prize}`,
+                    description: `Giveaway rerolled: ${giveaway.prize}`,
                     channelId: giveaway.channelId,
                     userId: interaction.user.id,
                     fields: [
@@ -260,7 +260,7 @@ export default {
                             inline: true
                         },
                         {
-                            name: 'Nieuwe winnaars',
+                            name: 'New winners',
                             value: winnerMentions,
                             inline: false
                         },
@@ -279,8 +279,8 @@ export default {
         return InteractionHelper.safeReply(interaction, {
             embeds: [
                 successEmbed(
-                    "Opnieuw loten gelukt ✅",
-                    `Opnieuw geloot voor **${giveaway.prize}** in ${channel}. ${newWinners.length} nieuwe winnaar(s).`,
+                    "Reroll successful ✅",
+                    `Rerolled voor **${giveaway.prize}** in ${channel}. ${newWinners.length} nieuwe winnaar(s).`,
                 ),
             ],
             flags: MessageFlags.Ephemeral,
