@@ -6,6 +6,7 @@ import { WarningService } from '../../services/moderation/warningService.js';
 import { ModerationService } from '../../services/moderation/moderationService.js';
 import { TitanBotError, ErrorTypes } from '../../utils/errorHandler.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
+import { getSecurityConfig } from '../../services/securityService.js';
 export default {
     data: new SlashCommandBuilder()
         .setName("warn")
@@ -96,11 +97,38 @@ export default {
             }
         });
 
+        const securityConfig = await getSecurityConfig(client, guildId);
+        let escalationMessage = '';
+        if (
+            securityConfig.warningEscalation
+            && totalCount === securityConfig.warningThreshold
+            && member.moderatable
+        ) {
+            const timeoutMs = securityConfig.warningTimeoutMs;
+            await member.timeout(timeoutMs, `Automatic warning escalation: ${totalCount} warnings`);
+            const escalationMinutes = Math.round(timeoutMs / 60_000);
+            const escalationCaseId = await logModerationAction({
+                client,
+                guild: interaction.guild,
+                event: {
+                    action: "Member Timed Out",
+                    target: `${target.tag} (${target.id})`,
+                    executor: `${client.user.tag} (${client.user.id})`,
+                    reason: `Automatic escalation after ${totalCount} warnings`,
+                    duration: `${escalationMinutes} minutes`,
+                    metadata: { userId: target.id, moderatorId: client.user.id, warningCount: totalCount, automatic: true }
+                }
+            });
+            escalationMessage = `\\n**Automatic action:** timeout for ${escalationMinutes} minutes (case #${escalationCaseId}).`;
+        } else if (securityConfig.warningEscalation && totalCount === securityConfig.warningThreshold && !member.moderatable) {
+            escalationMessage = '\\n**Automatic action:** timeout could not be applied because the bot lacks permission or role priority.';
+        }
+
         await InteractionHelper.safeEditReply(interaction, {
             embeds: [
                 successEmbed(
                     `⚠️ **Gewaarschuwd:** ${target.tag}`,
-                    `**Reason:** ${reason}\n**Ontal warningen:** ${totalCount}`,
+                    `**Reason:** ${reason}\n**Total warnings:** ${totalCount}${escalationMessage}`,
                 ),
             ],
         });
