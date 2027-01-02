@@ -70,7 +70,7 @@ export default {
             embeds: [
                 successEmbed(
                     `👢 **Gekickt** ${targetUser.tag}`,
-                    `**Reden:** ${reason}\n**Zaak-ID:** #${result.caseId}`,
+                    `**Reason:** ${reason}\n**Zaak-ID:** #${result.caseId}`,
                 ),
             ],
         });
