@@ -339,11 +339,11 @@ async function handlePanelMessage(selectInteraction, rootInteraction, guildConfi
     await submitted.reply({
         embeds: [
             successEmbed(
-                '✅ Panel message bijgewerkt',
+                '✅ Panel message updated',
                 `The panel message has been updated.${
                     panelUpdated
                         ? '\nThe live panel has also been refreshed.'
-                        : '\n> **Note:** the live panel could not be found. Gebruik **Repost panel** in het dashboard.'
+                        : '\n> **Note:** the live panel could not be found. Use **Repost panel** in the dashboard.'
                 }`,
             ),
         ],
@@ -667,7 +667,7 @@ async function handleCheckUser(selectInteraction, rootInteraction, guildConfig, 
     await selectInteraction.followUp({
         embeds: [
             new EmbedBuilder()
-                .setTitle('View user's tickets')
+                .setTitle("View user tickets")
                 .setDescription('Choose a user to view their number of open tickets.')
                 .setColor(getColor('info')),
         ],
@@ -699,7 +699,7 @@ async function handleCheckUser(selectInteraction, rootInteraction, guildConfig, 
                             `**Remaining:** ${Math.max(0, maxTickets - openCount)}\n\n` +
                             (atLimit
                                 ? '⚠️ This user has reached the ticket limit.'
-                                : '✅ Deze gebruiker kan nog tickets openen.'),
+                                : '✅ This user can still open tickets.'),
                     )
                     .setColor(atLimit ? getColor('error') : getColor('success'))
                     .setThumbnail(targetUser.displayAvatarURL({ size: 64 }))
@@ -783,7 +783,7 @@ async function handleDeleteSystem(btnInteraction, rootInteraction, guildConfig, 
     const confirmation = submitted.fields.getTextInputValue('delete_confirmation').trim();
 
     if (confirmation !== 'DELETE') {
-        await replyUserError(submitted, { type: ErrorTypes.UNKNOWN, message: 'Typ precies "DELETE" om het verwijderen te bevestigen.' });
+        await replyUserError(submitted, { type: ErrorTypes.UNKNOWN, message: 'Type exactly "DELETE" to confirm deletion.' });
         await refreshDashboard(rootInteraction, guildConfig, guildId, client);
         return;
     }
@@ -855,7 +855,7 @@ async function handleDeleteSystem(btnInteraction, rootInteraction, guildConfig, 
     await InteractionHelper.safeEditReply(rootInteraction, {
         embeds: [
             new EmbedBuilder()
-                .setTitle('Ticket system verwijderd')
+                .setTitle('Ticket system deleted')
                 .setDescription('The ticket system settings have been cleared.')
                 .setColor(getColor('error'))
                 .setTimestamp(),
