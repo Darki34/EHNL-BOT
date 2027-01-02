@@ -103,7 +103,7 @@ export function buildOverviewEmbed(snapshot, guild) {
   const chunks = chunkLines(categoryLines);
   chunks.forEach((chunk, index) => {
     fields.push({
-      name: index === 0 ? '📁 Categories' : '📁 Categorieën (vervolg)',
+      name: index === 0 ? '📁 Categories' : '📁 Categories (continued)',
       value: chunk,
       inline: false,
     });
