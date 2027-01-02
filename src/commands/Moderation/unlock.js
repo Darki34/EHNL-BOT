@@ -67,13 +67,13 @@ export default {
                 embeds: [
                     successEmbed(
                         `🔓 **Channel unlocked**`,
-                        `${channel} is ontgrendeld. You can send messages again.`,
+                        `${channel} is unlockd. You can send messages again.`,
                     ),
                 ],
             });
         } catch (error) {
             logger.error('Unlock command error:', error);
-            await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'Er ging onverwacht iets mis bij het ontgrendelen. Controleer mijn rechten (\'Kanalen beheren\').' });
+            await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'Er ging onverwacht iets mis bij het unlocken. Controleer mijn rechten (\'Kanalen beheren\').' });
         }
     }
 };
