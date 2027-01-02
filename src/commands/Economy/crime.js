@@ -11,7 +11,7 @@ const FINE_RATE = 0.2;
 const CRIME_TYPES = [
     { name: "Pickpocketing", min: 100, max: 500, risk: 0.3 },
     { name: "Inbraak", min: 300, max: 1000, risk: 0.4 },
-    { name: "Bankoverval", min: 1000, max: 5000, risk: 0.6 },
+    { name: "Bank robbery", min: 1000, max: 5000, risk: 0.6 },
     { name: "Kunstroof", min: 2000, max: 10000, risk: 0.7 },
     { name: "Cybercrime", min: 5000, max: 20000, risk: 0.8 },
 ];
@@ -19,7 +19,7 @@ const CRIME_TYPES = [
 export default {
     data: new SlashCommandBuilder()
         .setName('crime')
-        .setDescription('Pleeg een misdaad om geld te verdienen (riskant)')
+        .setDescription('Commit a crime to earn money (risky)')
         .addStringOption(option =>
             option
                 .setName('type')
@@ -28,7 +28,7 @@ export default {
                 .addChoices(
                     { name: 'Pickpocketing', value: 'pickpocketing' },
                     { name: 'Inbraak', value: 'burglary' },
-                    { name: 'Bankoverval', value: 'bank-heist' },
+                    { name: 'Bank robbery', value: 'bank-heist' },
                     { name: 'Kunstroof', value: 'art-theft' },
                     { name: 'Cybercrime', value: 'cybercrime' },
                 )
@@ -110,7 +110,7 @@ export default {
                 const embed = warningEmbed(
                     "🚔 Crime Failed!",
                     `You were caught while committing ${crime.name} and are now in jail! ` +
-                    `Je kreeg ${fine.toLocaleString()} coins as a fine and will spend 2 hours in jail.`
+                    `You received a fine of ${fine.toLocaleString()} coins and will spend 2 hours in jail.`
                 );
                 
                 await InteractionHelper.safeEditReply(interaction, { embeds: [embed] });
