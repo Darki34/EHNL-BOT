@@ -21,7 +21,7 @@ const GIVEAWAY_MAX_WINNERS = botConfig.giveaways?.maximumWinners ?? 10;
 export default {
     data: new SlashCommandBuilder()
         .setName("gcreate")
-        .setDescription("Start een nieuwe giveaway in een kanaal.")
+        .setDescription("Start a new giveaway in a channel.")
         .addStringOption((option) =>
             option
                 .setName("duration")
@@ -33,7 +33,7 @@ export default {
         .addIntegerOption((option) =>
             option
                 .setName("winners")
-                .setDescription("Het aantal winnaars.")
+                .setDescription("The number of winners.")
                 .setMinValue(GIVEAWAY_MIN_WINNERS)
                 .setMaxValue(GIVEAWAY_MAX_WINNERS)
                 .setRequired(true),
@@ -47,7 +47,7 @@ export default {
         .addChannelOption((option) =>
             option
                 .setName("channel")
-                .setDescription("Het kanaal voor de giveaway (standaard dit kanaal).")
+                .setDescription("The giveaway channel (defaults to this channel).")
                 .addChannelTypes(ChannelType.GuildText)
                 .setRequired(false),
         )
@@ -61,7 +61,7 @@ export default {
             throw new TitanBotError(
                 'Giveaway command used outside guild',
                 ErrorTypes.VALIDATION,
-                'Dit commando kan alleen in een server worden gebruikt.',
+                'This command can only be used in a server.',
                 { userId: interaction.user.id }
             );
         }
@@ -70,7 +70,7 @@ export default {
             throw new TitanBotError(
                 'User lacks ManageGuild permission',
                 ErrorTypes.PERMISSION,
-                "Je hebt 'Server beheren' nodig om een giveaway te starten.",
+                "You need 'Manage Server' permission to start a giveaway.",
                 { userId: interaction.user.id, guildId: interaction.guildId }
             );
         }
@@ -90,7 +90,7 @@ export default {
             throw new TitanBotError(
                 'Target channel is not text-based',
                 ErrorTypes.VALIDATION,
-                'Het kanaal moet een tekstkanaal zijn.',
+                'The channel must be a text channel.',
                 { channelId: targetChannel.id, channelType: targetChannel.type }
             );
         }
@@ -148,7 +148,7 @@ export default {
                             inline: true
                         },
                         {
-                            name: 'Winnaars',
+                            name: 'Winners',
                             value: winnerCount.toString(),
                             inline: true
                         },
@@ -158,7 +158,7 @@ export default {
                             inline: true
                         },
                         {
-                            name: 'Kanaal',
+                            name: 'Channel',
                             value: targetChannel.toString(),
                             inline: true
                         }
