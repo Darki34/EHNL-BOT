@@ -10,29 +10,29 @@ import { replyUserError, ErrorTypes } from '../../utils/errorHandler.js';
 export default {
     data: new SlashCommandBuilder()
         .setName("usernotes")
-        .setDescription("Beheer moderatienotities over gebruikers")
+        .setDescription("Manage moderation notes about users")
         .addSubcommand(subcommand =>
             subcommand
                 .setName("add")
-                .setDescription("Voeg een notitie toe aan een gebruiker")
+                .setDescription("Add a note to a user")
                 .addUserOption(option =>
                     option
                         .setName("target")
-                        .setDescription("De gebruiker voor de notitie")
+                        .setDescription("The user for this note")
                         .setRequired(true)
                 )
                 .addStringOption(option =>
                     option
                         .setName("note")
-                        .setDescription("De notitie")
+                        .setDescription("The note")
                         .setRequired(true)
                 )
                 .addStringOption(option =>
                     option
                         .setName("type")
-                        .setDescription("Soort notitie")
+                        .setDescription("Note type")
                         .addChoices(
-                            { name: "Waarschuwing", value: "warning" },
+                            { name: "Warning", value: "warning" },
                             { name: "Positief", value: "positive" },
                             { name: "Neutraal", value: "neutral" },
                             { name: "Let op", value: "alert" }
@@ -43,28 +43,28 @@ export default {
         .addSubcommand(subcommand =>
             subcommand
                 .setName("view")
-                .setDescription("Bekijk notities van een gebruiker")
+                .setDescription("View a user's notes")
                 .addUserOption(option =>
                     option
                         .setName("target")
-                        .setDescription("De gebruiker van wie je notities wilt zien")
+                        .setDescription("The user whose notes you want to view")
                         .setRequired(true)
                 )
         )
         .addSubcommand(subcommand =>
             subcommand
                 .setName("remove")
-                .setDescription("Verwijder een notitie van een gebruiker")
+                .setDescription("Delete a note from a user")
                 .addUserOption(option =>
                     option
                         .setName("target")
-                        .setDescription("De gebruiker van wie je een notitie verwijdert")
+                        .setDescription("The user whose note you want to delete")
                         .setRequired(true)
                 )
                 .addIntegerOption(option =>
                     option
                         .setName("index")
-                        .setDescription("Het nummer van de notitie")
+                        .setDescription("The note number")
                         .setRequired(true)
                         .setMinValue(1)
                 )
@@ -72,11 +72,11 @@ export default {
         .addSubcommand(subcommand =>
             subcommand
                 .setName("clear")
-                .setDescription("Wis alle notities van een gebruiker")
+                .setDescription("Clear all notes for a user")
                 .addUserOption(option =>
                     option
                         .setName("target")
-                        .setDescription("De gebruiker van wie je de notities wist")
+                        .setDescription("The user whose notes you want to clear")
                         .setRequired(true)
                 )
         )
@@ -89,7 +89,7 @@ export default {
         const guildId = interaction.guild.id;
 
         if (subcommand !== "view" && subcommand !== "remove" && subcommand !== "clear" && subcommand !== "add") {
-            return await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'Kies een geldig subcommando.' });
+            return await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'Choose a valid subcommand.' });
         }
 
         let notes = [];
@@ -109,11 +109,11 @@ export default {
                 case "clear":
                     return await handleClearNotes(interaction, targetUser, notes, guildId);
                 default:
-                    return await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'Kies een geldig subcommando.' });
+                    return await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'Choose a valid subcommand.' });
             }
         } catch (error) {
             logger.error(`Error in usernotes command (${subcommand}):`, error);
-            return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Er ging iets mis bij je verzoek. Probeer het later opnieuw.' });
+            return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Something went wrong with your request. Please try again later.' });
         }
     }
 };
@@ -127,7 +127,7 @@ async function handleAddNote(interaction, targetUser, notes, guildId) {
     }
 
     if (note.length === 0) {
-        return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'De notitie mag niet leeg zijn.' });
+        return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'The note mag niet leeg zijn.' });
     }
 
     note = sanitizeInput(note);
@@ -151,8 +151,8 @@ async function handleAddNote(interaction, targetUser, notes, guildId) {
     return InteractionHelper.safeReply(interaction, {
         embeds: [
             successEmbed(
-                `${typeInfo.emoji} Notitie toegevoegd`,
-                `Notitie (**${type}**) toegevoegd voor **${targetUser.tag}**:\n\n` +
+                `${typeInfo.emoji} Note added`,
+                `Note (**${type}**) added for **${targetUser.tag}**:\n\n` +
                 `> ${note}\n\n` +
                 `**Moderator:** ${interaction.user.tag}\n` +
                 `**Aantal notities:** ${notes.length}`
@@ -166,8 +166,8 @@ async function handleViewNotes(interaction, targetUser, notes) {
         return InteractionHelper.safeReply(interaction, {
             embeds: [
                 infoEmbed(
-                    "📝 Geen notities",
-                    `Er zijn geen notities voor **${targetUser.tag}**.`
+                    "📝 No notes",
+                    `There are no notes for **${targetUser.tag}**.`
                 ),
             ],
         });
@@ -182,7 +182,7 @@ async function handleViewNotes(interaction, targetUser, notes) {
         const date = new Date(note.timestamp).toLocaleDateString();
         description += `${typeInfo.emoji} **Note #${index + 1}** (${note.type}) - ${date}\n`;
         description += `> ${note.content}\n`;
-        description += `*Toegevoegd door ${note.author}*\n\n`;
+        description += `*Added by ${note.author}*\n\n`;
     });
 
     if (description.length > 4000) {
@@ -221,8 +221,8 @@ async function handleRemoveNote(interaction, targetUser, notes, guildId) {
     return InteractionHelper.safeReply(interaction, {
         embeds: [
             successEmbed(
-                `${typeInfo.emoji} Notitie verwijderd`,
-                `Notitie #${index + 1} van **${targetUser.tag}** verwijderd:\n\n` +
+                `${typeInfo.emoji} Note deleted`,
+                `Note #${index + 1} for **${targetUser.tag}** deleted:\n\n` +
                 `> ${removedNote.content}\n\n` +
                 `**Resterende notities:** ${notes.length}`
             )
@@ -237,8 +237,8 @@ async function handleClearNotes(interaction, targetUser, notes, guildId) {
         return InteractionHelper.safeReply(interaction, {
             embeds: [
                 infoEmbed(
-                    "Geen notities om te wissen",
-                    `Er zijn geen notities van **${targetUser.tag}** om te wissen.`
+                    "No notes to clear",
+                    `There are no notes for **${targetUser.tag}** to clear.`
                 ),
             ],
         });
