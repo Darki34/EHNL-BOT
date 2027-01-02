@@ -29,7 +29,7 @@ export default {
             (option) =>
                 option
                     .setName("duration")
-                    .setDescription("Duur van de time-out")
+                    .setDescription("Duration van de time-out")
                     .setRequired(true)
                     .addChoices(...durationChoices),
         )
@@ -103,7 +103,7 @@ export default {
             embeds: [
                 successEmbed(
                     `⏳ **Time-out** voor ${targetUser.tag}: ${durationDisplay}.`,
-                    `**Reden:** ${reason}\n**Zaak-ID:** #${result.caseId}`,
+                    `**Reason:** ${reason}\n**Zaak-ID:** #${result.caseId}`,
                 ),
             ],
         });
