@@ -156,27 +156,27 @@ function buildSelectMenu(guildId) {
                 .setValue('panel_message')
                 .setEmoji('📝'),
             new StringSelectMenuOptionBuilder()
-                .setLabel('Open ticket category wijzigen')
+                .setLabel('Change open ticket category')
                 .setDescription('Category for new tickets')
                 .setValue('open_category')
                 .setEmoji('📁'),
             new StringSelectMenuOptionBuilder()
-                .setLabel('Closed ticket category wijzigen')
+                .setLabel('Change closed ticket category')
                 .setDescription('Category for closed tickets')
                 .setValue('closed_category')
                 .setEmoji('📂'),
             new StringSelectMenuOptionBuilder()
-                .setLabel('Max. tickets per user instellen')
+                .setLabel('Set max. tickets per user')
                 .setDescription('Limit the number of open tickets per user')
                 .setValue('max_tickets')
                 .setEmoji('🔢'),
             new StringSelectMenuOptionBuilder()
-                .setLabel('Ticket log channel instellen')
+                .setLabel('Set ticket log channel')
                 .setDescription('Channel for ticket feedback, events, and logs')
                 .setValue('logs_channel')
                 .setEmoji('🎫'),
             new StringSelectMenuOptionBuilder()
-                .setLabel('Transcript channel instellen')
+                .setLabel('Set transcript channel')
                 .setDescription('Channel for transcripts when tickets are deleted')
                 .setValue('transcript_channel')
                 .setEmoji('📜'),
@@ -358,14 +358,14 @@ async function handleOpenCategory(selectInteraction, rootInteraction, guildConfi
 
     const channelSelect = new ChannelSelectMenuBuilder()
         .setCustomId('ticket_cfg_open_cat')
-        .setPlaceholder('Kies een categorie...')
+        .setPlaceholder('Choose a category...')
         .addChannelTypes(ChannelType.GuildCategory)
         .setMaxValues(1);
 
     await selectInteraction.followUp({
         embeds: [
             new EmbedBuilder()
-                .setTitle('📁 Open ticket category wijzigen')
+                .setTitle('📁 Change open ticket category')
                 .setDescription(
                     `**Huidig:** ${guildConfig.ticketCategoryId ? `<#${guildConfig.ticketCategoryId}>` : '`Not configured`'}\n\nKies de categorie voor nieuwe tickets.`,
                 )
@@ -407,7 +407,7 @@ async function handleOpenCategory(selectInteraction, rootInteraction, guildConfi
         if (reason === 'time' && collected.size === 0) {
             replyUserError(selectInteraction, {
                 type: ErrorTypes.RATE_LIMIT,
-                message: 'Geen categorie gekozen. Er is niets gewijzigd.',
+                message: 'No category selected. Nothing was changed.',
             }).catch(() => {});
         }
     });
@@ -418,14 +418,14 @@ async function handleClosedCategory(selectInteraction, rootInteraction, guildCon
 
     const channelSelect = new ChannelSelectMenuBuilder()
         .setCustomId('ticket_cfg_closed_cat')
-        .setPlaceholder('Kies een categorie...')
+        .setPlaceholder('Choose a category...')
         .addChannelTypes(ChannelType.GuildCategory)
         .setMaxValues(1);
 
     await selectInteraction.followUp({
         embeds: [
             new EmbedBuilder()
-                .setTitle('📂 Closed ticket category wijzigen')
+                .setTitle('📂 Change closed ticket category')
                 .setDescription(
                     `**Huidig:** ${guildConfig.ticketClosedCategoryId ? `<#${guildConfig.ticketClosedCategoryId}>` : '`Not configured`'}\n\nKies de categorie voor gesloten tickets.`,
                 )
@@ -467,7 +467,7 @@ async function handleClosedCategory(selectInteraction, rootInteraction, guildCon
         if (reason === 'time' && collected.size === 0) {
             replyUserError(selectInteraction, {
                 type: ErrorTypes.RATE_LIMIT,
-                message: 'Geen categorie gekozen. Er is niets gewijzigd.',
+                message: 'No category selected. Nothing was changed.',
             }).catch(() => {});
         }
     });
@@ -476,7 +476,7 @@ async function handleClosedCategory(selectInteraction, rootInteraction, guildCon
 async function handleMaxTickets(selectInteraction, rootInteraction, guildConfig, guildId, client) {
     const modal = new ModalBuilder()
         .setCustomId('ticket_cfg_max_tickets')
-        .setTitle('Max. tickets per user instellen')
+        .setTitle('Set max. tickets per user')
         .addComponents(
             new ActionRowBuilder().addComponents(
                 new TextInputBuilder()
@@ -555,7 +555,7 @@ async function handleLogsChannel(selectInteraction, rootInteraction, guildConfig
 
     const channelSelect = new ChannelSelectMenuBuilder()
         .setCustomId('ticket_cfg_logs_channel')
-        .setPlaceholder('Kies een kanaal...')
+        .setPlaceholder('Choose a channel...')
         .addChannelTypes(ChannelType.GuildText)
         .setMaxValues(1);
 
@@ -563,7 +563,7 @@ async function handleLogsChannel(selectInteraction, rootInteraction, guildConfig
         embeds: [
             new EmbedBuilder()
                 .setTitle('🎫 Ticket log channel kiezen')
-                .setDescription('Kies waar feedback, gebeurtenissen (openen, sluiten, claimen) en andere logs heen gaan.')
+                .setDescription('Choose where ticket feedback, events (open, close, claim), and other logs should be sent.')
                 .setColor(getColor('info')),
         ],
         components: [new ActionRowBuilder().addComponents(channelSelect)],
@@ -596,7 +596,7 @@ async function handleLogsChannel(selectInteraction, rootInteraction, guildConfig
         if (reason === 'time' && collected.size === 0) {
             replyUserError(selectInteraction, {
                 type: ErrorTypes.RATE_LIMIT,
-                message: 'Geen kanaal gekozen. Er is niets gewijzigd.',
+                message: 'No channel selected. Nothing was changed.',
             }).catch(() => {});
         }
     });
@@ -607,7 +607,7 @@ async function handleTranscriptChannel(selectInteraction, rootInteraction, guild
 
     const channelSelect = new ChannelSelectMenuBuilder()
         .setCustomId('ticket_cfg_transcript_channel')
-        .setPlaceholder('Kies een kanaal...')
+        .setPlaceholder('Choose a channel...')
         .addChannelTypes(ChannelType.GuildText)
         .setMaxValues(1);
 
@@ -615,7 +615,7 @@ async function handleTranscriptChannel(selectInteraction, rootInteraction, guild
         embeds: [
             new EmbedBuilder()
                 .setTitle('📜 Transcript channel kiezen')
-                .setDescription('Kies waar transcripten heen gaan als tickets worden verwijderd.')
+                .setDescription('Choose where transcripts should be sent when tickets are deleted.')
                 .setColor(getColor('info'))
         ],
         components: [new ActionRowBuilder().addComponents(channelSelect)],
@@ -648,7 +648,7 @@ async function handleTranscriptChannel(selectInteraction, rootInteraction, guild
         if (reason === 'time' && collected.size === 0) {
             replyUserError(selectInteraction, {
                 type: ErrorTypes.RATE_LIMIT,
-                message: 'Geen kanaal gekozen. Er is niets gewijzigd.',
+                message: 'No channel selected. Nothing was changed.',
             }).catch(() => {});
         }
     });
@@ -659,7 +659,7 @@ async function handleCheckUser(selectInteraction, rootInteraction, guildConfig, 
 
     const userSelect = new UserSelectMenuBuilder()
         .setCustomId('ticket_cfg_check_user')
-        .setPlaceholder('Kies een gebruiker...')
+        .setPlaceholder('Choose a user...')
         .setMaxValues(1);
 
     const row = new ActionRowBuilder().addComponents(userSelect);
@@ -668,7 +668,7 @@ async function handleCheckUser(selectInteraction, rootInteraction, guildConfig, 
         embeds: [
             new EmbedBuilder()
                 .setTitle('Tickets van gebruiker bekijken')
-                .setDescription('Kies een gebruiker om het aantal open tickets te zien.')
+                .setDescription('Choose a user to view their number of open tickets.')
                 .setColor(getColor('info')),
         ],
         components: [row],
@@ -713,7 +713,7 @@ async function handleCheckUser(selectInteraction, rootInteraction, guildConfig, 
         if (reason === 'time' && collected.size === 0) {
             replyUserError(selectInteraction, {
                 type: ErrorTypes.RATE_LIMIT,
-                message: 'Geen gebruiker gekozen.',
+                message: 'No user selected.',
             }).catch(() => {});
         }
     });
@@ -752,7 +752,7 @@ async function handleRepostPanel(btnInteraction, rootInteraction, guildConfig, g
 async function handleDeleteSystem(btnInteraction, rootInteraction, guildConfig, guildId, client) {
     const deleteModal = new ModalBuilder()
         .setCustomId('ticket_delete_confirm_modal')
-        .setTitle('Ticketsysteem verwijderen')
+        .setTitle('Ticket system verwijderen')
         .addComponents(
             new ActionRowBuilder().addComponents(
                 new TextInputBuilder()
@@ -845,7 +845,7 @@ async function handleDeleteSystem(btnInteraction, rootInteraction, guildConfig, 
     await submitted.followUp({
         embeds: [
             successEmbed(
-                '✅ Ticketsysteem verwijderd',
+                '✅ Ticket system verwijderd',
                 'Alle ticketinstellingen zijn gewist. Stel het opnieuw in met `/ticket setup`.',
             ),
         ],
@@ -855,8 +855,8 @@ async function handleDeleteSystem(btnInteraction, rootInteraction, guildConfig, 
     await InteractionHelper.safeEditReply(rootInteraction, {
         embeds: [
             new EmbedBuilder()
-                .setTitle('Ticketsysteem verwijderd')
-                .setDescription('De instellingen van het ticketsysteem zijn gewist.')
+                .setTitle('Ticket system verwijderd')
+                .setDescription('The ticket system settings have been cleared.')
                 .setColor(getColor('error'))
                 .setTimestamp(),
         ],
