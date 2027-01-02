@@ -11,7 +11,7 @@ import levelDashboard from './modules/level_dashboard.js';
 export default {
     data: new SlashCommandBuilder()
         .setName('level')
-        .setDescription('Beheer het levelsysteem')
+        .setDescription('Manage the leveling system')
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
         .setDMPermission(false)
         .addSubcommand((subcommand) =>
@@ -21,14 +21,14 @@ export default {
                 .addChannelOption((option) =>
                     option
                         .setName('channel')
-                        .setDescription('Kanaal voor meldingen bij een nieuw level')
+                        .setDescription('Channel for new-level notifications')
                         .addChannelTypes(ChannelType.GuildText)
                         .setRequired(true),
                 )
                 .addIntegerOption((option) =>
                     option
                         .setName('xp_min')
-                        .setDescription('Minimale XP per bericht (standaard: 15)')
+                        .setDescription('Minimum XP per message (default: 15)')
                         .setMinValue(1)
                         .setMaxValue(500)
                         .setRequired(false),
@@ -36,7 +36,7 @@ export default {
                 .addIntegerOption((option) =>
                     option
                         .setName('xp_max')
-                        .setDescription('Maximale XP per bericht (standaard: 25)')
+                        .setDescription('Maximum XP per message (default: 25)')
                         .setMinValue(1)
                         .setMaxValue(500)
                         .setRequired(false),
@@ -45,7 +45,7 @@ export default {
                     option
                         .setName('message')
                         .setDescription(
-                            'Bericht bij nieuw level. Gebruik {user} en {level} (standaard aanwezig)',
+                            'Message for a new level. Use {user} and {level} (included by default)',
                         )
                         .setMaxLength(500)
                         .setRequired(false),
@@ -53,7 +53,7 @@ export default {
                 .addIntegerOption((option) =>
                     option
                         .setName('xp_cooldown')
-                        .setDescription('Seconden tussen XP-beloningen per gebruiker (standaard: 60)')
+                        .setDescription('Seconds between XP rewards per user (default: 60)')
                         .setMinValue(0)
                         .setMaxValue(3600)
                         .setRequired(false),
@@ -73,7 +73,7 @@ export default {
         if (!deferred) return;
 
         if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) {
-            return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'Je hebt **Server beheren** nodig om dit commando te gebruiken.' });
+            return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'You need **Manage Server** permission to use this command.' });
         }
 
         const subcommand = interaction.options.getSubcommand();
@@ -92,7 +92,7 @@ export default {
             const xpCooldown = interaction.options.getInteger('xp_cooldown') ?? 60;
 
             if (xpMin > xpMax) {
-                return await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: `Minimale XP (**${xpMin}**) kan niet hoger zijn dan maximale XP (**${xpMax}**).` });
+                return await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: `Minimum XP (**${xpMin}**) cannot be higher than maximum XP (**${xpMax}**).` });
             }
 
             if (!botHasPermission(channel, ['SendMessages', 'EmbedLinks'])) {
@@ -106,7 +106,7 @@ export default {
             const existingConfig = await getLevelingConfig(client, interaction.guildId);
 
             if (existingConfig.configured) {
-                return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: `Het levelsysteem is al ingesteld (meldingen gaan naar <#${existingConfig.levelUpChannel}>).\n\nGebruik \`/level dashboard\` om instellingen te wijzigen.` });
+                return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: `The leveling system is already configured (notifications go to <#${existingConfig.levelUpChannel}>).\n\nUse \`/level dashboard\` to change settings.` });
             }
 
             const newConfig = {
@@ -133,14 +133,14 @@ export default {
             return await InteractionHelper.safeEditReply(interaction, {
                 embeds: [
                     createEmbed({
-                        title: 'Levelsysteem ingesteld',
+                        title: 'Leveling system configured',
                         description:
                             `Het levelsysteem staat **aan** en is klaar.\n\n` +
-                            `**Kanaal voor meldingen:** ${channel}\n` +
+                            `**Notification channel:** ${channel}\n` +
                             `**XP per bericht:** ${xpMin} – ${xpMax}\n` +
                             `**XP-wachttijd:** ${xpCooldown}s\n` +
                             `**Levelbericht:** \`${message}\`\n\n` +
-                            `Met \`/level dashboard\` pas je deze instellingen altijd aan.`,
+                            `You can always change these settings with \`/level dashboard\`.`,
                         color: 'success',
                     }),
                 ],
