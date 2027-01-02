@@ -118,7 +118,7 @@ export async function buildHome(client, guild, channel, viewer) {
                 ? [new ActionRowBuilder().addComponents(
                     button('status', 'Bot status', ButtonStyle.Success),
                     button('serverinfo', 'Server info', ButtonStyle.Secondary),
-                    ...(isBotOwner(viewer.id) ? [button('leaveguild', 'Remove bot from a server', ButtonStyle.Danger)] : []),
+                    ...(isBotOwner(viewer.id) ? [button('disablebot', 'Disable bot in this server', ButtonStyle.Danger)] : []),
                 )]
                 : []),
             new ActionRowBuilder().addComponents(
