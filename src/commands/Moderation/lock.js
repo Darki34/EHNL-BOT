@@ -10,7 +10,7 @@ export default {
     data: new SlashCommandBuilder()
     .setName("lock")
     .setDescription(
-      "Vergrendelt dit kanaal (@everyone kan niet meer typen).",
+      "Locks this channel (@everyone will no longer be able to send messages).",
     )
 .setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels),
   category: "moderation",
@@ -32,25 +32,25 @@ export default {
     try {
       const currentPermissions = channel.permissionsFor(everyoneRole);
       if (currentPermissions.has(PermissionFlagsBits.SendMessages) === false) {
-        return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: `${channel} is al vergrendeld.` });
+        return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: `${channel} is already locked.` });
       }
 
       await channel.permissionOverwrites.edit(
         everyoneRole,
         { SendMessages: false },
-{ type: 0, reason: `Kanaal vergrendeld door ${interaction.user.tag}` },
+{ type: 0, reason: `Channel locked by ${interaction.user.tag}` },
       );
 
       await logEvent({
         client,
         guild: interaction.guild,
         event: {
-          action: "Kanaal vergrendeld",
+          action: "Channel locked",
           target: channel.toString(),
           executor: `${interaction.user.tag} (${interaction.user.id})`,
           metadata: {
             channelId: channel.id,
-            category: channel.parent?.name || 'Geen',
+            category: channel.parent?.name || 'None',
             moderatorId: interaction.user.id
           }
         }
@@ -59,8 +59,8 @@ export default {
       await InteractionHelper.safeEditReply(interaction, {
         embeds: [
           successEmbed(
-            `🔒 **Kanaal vergrendeld**`,
-            `${channel} is vergrendeld. Niemand kan hier nu typen.`,
+            `🔒 **Channel locked**`,
+            `${channel} is vergrendeld. No one can send messages here now.`,
           ),
         ],
       });
