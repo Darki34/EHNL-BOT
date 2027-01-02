@@ -9,23 +9,23 @@ import { replyUserError, ErrorTypes } from '../../utils/errorHandler.js';
 export default {
     data: new SlashCommandBuilder()
         .setName("dm")
-        .setDescription("Stuur een privébericht naar een gebruiker (alleen staff)")
+        .setDescription("Send a direct message to a user (staff only)")
         .addUserOption(option =>
             option
                 .setName("user")
-                .setDescription("De gebruiker die het bericht krijgt")
+                .setDescription("The user who will receive the message")
                 .setRequired(true)
         )
         .addStringOption(option =>
             option
                 .setName("message")
-                .setDescription("Het bericht om te versturen")
+                .setDescription("The message to send")
                 .setRequired(true)
         )
         .addBooleanOption(option =>
             option
                 .setName("anonymous")
-                .setDescription("Verstuur het bericht anoniem (standaard: false)")
+                .setDescription("Send the message anonymously (default: false)")
                 .setRequired(false)
         )
         .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers)
@@ -50,11 +50,11 @@ export default {
         try {
             
             if (message.length > 2000) {
-                return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Berichten moeten korter zijn dan 2000 tekens.' });
+                return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Messages must be shorter than 2,000 characters.' });
             }
 
             if (targetUser.bot) {
-                return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Je kunt geen privéberichten naar bots sturen.' });
+                return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'You cannot send direct messages to bots.' });
             }
 
             const sanitized = sanitizeMarkdown(message);
@@ -64,10 +64,10 @@ export default {
             await dmChannel.send({
                 embeds: [
                     successEmbed(
-                        anonymous ? "Bericht van het staffteam" : `Bericht van ${interaction.user.tag}`,
+                        anonymous ? "Message from the staff team" : `Bericht van ${interaction.user.tag}`,
                         sanitized
                     ).setFooter({
-                        text: `Je kunt niet op dit bericht antwoorden. | Logger-ID: ${interaction.id}`
+                        text: `You cannot reply to this message. | Logger ID: ${interaction.id}`
                     })
                 ]
             });
@@ -76,7 +76,7 @@ export default {
                 client: interaction.client,
                 guild: interaction.guild,
                 event: {
-                    action: "Privébericht verstuurd",
+                    action: "Direct message sent",
                     target: `${targetUser.tag} (${targetUser.id})`,
                     executor: `${interaction.user.tag} (${interaction.user.id})`,
                     reason: `Anoniem: ${anonymous ? 'Ja' : 'Nee'}`,
@@ -92,8 +92,8 @@ export default {
             return await InteractionHelper.safeEditReply(interaction, {
                 embeds: [
                     successEmbed(
-                        "Privébericht verstuurd",
-                        `Bericht verstuurd naar ${targetUser.tag}`
+                        "Direct message sent",
+                        `Message sent to ${targetUser.tag}`
                     ),
                 ],
             });
@@ -101,10 +101,10 @@ export default {
             logger.error('DM command error:', error);
             
 if (error.code === 50007) {
-                return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: `Kon ${targetUser.tag} geen privébericht sturen. Misschien staan die uit.` });
+                return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: `Could not send a direct message to ${targetUser.tag}. They may have DMs disabled.` });
             }
             
-            return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: `Privébericht sturen mislukt: ${error.message}` });
+            return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: `Failed to send direct message: ${error.message}` });
         }
     }
 };
