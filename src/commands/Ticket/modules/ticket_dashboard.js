@@ -151,7 +151,7 @@ function buildSelectMenu(guildId) {
         .setPlaceholder('Choose a setting...')
         .addOptions(
             new StringSelectMenuOptionBuilder()
-                .setLabel('Panel message bewerken')
+                .setLabel('Edit panel message')
                 .setDescription('Change the message shown on the ticket panel')
                 .setValue('panel_message')
                 .setEmoji('📝'),
@@ -289,9 +289,9 @@ export default {
             if (error instanceof TitanBotError) throw error;
             logger.error('Unexpected error in ticket_config:', error);
             throw new TitanBotError(
-                `Ticketinstellingen mislukt: ${error.message}`,
+                `Ticket settings failed: ${error.message}`,
                 ErrorTypes.UNKNOWN,
-                'Ticketdashboard openen mislukt.',
+                'Failed to open the ticket dashboard.',
             );
         }
     },
@@ -300,7 +300,7 @@ export default {
 async function handlePanelMessage(selectInteraction, rootInteraction, guildConfig, guildId, client) {
     const modal = new ModalBuilder()
         .setCustomId('ticket_cfg_panel_msg')
-        .setTitle('📝 Panel message bewerken')
+        .setTitle('📝 Edit panel message')
         .addComponents(
             new ActionRowBuilder().addComponents(
                 new TextInputBuilder()
@@ -340,10 +340,10 @@ async function handlePanelMessage(selectInteraction, rootInteraction, guildConfi
         embeds: [
             successEmbed(
                 '✅ Panel message bijgewerkt',
-                `Het paneelbericht is bijgewerkt.${
+                `The panel message has been updated.${
                     panelUpdated
-                        ? '\nHet live paneel is ook ververst.'
-                        : '\n> **Let op:** het live paneel is niet gevonden. Gebruik **Repost panel** in het dashboard.'
+                        ? '\nThe live panel has also been refreshed.'
+                        : '\n> **Note:** the live panel could not be found. Gebruik **Repost panel** in het dashboard.'
                 }`,
             ),
         ],
@@ -367,7 +367,7 @@ async function handleOpenCategory(selectInteraction, rootInteraction, guildConfi
             new EmbedBuilder()
                 .setTitle('📁 Change open ticket category')
                 .setDescription(
-                    `**Huidig:** ${guildConfig.ticketCategoryId ? `<#${guildConfig.ticketCategoryId}>` : '`Not configured`'}\n\nKies de categorie voor nieuwe tickets.`,
+                    `**Current:** ${guildConfig.ticketCategoryId ? `<#${guildConfig.ticketCategoryId}>` : '`Not configured`'}\n\nChoose the category for new tickets.`,
                 )
                 .setColor(getColor('info')),
         ],
@@ -393,8 +393,8 @@ async function handleOpenCategory(selectInteraction, rootInteraction, guildConfi
         await catInteraction.followUp({
             embeds: [
                 successEmbed(
-                    'Open ticket category bijgewerkt',
-                    `Nieuwe tickets komen nu in **${category.name}**.`,
+                    'Open ticket category updated',
+                    `New tickets will now be created in **${category.name}**.`,
                 ),
             ],
             flags: MessageFlags.Ephemeral,
@@ -427,7 +427,7 @@ async function handleClosedCategory(selectInteraction, rootInteraction, guildCon
             new EmbedBuilder()
                 .setTitle('📂 Change closed ticket category')
                 .setDescription(
-                    `**Huidig:** ${guildConfig.ticketClosedCategoryId ? `<#${guildConfig.ticketClosedCategoryId}>` : '`Not configured`'}\n\nKies de categorie voor gesloten tickets.`,
+                    `**Current:** ${guildConfig.ticketClosedCategoryId ? `<#${guildConfig.ticketClosedCategoryId}>` : '`Not configured`'}\n\nChoose the category for closed tickets.`,
                 )
                 .setColor(getColor('info')),
         ],
@@ -453,8 +453,8 @@ async function handleClosedCategory(selectInteraction, rootInteraction, guildCon
         await catInteraction.followUp({
             embeds: [
                 successEmbed(
-                    'Closed ticket category bijgewerkt',
-                    `Gesloten tickets gaan nu naar **${category.name}**.`,
+                    'Closed ticket category updated',
+                    `Closed tickets will now be moved to **${category.name}**.`,
                 ),
             ],
             flags: MessageFlags.Ephemeral,
@@ -521,7 +521,7 @@ async function handleMaxTickets(selectInteraction, rootInteraction, guildConfig,
         embeds: [
             successEmbed(
                 'Maximum bijgewerkt',
-                `Gebruikers kunnen nu maximaal **${newMax}** open ticket${newMax !== 1 ? 's' : ''} hebben.`,
+                `Users can now have a maximum of **${newMax}** open ticket${newMax !== 1 ? 's' : ''} open tickets.`,
             ),
         ],
         flags: MessageFlags.Ephemeral,
@@ -541,7 +541,7 @@ async function handleDmOnClose(btnInteraction, rootInteraction, guildConfig, gui
         embeds: [
             successEmbed(
                 'DM on close bijgewerkt',
-                `Gebruikers krijgen **${newState ? 'nu' : 'niet meer'}** een privébericht als hun ticket wordt gesloten.`,
+                `Users will **${newState ? 'now' : 'no longer'}** receive a direct message when their ticket is closed.`,
             ),
         ],
         flags: MessageFlags.Ephemeral,
@@ -562,7 +562,7 @@ async function handleLogsChannel(selectInteraction, rootInteraction, guildConfig
     await selectInteraction.followUp({
         embeds: [
             new EmbedBuilder()
-                .setTitle('🎫 Ticket log channel kiezen')
+                .setTitle('🎫 Select ticket log channel')
                 .setDescription('Choose where ticket feedback, events (open, close, claim), and other logs should be sent.')
                 .setColor(getColor('info')),
         ],
@@ -585,7 +585,7 @@ async function handleLogsChannel(selectInteraction, rootInteraction, guildConfig
         await setGuildConfig(client, guildId, guildConfig);
 
         await channelInteraction.followUp({
-            embeds: [successEmbed('Logkanaal bijgewerkt', `Ticketlogs gaan naar ${channel}`)],
+            embeds: [successEmbed('Log channel updated', `Ticket logs will be sent to ${channel}`)],
             flags: MessageFlags.Ephemeral,
         });
 
@@ -637,7 +637,7 @@ async function handleTranscriptChannel(selectInteraction, rootInteraction, guild
         await setGuildConfig(client, guildId, guildConfig);
 
         await channelInteraction.followUp({
-            embeds: [successEmbed('Transcriptkanaal bijgewerkt', `Transcripten gaan naar ${channel}`)],
+            embeds: [successEmbed('Transcript channel updated', `Transcripts will be sent to ${channel}`)],
             flags: MessageFlags.Ephemeral
         });
 
@@ -667,7 +667,7 @@ async function handleCheckUser(selectInteraction, rootInteraction, guildConfig, 
     await selectInteraction.followUp({
         embeds: [
             new EmbedBuilder()
-                .setTitle('Tickets van gebruiker bekijken')
+                .setTitle('View user's tickets')
                 .setDescription('Choose a user to view their number of open tickets.')
                 .setColor(getColor('info')),
         ],
@@ -693,12 +693,12 @@ async function handleCheckUser(selectInteraction, rootInteraction, guildConfig, 
         await userInteraction.followUp({
             embeds: [
                 new EmbedBuilder()
-                    .setTitle(`Ticketcontrole: ${targetUser.username}`)
+                    .setTitle(`Ticket check: ${targetUser.username}`)
                     .setDescription(
                         `**Open tickets:** ${openCount} / ${maxTickets}\n` +
                             `**Remaining:** ${Math.max(0, maxTickets - openCount)}\n\n` +
                             (atLimit
-                                ? '⚠️ Deze gebruiker heeft de limiet bereikt.'
+                                ? '⚠️ This user has reached the ticket limit.'
                                 : '✅ Deze gebruiker kan nog tickets openen.'),
                     )
                     .setColor(atLimit ? getColor('error') : getColor('success'))
