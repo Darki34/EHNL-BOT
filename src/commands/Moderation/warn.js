@@ -119,9 +119,9 @@ export default {
                     metadata: { userId: target.id, moderatorId: client.user.id, warningCount: totalCount, automatic: true }
                 }
             });
-            escalationMessage = `\\n**Automatic action:** timeout for ${escalationMinutes} minutes (case #${escalationCaseId}).`;
+            escalationMessage = `\n**Automatic action:** timeout for ${escalationMinutes} minutes (case #${escalationCaseId}).`;
         } else if (securityConfig.warningEscalation && totalCount === securityConfig.warningThreshold && !member.moderatable) {
-            escalationMessage = '\\n**Automatic action:** timeout could not be applied because the bot lacks permission or role priority.';
+            escalationMessage = '\n**Automatic action:** timeout could not be applied because the bot lacks permission or role priority.';
         }
 
         await InteractionHelper.safeEditReply(interaction, {
