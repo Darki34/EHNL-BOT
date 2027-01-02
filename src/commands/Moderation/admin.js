@@ -3,7 +3,7 @@ import { InteractionHelper } from '../../utils/interactionHelper.js';
 import { buildHome, hasAdminRole, isBotOwner } from '../../services/adminPanelService.js';
 
 export default {
-  guildScoped: true,
+  guildScoped: false,
   slashOnly: true,
   data: new SlashCommandBuilder()
     .setName('admin')
