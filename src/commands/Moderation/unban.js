@@ -64,8 +64,8 @@ export default {
         await InteractionHelper.safeEditReply(interaction, {
             embeds: [
                 successEmbed(
-                    "✅ Ban opgeheven",
-                    `**${targetUser.tag}** has been unbanned.\n\n**Reden:** ${reason}\n**Zaak-ID:** #${result.caseId}`,
+                    "✅ Ban removed",
+                    `**${targetUser.tag}** has been unbanned.\n\n**Reason:** ${reason}\n**Zaak-ID:** #${result.caseId}`,
                 ),
             ],
         });
