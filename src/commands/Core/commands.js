@@ -199,7 +199,7 @@ export default {
           });
           await replyUserError(componentInteraction, {
             type: ErrorTypes.UNKNOWN,
-            message: error.message || 'Commandtoegang bijwerken mislukt.',
+            message: error.message || 'Failed to update command access.',
           }).catch(() => {});
         }
       });
@@ -238,7 +238,7 @@ export default {
         return InteractionHelper.safeEditReply(interaction, {
           embeds: [
             successEmbed(
-              'Category uitgeschakeld',
+              'Category disabled',
               `All commands in **${category.displayName}** are now disabled.\nProtected commands remain available.`,
             ),
           ],
@@ -247,7 +247,7 @@ export default {
 
       await enableCategory(client, interaction.guildId, category.key);
       return InteractionHelper.safeEditReply(interaction, {
-        embeds: [successEmbed('Category ingeschakeld', `Commands in **${category.displayName}** are now enabled (except individually disabled commands).`)],
+        embeds: [successEmbed('Category enabled', `Commands in **${category.displayName}** are now enabled (except individually disabled commands).`)],
       });
     }
 
@@ -255,13 +255,13 @@ export default {
     if (isDisable) {
       await disableCommand(client, interaction.guildId, commandName);
       return InteractionHelper.safeEditReply(interaction, {
-        embeds: [successEmbed('Command uitgeschakeld', `\`/${commandName}\` is now disabled in this server.`)],
+        embeds: [successEmbed('Command disabled', `\`/${commandName}\` is now disabled in this server.`)],
       });
     }
 
     await enableCommand(client, interaction.guildId, commandName);
     return InteractionHelper.safeEditReply(interaction, {
-      embeds: [successEmbed('Command ingeschakeld', `\`/${commandName}\` is now enabled in this server.`)],
+      embeds: [successEmbed('Command enabled', `\`/${commandName}\` is now enabled in this server.`)],
     });
   },
 };
