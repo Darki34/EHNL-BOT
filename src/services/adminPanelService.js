@@ -15,8 +15,13 @@ import { getGuildConfig } from './config/guildConfig.js';
 
 export const SECURITY_TOGGLES = {
     antiSpam: 'Anti-spam',
-    antiInvite: 'Anti-links',
+    antiInvite: 'Discord-uitnodigingen',
+    antiLinks: 'Websitelinks',
+    antiMentionSpam: 'Anti-mention-spam',
+    antiCaps: 'Hoofdletterspam',
+    antiDuplicate: 'Herhaalspam',
     antiRaid: 'Anti-raid',
+    antiNewAccounts: 'Nieuwe accounts',
 };
 
 const button = (id, label, style = ButtonStyle.Secondary) =>
@@ -48,6 +53,19 @@ export async function buildHome(client, guild, channel, viewer) {
     const absences = Object.keys(await getAbsences(client, guild.id)).length;
     const pending = (await getApplications(client, guild.id, { status: 'pending' })).length;
     const locked = isLocked(channel);
+    const securityEntries = Object.entries(SECURITY_TOGGLES);
+    const securityRows = [];
+
+    for (let index = 0; index < securityEntries.length; index += 4) {
+        const rowButtons = securityEntries.slice(index, index + 4).map(([field, label]) =>
+            button(`toggle:${field}`, `${label}: ${security[field] ? 'aan' : 'uit'}`, security[field] ? ButtonStyle.Success : ButtonStyle.Secondary)
+                .setDisabled(security[field] && !(viewer && canDisableSecurity(viewer))),
+        );
+        if (index + 4 >= securityEntries.length) {
+            rowButtons.push(button('home', 'Vernieuwen', ButtonStyle.Primary));
+        }
+        securityRows.push(new ActionRowBuilder().addComponents(...rowButtons));
+    }
 
     const embed = createEmbed({
         title: '🛠️ Adminpaneel',
@@ -71,12 +89,7 @@ export async function buildHome(client, guild, channel, viewer) {
     return {
         embeds: [embed],
         components: [
-            new ActionRowBuilder().addComponents(
-                ...Object.entries(SECURITY_TOGGLES).map(([field, label]) =>
-                    button(`toggle:${field}`, `${label}: ${security[field] ? 'aan' : 'uit'}`, security[field] ? ButtonStyle.Success : ButtonStyle.Secondary)
-                        .setDisabled(security[field] && !(viewer && canDisableSecurity(viewer)))),
-                button('home', 'Vernieuwen', ButtonStyle.Primary),
-            ),
+            ...securityRows,
             new ActionRowBuilder().addComponents(
                 button('lock', locked ? 'Kanaal openen' : 'Kanaal vergrendelen', locked ? ButtonStyle.Success : ButtonStyle.Danger),
                 button('purge', 'Berichten wissen', ButtonStyle.Danger),

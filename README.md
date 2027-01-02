@@ -28,6 +28,9 @@ TitanBot offers a complete suite of tools for Discord server management and comm
 - **Mass Actions** - Bulk ban/kick capabilities
 - **User Notes** - Keep detailed moderation records
 - **Case Management** - View and track all mod actions
+- **Message Protection** - Optional spam, invite/link, mention, caps and duplicate-message filters
+- **Raid Protection** - Detect join bursts and optionally time out accounts younger than 24 hours
+- **Security Controls** - Configure protections and a security log channel with `/security`
 
 ### Economy System
 - **Shop & Inventory** - Buy and manage items
