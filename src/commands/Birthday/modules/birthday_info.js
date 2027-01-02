@@ -16,10 +16,10 @@ export default {
         if (!birthdayData) {
             const embed = new EmbedBuilder()
                 .setColor(0xFF0000)
-                .setTitle('Geen verjaardag gevonden')
+                .setTitle('No birthday found')
                 .setDescription(targetUser.id === interaction.user.id 
-                    ? "Je hebt je verjaardag nog niet ingesteld. Gebruik `/birthday set` om hem toe te voegen!"
-                    : `${targetUser.username} heeft nog geen verjaardag ingesteld.`);
+                    ? "You have not set your birthday yet. Use `/birthday set` to add it!"
+                    : `${targetUser.username} has not set a birthday yet.`);
             return await InteractionHelper.safeEditReply(interaction, {
                 embeds: [embed]
             });
@@ -27,8 +27,8 @@ export default {
 
         const embed = new EmbedBuilder()
             .setColor(0x00FF00)
-            .setTitle('Verjaardagsinformatie')
-            .setDescription(`**Datum:** ${birthdayData.monthName} ${birthdayData.day}\n**Gebruiker:** ${targetUser.toString()}`);
+            .setTitle('Birthday Information')
+            .setDescription(`**Date:** ${birthdayData.monthName} ${birthdayData.day}\n**User:** ${targetUser.toString()}`);
 
         await InteractionHelper.safeEditReply(interaction, {
             embeds: [embed]
