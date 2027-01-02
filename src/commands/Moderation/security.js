@@ -14,25 +14,25 @@ export default {
     .addSubcommand((sub) => sub.setName('status').setDescription('Bekijk wat er aan staat'))
     .addSubcommand((sub) => sub
       .setName('set')
-      .setDescription('Zet onderdelen van de beveiliging aan of uit')
-      .addBooleanOption((o) => o.setName('antispam').setDescription('Time-out bij 6 berichten binnen 5 seconden'))
-      .addBooleanOption((o) => o.setName('antiinvite').setDescription('Uitnodigingslinks naar andere servers verwijderen'))
-      .addBooleanOption((o) => o.setName('antilinks').setDescription('Links naar websites verwijderen'))
-      .addBooleanOption((o) => o.setName('antimentionspam').setDescription('Berichten met massavermeldingen verwijderen'))
-      .addBooleanOption((o) => o.setName('anticaps').setDescription('Berichten met veel hoofdletters verwijderen'))
-      .addBooleanOption((o) => o.setName('antiduplicate').setDescription('Herhaalde berichten verwijderen en time-out geven'))
-      .addBooleanOption((o) => o.setName('antiraid').setDescription('Time-out als er ineens veel leden binnenkomen'))
+      .setDescription('Enable or disable security features')
+      .addBooleanOption((o) => o.setName('antispam').setDescription('Timeout after 6 messages within 5 seconds'))
+      .addBooleanOption((o) => o.setName('antiinvite').setDescription('Remove invite links to other servers'))
+      .addBooleanOption((o) => o.setName('antilinks').setDescription('Remove website links'))
+      .addBooleanOption((o) => o.setName('antimentionspam').setDescription('Remove messages with mass mentions'))
+      .addBooleanOption((o) => o.setName('anticaps').setDescription('Remove messages containing excessive uppercase letters'))
+      .addBooleanOption((o) => o.setName('antiduplicate').setDescription('Remove repeated messages and apply a timeout'))
+      .addBooleanOption((o) => o.setName('antiraid').setDescription('Apply a timeout if many members join suddenly'))
       .addBooleanOption((o) => o.setName('antinewaccounts').setDescription('Time-out voor accounts jonger dan 24 uur'))
       .addChannelOption((o) => o
         .setName('log')
-        .setDescription('Kanaal voor beveiligingsmeldingen')
+        .setDescription('Channel for security alerts')
         .addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement))),
 
   async execute(interaction, config, client) {
     const respond = (payload) => InteractionHelper.safeReply(interaction, { ...payload, flags: MessageFlags.Ephemeral });
 
     if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) {
-      return respond({ content: 'Je hebt **Server beheren** nodig voor dit commando.' });
+      return respond({ content: 'You need **Manage Server** permission to use this command.' });
     }
 
     const changes = {};
@@ -55,7 +55,7 @@ export default {
     }
 
     if (PROTECTIONS.some((field) => changes[field] === false) && !canDisableSecurity(interaction.member)) {
-      return respond({ content: 'Alleen de eigenaar van de server kan beveiliging uitzetten. Er is niets gewijzigd.' });
+      return respond({ content: 'Only the server owner can disable security. No changes were made.' });
     }
 
     const security = Object.keys(changes).length
@@ -80,15 +80,15 @@ export default {
     ].some(Boolean);
     const missing = [
       ...(needsMessageManagement && !me.permissions.has(PermissionFlagsBits.ManageMessages)
-        ? ['Berichten beheren']
+        ? ['Manage Messages']
         : []),
       ...(needsModeration && !me.permissions.has(PermissionFlagsBits.ModerateMembers)
-        ? ['Leden time-outen']
+        ? ['Moderate Members']
         : []),
     ];
 
     return respond({ embeds: [createEmbed({
-      title: '🛡️ Beveiliging',
+      title: '🛡️ Security',
       description: [
         `**Anti-spam:** ${onOff(security.antiSpam)}`,
         `**Discord-uitnodigingen blokkeren:** ${onOff(security.antiInvite)}`,
@@ -98,7 +98,7 @@ export default {
         `**Herhaalspam:** ${onOff(security.antiDuplicate)}`,
         `**Anti-raid:** ${onOff(security.antiRaid)}`,
         `**Nieuwe accounts (<24 uur):** ${onOff(security.antiNewAccounts)}`,
-        `**Meldkanaal:** ${security.logChannelId ? `<#${security.logChannelId}>` : 'niet ingesteld'}`,
+        `**Meldkanaal:** ${security.logChannelId ? `<#${security.logChannelId}>` : 'not configured'}`,
         ...(missing.length ? [`\n⚠️ Ik mis het recht: ${missing.join(', ')}.`] : []),
       ].join('\n'),
     })] });
