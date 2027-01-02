@@ -15,7 +15,7 @@ import { canDisableSecurity, getSecurityConfig, saveSecurityConfig } from '../se
 import { ModerationService } from '../services/moderation/moderationService.js';
 import { WarningService } from '../services/moderation/warningService.js';
 import { updateGuildConfig } from '../services/config/guildConfig.js';
-import { SECURITY_TOGGLES, buildHome, buildMemberView, canSetAdminRole, hasAdminRole, isLocked } from '../services/adminPanelService.js';
+import { SECURITY_TOGGLES, buildHome, buildMemberView, canManageAdminRoles, hasAdminRole, isLocked } from '../services/adminPanelService.js';
 
 const P = PermissionFlagsBits;
 // Every action checks the clicker again: the panel stays usable after roles change.
@@ -42,6 +42,9 @@ async function guarded(interaction, client, action, run) {
     const [flag, name] = REQUIRED[action] ?? [];
     if (!flag) return tell(interaction, 'Deze knop bestaat niet meer.');
     try {
+        if (action === 'ban' && interaction.guild.ownerId !== interaction.user.id) {
+            return await tell(interaction, 'Alleen de eigenaar van de server kan leden verbannen.');
+        }
         if (!interaction.memberPermissions?.has(flag) && !(await hasAdminRole(client, interaction.member))) {
             return await tell(interaction, `Je hebt **${name}** of de adminrol nodig voor deze actie.`);
         }
@@ -156,15 +159,16 @@ export const adminRoleSelect = {
     name: 'admin_role',
     async execute(interaction, client) {
         const { guild, channel, member } = interaction;
-        // Not covered by guarded(): holders of the admin role must not be able to change it.
-        if (!canSetAdminRole(member)) return tell(interaction, 'Alleen de eigenaar of een **Administrator** kan de adminrol kiezen.');
-        const roleId = interaction.values[0] ?? null;
-        const role = roleId ? interaction.roles.get(roleId) : null;
-        if (roleId && (roleId === guild.id || role?.managed)) {
-            return tell(interaction, '@everyone en botrollen kunnen niet de adminrol zijn.');
+        if (!canManageAdminRoles(member)) return tell(interaction, 'Alleen de eigenaar van de server kan adminrollen kiezen.');
+        const roleIds = [...new Set(interaction.values)];
+        if (roleIds.some((roleId) => {
+            const role = interaction.roles.get(roleId);
+            return roleId === guild.id || !role || role.managed;
+        })) {
+            return tell(interaction, '@everyone en botrollen kunnen niet als adminrol worden ingesteld.');
         }
         await interaction.deferUpdate();
-        await updateGuildConfig(client, guild.id, { adminRole: roleId });
+        await updateGuildConfig(client, guild.id, { adminRoles: roleIds, adminRole: roleIds[0] ?? null });
         return interaction.editReply(await buildHome(client, guild, channel, member));
     },
 };

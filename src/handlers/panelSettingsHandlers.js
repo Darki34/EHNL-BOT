@@ -203,8 +203,8 @@ export const panelSelect = {
 
             if (action === 'role') {
                 const role = interaction.roles.get(value);
-                const { adminRole } = await getGuildConfig(client, guildId);
-                const problem = applicationRoleProblem(member, guild.roles.cache.get(role.id), { adminRole, isTrusted: canSetAdminRole(member) });
+                const { adminRole, adminRoles = [] } = await getGuildConfig(client, guildId);
+                const problem = applicationRoleProblem(member, guild.roles.cache.get(role.id), { adminRole, adminRoles, isTrusted: canSetAdminRole(member) });
                 if (problem) return tell(interaction, problem);
                 const roles = await getApplicationRoles(client, guildId);
                 if (roles.length >= MAX_PANEL_APPLICATIONS && !roles.some((app) => app.roleId === role.id)) {
@@ -259,8 +259,8 @@ export const panelModal = {
             if (area === 'apps' && action === 'save') {
                 const role = guild.roles.cache.get(target);
                 if (!role) return tell(interaction, 'Die rol bestaat niet meer.');
-                const { adminRole } = await getGuildConfig(client, guildId);
-                const problem = applicationRoleProblem(member, role, { adminRole, isTrusted: canSetAdminRole(member) });
+                const { adminRole, adminRoles = [] } = await getGuildConfig(client, guildId);
+                const problem = applicationRoleProblem(member, role, { adminRole, adminRoles, isTrusted: canSetAdminRole(member) });
                 if (problem) return tell(interaction, problem);
 
                 const questions = field('questions').split('\\n').map((line) => line.trim()).filter(Boolean);

@@ -32,23 +32,33 @@ export function isLocked(channel) {
     return Boolean(everyone?.deny.has(PermissionFlagsBits.SendMessages));
 }
 
-/** Only the owner and Discord administrators decide who else gets the panel. */
+/** The owner and administrators are trusted when opening applications for protected roles. */
 export const canSetAdminRole = (member) =>
     member.guild.ownerId === member.id || member.permissions.has(PermissionFlagsBits.Administrator);
 
+export const canManageAdminRoles = (member) => member.guild.ownerId === member.id;
+
+export function getAdminRoleIds(config) {
+    const roles = Array.isArray(config?.adminRoles) && config.adminRoles.length
+        ? config.adminRoles
+        : config?.adminRole ? [config.adminRole] : [];
+    return [...new Set(roles)];
+}
+
 export async function hasAdminRole(client, member) {
-    const { adminRole } = await getGuildConfig(client, member.guild.id);
-    return Boolean(adminRole && member.roles.cache.has(adminRole));
+    const config = await getGuildConfig(client, member.guild.id);
+    return getAdminRoleIds(config).some((roleId) => member.roles.cache.has(roleId));
 }
 
 export async function buildHome(client, guild, channel, viewer) {
-    const { adminRole } = await getGuildConfig(client, guild.id);
+    const config = await getGuildConfig(client, guild.id);
+    const adminRoles = getAdminRoleIds(config).filter((roleId) => guild.roles.cache.has(roleId));
     const roleSelect = new RoleSelectMenuBuilder()
         .setCustomId('admin_role')
-        .setPlaceholder('Kies de adminrol...')
+        .setPlaceholder('Kies adminrollen...')
         .setMinValues(0)
-        .setMaxValues(1);
-    if (adminRole && guild.roles.cache.has(adminRole)) roleSelect.setDefaultRoles(adminRole);
+        .setMaxValues(25);
+    if (adminRoles.length) roleSelect.setDefaultRoles(...adminRoles);
     const security = await getSecurityConfig(client, guild.id);
     const absences = Object.keys(await getAbsences(client, guild.id)).length;
     const pending = (await getApplications(client, guild.id, { status: 'pending' })).length;
@@ -72,7 +82,7 @@ export async function buildHome(client, guild, channel, viewer) {
         description: `Beheer **${guild.name}** met de knoppen hieronder, of kies onderaan een lid.`,
         fields: [
             { name: 'Leden', value: `${guild.memberCount}`, inline: true },
-            { name: 'Adminrol', value: adminRole ? `<@&${adminRole}>` : 'niet ingesteld', inline: true },
+            { name: 'Adminrollen', value: adminRoles.length ? adminRoles.map((roleId) => `<@&${roleId}>`).join(', ') : 'niet ingesteld', inline: true },
             { name: 'Open sollicitaties', value: `${pending}`, inline: true },
             { name: 'Ziek of afwezig', value: `${absences}`, inline: true },
             {
@@ -104,7 +114,7 @@ export async function buildHome(client, guild, channel, viewer) {
             new ActionRowBuilder().addComponents(
                 new UserSelectMenuBuilder().setCustomId('admin_user').setPlaceholder('Kies een lid om te beheren...'),
             ),
-            ...(viewer && canSetAdminRole(viewer) ? [new ActionRowBuilder().addComponents(roleSelect)] : []),
+            ...(viewer && canManageAdminRoles(viewer) ? [new ActionRowBuilder().addComponents(roleSelect)] : []),
         ],
     };
 }

@@ -44,6 +44,13 @@ export default {
             return;
         }
 
+        if (interaction.guild.ownerId !== interaction.user.id) {
+            return await replyUserError(interaction, {
+                type: ErrorTypes.PERMISSION,
+                message: 'Alleen de eigenaar van de server kan leden verbannen.',
+            });
+        }
+
         const usersInput = interaction.options.getString("users");
         const reason = interaction.options.getString("reason") || "Mass ban - No reason provided";
         const deleteDays = interaction.options.getInteger("delete_days") || 0;

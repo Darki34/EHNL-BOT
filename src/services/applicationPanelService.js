@@ -99,11 +99,12 @@ export async function refreshApplicationPanel(client, guild) {
  * Accepting an application hands out its role, so setting one up must not let
  * anyone give away more than they hold. Returns why the role is refused, or null.
  */
-export function applicationRoleProblem(member, role, { adminRole, isTrusted }) {
+export function applicationRoleProblem(member, role, { adminRole, adminRoles = [], isTrusted }) {
     const { guild } = member;
+    const protectedAdminRoles = new Set([adminRole, ...adminRoles].filter(Boolean));
     if (role.id === guild.id || role.managed) return '@everyone en botrollen kunnen niet gebruikt worden.';
     if (role.permissions.has(PermissionFlagsBits.Administrator)) return 'Een rol met **Administrator** kun je niet via een sollicitatie uitdelen.';
-    if (role.id === adminRole && !isTrusted) return 'Alleen de eigenaar of een Administrator kan de adminrol openstellen.';
+    if (protectedAdminRoles.has(role.id) && !isTrusted) return 'Alleen de eigenaar of een Administrator kan een adminrol openstellen.';
     if (guild.ownerId !== member.id && role.position >= member.roles.highest.position) return 'Die rol staat niet onder jouw hoogste rol.';
     if (role.position >= guild.members.me.roles.highest.position) return 'Die rol staat boven de mijne, ik kan hem niet geven. Zet mijn rol hoger.';
     return null;

@@ -50,9 +50,10 @@ export default {
     const log = interaction.options.getChannel('log');
     const me = guild.members.me;
 
-    const { adminRole } = await getGuildConfig(client, guild.id);
-    const problem = applicationRoleProblem(member, role, { adminRole, isTrusted: canSetAdminRole(member) })
-      ?? (role.id === adminRole || isDangerousRole(role) ? 'Kies een rol zonder beheer- of moderatierechten: iedereen kan hem met de knop pakken.' : null)
+    const { adminRole, adminRoles = [] } = await getGuildConfig(client, guild.id);
+    const protectedAdminRoles = new Set([adminRole, ...adminRoles].filter(Boolean));
+    const problem = applicationRoleProblem(member, role, { adminRole, adminRoles, isTrusted: canSetAdminRole(member) })
+      ?? (protectedAdminRoles.has(role.id) || isDangerousRole(role) ? 'Kies een rol zonder beheer- of moderatierechten: iedereen kan hem met de knop pakken.' : null)
       ?? (me.permissions.has(PermissionFlagsBits.ManageRoles) ? null : 'Ik heb **Rollen beheren** nodig.');
     if (problem) return respond(problem);
 

@@ -28,6 +28,7 @@ export const DEFAULT_GUILD_CONFIG = {
     premiumRoleId: null,
     modRole: null,
     adminRole: null,
+    adminRoles: [],
     welcomeChannel: null,
     autoRole: null,
     logging: {

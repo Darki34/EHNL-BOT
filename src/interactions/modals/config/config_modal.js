@@ -95,6 +95,9 @@ export default {
         const [key, guildId] = interaction.customId.split(':').slice(1);
 
         try {
+            if (key === 'adminRole' && interaction.guild?.ownerId !== interaction.user.id) {
+                throw new Error('Alleen de eigenaar van de server kan de adminrol wijzigen.');
+            }
             const value = resolveModalValue(key, interaction);
             await ConfigService.updateSetting(interaction.client, guildId, key, value, interaction.user.id);
 

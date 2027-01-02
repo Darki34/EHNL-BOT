@@ -1,6 +1,5 @@
 // moderationService.js
 
-import { PermissionFlagsBits } from 'discord.js';
 import { logger } from '../../utils/logger.js';
 import { TitanBotError, ErrorTypes } from '../../utils/errorHandler.js';
 import { logModerationAction } from '../../utils/moderation.js';
@@ -148,6 +147,14 @@ export class ModerationService {
         );
       }
 
+      if (guild.ownerId !== moderator.id) {
+        throw new TitanBotError(
+          'Only the server owner can ban users',
+          ErrorTypes.PERMISSION,
+          'Alleen de eigenaar van de server kan gebruikers verbannen.'
+        );
+      }
+
       let targetMember = null;
       try {
         targetMember = await guild.members.fetch(user.id).catch(() => null);
@@ -157,21 +164,6 @@ export class ModerationService {
 
       if (targetMember) {
         this.assertModerationHierarchy(moderator, targetMember, 'ban');
-      } else {
-
-        const isOwner = guild.ownerId === moderator.id;
-        const hasHighPerms = moderator.permissions.has([
-            PermissionFlagsBits.ManageGuild,
-            PermissionFlagsBits.Administrator
-        ]);
-
-        if (!isOwner && !hasHighPerms) {
-            throw new TitanBotError(
-                'Je mag geen gebruikers verbannen die niet in de server zitten.',
-                ErrorTypes.PERMISSION,
-                'Je hebt "Server beheren" of "Beheerder" nodig om gebruikers buiten de server te verbannen.'
-            );
-        }
       }
 
       await guild.members.ban(user.id, { reason });
