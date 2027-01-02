@@ -221,7 +221,7 @@ async function handleList(interaction) {
             const role = interaction.guild.roles.cache.get(appRole.roleId);
             embed.addFields({
                 name: `${index + 1}. ${appRole.name}`,
-                value: `**Rol:** ${role ?`<@&${appRole.roleId}>`: 'Role not found'}\n` +
+                value: `**Role:** ${role ?`<@&${appRole.roleId}>`: 'Role not found'}\n` +
                        `**Apply using:** \`/apply submit application:"${appRole.name}"\``,
                 inline: false
             });
@@ -242,7 +242,7 @@ async function handleList(interaction) {
         throw createError(
             'Failed to load applications',
             ErrorTypes.DATABASE,
-            'Failed to load applications. Probeer het later opnieuw.',
+            'Failed to load applications. Please try again.',
             { guildId: interaction.guild.id }
         );
     }
@@ -291,7 +291,7 @@ async function handleStatus(interaction) {
             : 'Unknown date';
         const statusView = getApplicationStatusPresentation(application.status);
         const embed = createEmbed({
-            title: `Sollicitatie #${application.id} - ${application.roleName || 'Unknown role'}`,
+            title: `Application #${application.id} - ${application.roleName || 'Unknown role'}`,
             description:
                 `**Application ID:** \`${application.id}\`\n` +
                 `**Status:** ${statusView.statusEmoji} ${statusView.statusLabel}\n` +
