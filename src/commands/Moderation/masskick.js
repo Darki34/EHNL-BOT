@@ -9,16 +9,16 @@ import { InteractionHelper } from '../../utils/interactionHelper.js';
 export default {
     data: new SlashCommandBuilder()
         .setName("masskick")
-        .setDescription("Kick meerdere gebruikers tegelijk")
+        .setDescription("Kick multiple users at once")
         .addStringOption(option =>
             option
                 .setName("users")
-                .setDescription("Gebruikers-ID's of vermeldingen (gescheiden door spaties of komma's)")
+                .setDescription("User IDs or mentions (separated by spaces or commas)")
                 .setRequired(true)
         )
         .addStringOption(option =>
             option.setName("reason")
-                .setDescription("Reden voor de massakick")
+                .setDescription("Reason for the mass kick")
                 .setRequired(false)
         )
         .setDefaultMemberPermissions(PermissionFlagsBits.KickMembers),
@@ -37,7 +37,7 @@ export default {
         }
 
         const usersInput = interaction.options.getString("users");
-        const reason = interaction.options.getString("reason") || "Massakick - geen reden opgegeven";
+        const reason = interaction.options.getString("reason") || "Mass kick - no reason provided";
 
         try {
             const userIds = usersInput
@@ -47,15 +47,15 @@ export default {
 .slice(0, 20);
 
             if (userIds.length === 0) {
-                return await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'Geef geldige gebruikers-ID\'s of vermeldingen op. Maximaal 20 tegelijk.' });
+                return await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'Provide valid user IDs or mentions. Maximum 20 at a time.' });
             }
 
             if (userIds.includes(interaction.user.id)) {
-                return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Je kunt jezelf niet in een massakick opnemen.' });
+                return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'You cannot include yourself in a mass kick.' });
             }
 
             if (userIds.includes(client.user.id)) {
-                return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Je kunt de bot niet in een massakick opnemen.' });
+                return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'You cannot include the bot in a mass kick.' });
             }
 
             const results = {
@@ -69,7 +69,7 @@ export default {
                     const member = await interaction.guild.members.fetch(userId).catch(() => null);
                     
                     if (!member) {
-                        results.failed.push({ userId, reason: "Gebruiker niet in de server" });
+                        results.failed.push({ userId, reason: "User is not in the server" });
                         continue;
                     }
 
@@ -97,7 +97,7 @@ export default {
                         results.skipped.push({
                             user: member.user.tag,
                             userId,
-                            reason: 'Doelwit is beheerder of heeft een beheerde rol, of de bot mist Leden kicken',
+                            reason: 'Target is an administrator or has a managed role, or the bot lacks Kick Members permission',
                         });
                         continue;
                     }
@@ -129,7 +129,7 @@ export default {
                     logger.error(`Failed to kick user ${userId}:`, error);
                     const reason = error instanceof TitanBotError
                         ? (error.userMessage || error.message)
-                        : (error.message || "Onbekende fout");
+                        : (error.message || "Unknown error");
                     results.failed.push({ 
                         userId, 
                         reason,
@@ -156,7 +156,7 @@ export default {
             }
 
             if (results.failed.length > 0) {
-                description += `❌ **Mislukt (${results.failed.length}):**\n`;
+                description += `❌ **Failed (${results.failed.length}):**\n`;
                 results.failed.forEach(result => {
                     description += `• ${result.userId} - ${result.reason}\n`;
                 });
@@ -175,7 +175,7 @@ export default {
 
         } catch (error) {
             logger.error("Error in masskick command:", error);
-            return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Er ging iets mis bij de massakick. Probeer het later opnieuw.' });
+            return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Something went wrong during the mass kick. Please try again later.' });
         }
     }
 };
