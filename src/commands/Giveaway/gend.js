@@ -15,12 +15,12 @@ export default {
     data: new SlashCommandBuilder()
         .setName("gend")
         .setDescription(
-            "Beëindigt een giveaway direct en kiest de winnaar(s).",
+            "Ends a giveaway immediately and selects the winner(s).",
         )
         .addStringOption((option) =>
             option
                 .setName("messageid")
-                .setDescription("Het bericht-ID van de giveaway om te beëindigen.")
+                .setDescription("The message ID of the giveaway to end.")
                 .setRequired(true),
         )
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
@@ -30,7 +30,7 @@ export default {
             throw new TitanBotError(
                 'Giveaway command used outside guild',
                 ErrorTypes.VALIDATION,
-                'Dit commando kan alleen in een server worden gebruikt.',
+                'This command can only be used in a server.',
                 { userId: interaction.user.id }
             );
         }
@@ -39,7 +39,7 @@ export default {
             throw new TitanBotError(
                 'User lacks ManageGuild permission',
                 ErrorTypes.PERMISSION,
-                "Je hebt 'Server beheren' nodig om een giveaway te beëindigen.",
+                "You need 'Manage Server' permission to end a giveaway.",
                 { userId: interaction.user.id, guildId: interaction.guildId }
             );
         }
@@ -52,7 +52,7 @@ export default {
             throw new TitanBotError(
                 'Invalid message ID format',
                 ErrorTypes.VALIDATION,
-                'Geef een geldig bericht-ID.',
+                'Provide a valid message ID.',
                 { providedId: messageId }
             );
         }
@@ -64,7 +64,7 @@ export default {
             throw new TitanBotError(
                 `Giveaway not found: ${messageId}`,
                 ErrorTypes.VALIDATION,
-                "Geen giveaway met dat bericht-ID in de database.",
+                "No giveaway with that message ID was found in the database.",
                 { messageId, guildId: interaction.guildId }
             );
         }
@@ -90,7 +90,7 @@ export default {
             throw new TitanBotError(
                 `Channel not found: ${updatedGiveaway.channelId}`,
                 ErrorTypes.VALIDATION,
-                "Het kanaal van de giveaway is niet gevonden. De status is bijgewerkt.",
+                "The giveaway channel could not be found. The status has been updated.",
                 { channelId: updatedGiveaway.channelId, messageId }
             );
         }
@@ -106,7 +106,7 @@ export default {
             throw new TitanBotError(
                 `Message not found: ${messageId}`,
                 ErrorTypes.VALIDATION,
-                "Het giveaway-bericht is niet gevonden. De status is bijgewerkt.",
+                "The giveaway message could not be found. The status has been updated.",
                 { messageId, channelId: updatedGiveaway.channelId }
             );
         }
@@ -121,7 +121,7 @@ export default {
         const newRow = createGiveawayButtons(true);
 
         await message.edit({
-            content: "🎉 **GIVEAWAY AFGELOPEN** 🎉",
+            content: "🎉 **GIVEAWAY ENDED** 🎉",
             embeds: [newEmbed],
             components: [newRow],
         });
@@ -131,12 +131,12 @@ export default {
                 .map((id) => `<@${id}>`)
                 .join(",");
             const winnerPingMsg = await channel.send({
-                content: `🎉 GEFELICITEERD ${winnerMentions}! Je hebt de giveaway **${updatedGiveaway.prize}** gewonnen! Neem contact op met host <@${updatedGiveaway.hostId}> om je prijs te claimen.`,
+                content: `🎉 CONGRATULATIONS ${winnerMentions}! You won the **${updatedGiveaway.prize}** giveaway! Contact the host <@${updatedGiveaway.hostId}> to claim your prize.`,
             });
             updatedGiveaway.winnerPingMessageId = winnerPingMsg.id;
             await saveGiveaway(interaction.client, interaction.guildId, updatedGiveaway);
 
-            logger.info(`Giveaway afgelopen met ${winners.length} winnaar(s): ${messageId}`);
+            logger.info(`Giveaway ended with ${winners.length} winner(s): ${messageId}`);
 
             try {
                 await logEvent({
@@ -144,7 +144,7 @@ export default {
                     guildId: interaction.guildId,
                     eventType: EVENT_TYPES.GIVEAWAY_WINNER,
                     data: {
-                        description: `Giveaway afgelopen met ${winners.length} winnaar(s)`,
+                        description: `Giveaway ended with ${winners.length} winner(s)`,
                         channelId: channel.id,
                         userId: interaction.user.id,
                         fields: [
@@ -154,7 +154,7 @@ export default {
                                 inline: true
                             },
                             {
-                                name: 'Winnaars',
+                                name: 'Winners',
                                 value: winnerMentions,
                                 inline: false
                             },
@@ -182,7 +182,7 @@ export default {
             embeds: [
                 successEmbed(
                     "Giveaway beëindigd ✅",
-                    `De giveaway voor **${updatedGiveaway.prize}** in ${channel} is beëindigd. ${winners.length} winnaar(s) gekozen uit ${endResult.participantCount} deelnames.`,
+                    `The giveaway for **${updatedGiveaway.prize}** in ${channel} has ended. ${winners.length} winner(s) selected from ${endResult.participantCount} entries.`,
                 ),
             ],
             flags: MessageFlags.Ephemeral,
