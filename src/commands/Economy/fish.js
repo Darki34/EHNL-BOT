@@ -22,11 +22,11 @@ const FISH_TYPES = [
 ];
 
 const CATCH_MESSAGES = [
-    "Je gooit je lijn uit in het kristalheldere water...",
-    "Je wacht geduldig terwijl je dobber drijft...",
-    "Na een paar minuten voel je een rukje...",
-    "Het water rimpelt als iets je aas pakt...",
-    "Je haalt je vangst vakkundig binnen...",
+    "You cast your line into the crystal-clear water...",
+    "You wait patiently as your bobber floats...",
+    "After a few minutes, you feel a tug...",
+    "The water ripples as something takes your bait...",
+    "You skillfully reel in your catch...",
 ];
 
 export default {
@@ -56,7 +56,7 @@ export default {
                 throw createError(
                     "Fishing cooldown active",
                     ErrorTypes.RATE_LIMIT,
-                    `Je bent te moe om te vissen. Rust **${hours}u ${minutes}m** uit.`,
+                    `You are too tired to fish. Rest for **${hours}u ${minutes}m** uit.`,
                     { remaining, cooldownType: 'fish' }
                 );
             }
@@ -110,12 +110,12 @@ export default {
 
             const embed = createEmbed({
                 title: 'Goede vangst!',
-                description: `${catchMessage}\n\nJe ving een **${fishCaught.emoji} ${fishCaught.name}**! Je verkocht hem voor **$${finalEarned.toLocaleString()}**!${multiplierMessage}`,
+                description: `${catchMessage}\n\nYou caught a **${fishCaught.emoji} ${fishCaught.name}**! You sold it for **$${finalEarned.toLocaleString()}**!${multiplierMessage}`,
                 color: rarityColors[fishCaught.rarity]
             })
                 .addFields(
                     {
-                        name: "Nieuw contant saldo",
+                        name: "New Cash Balance",
                         value: `$${userData.wallet.toLocaleString()}`,
                         inline: true,
                     },
@@ -125,7 +125,7 @@ export default {
                         inline: true,
                     }
                 )
-                .setFooter({ text: `Over 45 minuten kun je weer vissen.` });
+                .setFooter({ text: `You can fish again in 45 minutes.` });
 
             await InteractionHelper.safeEditReply(interaction, { embeds: [embed] });
     }, { command: 'fish' })
