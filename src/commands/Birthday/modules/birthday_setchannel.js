@@ -8,8 +8,8 @@ export default {
         if (!interaction.member.permissions.has(PermissionsBitField.Flags.ManageGuild)) {
             const embed = new EmbedBuilder()
                 .setColor(0xFF0000)
-                .setTitle('Geen toestemming')
-                .setDescription('Je hebt **Server beheren** nodig om het verjaardagskanaal in te stellen.');
+                .setTitle('Permission Denied')
+                .setDescription('You need **Manage Server** permission to configure the birthday channel.');
             return InteractionHelper.safeReply(interaction, {
                 embeds: [embed],
                 flags: MessageFlags.Ephemeral,
@@ -26,8 +26,8 @@ export default {
                 await setGuildConfig(client, guildId, guildConfig);
                 const embed = new EmbedBuilder()
                     .setColor(0x00FF00)
-                    .setTitle('Verjaardagsberichten ingeschakeld')
-                    .setDescription(`Verjaardagsberichten worden nu geplaatst in ${channel}.`);
+                    .setTitle('Birthday Messages Enabled')
+                    .setDescription(`Birthday messages will now be posted in ${channel}.`);
                 return InteractionHelper.safeReply(interaction, {
                     embeds: [embed],
                     flags: MessageFlags.Ephemeral,
@@ -37,8 +37,8 @@ export default {
                 await setGuildConfig(client, guildId, guildConfig);
                 const embed = new EmbedBuilder()
                     .setColor(0xFFFF00)
-                    .setTitle('Verjaardagsberichten uitgeschakeld')
-                    .setDescription('Geen kanaal opgegeven: verjaardagsberichten zijn uitgeschakeld.');
+                    .setTitle('Birthday Messages Disabled')
+                    .setDescription('No channel was provided. Birthday messages have been disabled.');
                 return InteractionHelper.safeReply(interaction, {
                     embeds: [embed],
                     flags: MessageFlags.Ephemeral,
@@ -48,8 +48,8 @@ export default {
             logger.error('birthday_setchannel error:', error);
             const embed = new EmbedBuilder()
                 .setColor(0xFF0000)
-                .setTitle('⚠️ Configuratiefout')
-                .setDescription('Kon het verjaardagskanaal niet opslaan.');
+                .setTitle('⚠️ Configuration Error')
+                .setDescription('Could not save the birthday channel.');
             return InteractionHelper.safeReply(interaction, {
                 embeds: [embed],
                 flags: MessageFlags.Ephemeral,
