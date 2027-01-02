@@ -22,7 +22,8 @@ export async function getTicketPermissionContext({ client, interaction }) {
     config,
     ticketData,
     isTicketCreator,
-    canManageTicket: isOwner,
-    canCloseTicket: isOwner || isTicketCreator,
+    canManageTicket: isOwner || isSupportTeam,
+    canCloseTicket: isOwner || isSupportTeam || isTicketCreator,
+    isSupportTeam,
   };
 }
