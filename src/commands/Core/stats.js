@@ -21,11 +21,11 @@ export default {
 
       const embed = createEmbed({ title: "Systeemstatistieken", description: "Actuele prestaties." }).addFields(
         { name: "Servers", value: `${totalGuilds}`, inline: true },
-        { name: "Gebruikers", value: `${totalMembers}`, inline: true },
+        { name: "Users", value: `${totalMembers}`, inline: true },
         { name: "Node.js", value: `${nodeVersion}`, inline: true },
         { name: "Discord.js", value: `v${version}`, inline: true },
         {
-          name: "Geheugengebruik",
+          name: "Memory Usage",
           value: `${(process.memoryUsage().heapUsed / 1024 / 1024).toFixed(2)} MB`,
           inline: true,
         },
@@ -35,7 +35,7 @@ export default {
     } catch (error) {
       logger.error('Stats command error:', error);
       return InteractionHelper.safeEditReply(interaction, {
-        embeds: [createEmbed({ title: 'Systeemfout', description: 'Systeemstatistieken ophalen mislukt.', color: 'error' })],
+        embeds: [createEmbed({ title: 'System Error', description: 'Failed to retrieve system statistics.', color: 'error' })],
         flags: MessageFlags.Ephemeral,
       });
     }
