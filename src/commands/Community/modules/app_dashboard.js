@@ -40,65 +40,65 @@ import { setLogChannel, resolveApplicationLogChannel, resolveLogChannel } from '
 async function buildDashboardEmbed(settings, roles, guild, client) {
     const guildConfig = await getGuildConfig(client, guild.id);
     const applicationsChannel = resolveLogChannel(guildConfig, 'applications') || settings.logChannelId;
-    const logChannel = applicationsChannel ? `<#${applicationsChannel}>` : '`Niet ingesteld`';
+    const logChannel = applicationsChannel ? `<#${applicationsChannel}>` : '`Not configured`';
     const roleList =
         roles.length > 0
             ? roles.map(r => `<@&${r.roleId}> — ${r.name}`).join('\n')
-            : '`Geen sollicitatierollen ingesteld`';
+            : '`No application roles configured`';
     const questionCount = settings.questions?.length ?? 0;
     const firstQ =
         settings.questions?.[0]
             ? `\`${settings.questions[0].length > 55 ? settings.questions[0].substring(0, 55) + '…' : settings.questions[0]}\``
-            : '`Niet ingesteld`';
+            : '`Not configured`';
 
     return new EmbedBuilder()
-        .setTitle('Sollicitatiedashboard')
-        .setDescription(`Beheer de sollicitatie-instellingen van **${guild.name}**.\nKies hieronder een optie om een instelling te wijzigen.`)
+        .setTitle('Application Dashboard')
+        .setDescription(`Manage application settings for **${guild.name}**.\nChoose an option below to change a setting.`)
         .setColor(getColor('info'))
         .addFields(
-            { name: 'Status van sollicitaties', value: settings.enabled ? 'Aan' : 'Uit', inline: true },
-            { name: 'Logkanaal', value: logChannel, inline: true },
+            { name: 'Application Status', value: settings.enabled ? 'Enabled' : 'Disabled', inline: true },
+            { name: 'Log Channel', value: logChannel, inline: true },
             { name: '\u200B', value: '\u200B', inline: true },
-            { name: 'Vragen', value: `${questionCount} configured — first: ${firstQ}`, inline: false },
-            { name: 'Sollicitatierollen', value: roleList, inline: false },
+            { name: 'Questions', value: `${questionCount} configured — first: ${firstQ}`, inline: false },
+            { name: 'Application Roles', value: roleList, inline: false },
             {
-                name: 'Bewaartermijn',
-                value: `In afwachting: **${settings.pendingApplicationRetentionDays ?? 30}d** · Beoordeeld: **${settings.reviewedApplicationRetentionDays ?? 14}d**`,
+                name: 'Retention Period',
+                value: `Pending: **${settings.pendingApplicationRetentionDays ?? 30}d** · Reviewed: **${settings.reviewedApplicationRetentionDays ?? 14}d**`,
                 inline: false,
             },
         )
-        .setFooter({ text: 'Dashboard sluit na 15 minuten inactiviteit' })
+        .setFooter({ text: 'Dashboard closes after 15 minutes of inactivity' })
         .setTimestamp();
 }
 
 function buildSelectMenu(guildId) {
     return new StringSelectMenuBuilder()
         .setCustomId(`app_cfg_${guildId}`)
-        .setPlaceholder('Kies een instelling...')
+        .setPlaceholder('Choose a setting...')
         .addOptions(
             new StringSelectMenuOptionBuilder()
-                .setLabel('Logkanaal')
-                .setDescription('Stel het kanaal in waar nieuwe sollicitaties worden gelogd')
+                .setLabel('Log Channel')
+                .setDescription('Set the channel where new applications are logged')
                 .setValue('log_channel')
                 .setEmoji('📢'),
             new StringSelectMenuOptionBuilder()
-                .setLabel('Vragen bewerken')
-                .setDescription('Pas de vragen op het sollicitatieformulier aan')
+                .setLabel('Questions bewerken')
+                .setDescription('Edit the questions on the application form')
                 .setValue('questions')
                 .setEmoji('📝'),
             new StringSelectMenuOptionBuilder()
-                .setLabel('Sollicitatierol toevoegen')
-                .setDescription('Voeg een rol toe waarvoor leden kunnen solliciteren')
+                .setLabel('Add Application Role')
+                .setDescription('Add a role that members can apply for')
                 .setValue('role_add')
                 .setEmoji('➕'),
             new StringSelectMenuOptionBuilder()
-                .setLabel('Sollicitatierol verwijderen')
-                .setDescription('Verwijder een rol uit de sollicitatielijst')
+                .setLabel('Remove Application Role')
+                .setDescription('Remove a role from the application list')
                 .setValue('role_remove')
                 .setEmoji('➖'),
             new StringSelectMenuOptionBuilder()
-                .setLabel('Bewaartermijn')
-                .setDescription('Stel in hoe lang open en beoordeelde sollicitaties bewaard blijven')
+                .setLabel('Retention Period')
+                .setDescription('Set how long pending and reviewed applications are retained')
                 .setValue('retention')
                 .setEmoji('🗑️'),
         );
@@ -109,7 +109,7 @@ function buildButtonRow(settings, guildId, disabled = false) {
     return new ActionRowBuilder().addComponents(
         new ButtonBuilder()
             .setCustomId(`app_cfg_toggle_${guildId}`)
-            .setLabel('Sollicitaties')
+            .setLabel('Applications')
             .setStyle(systemOn ? ButtonStyle.Success : ButtonStyle.Danger)
             .setDisabled(disabled),
     );
@@ -150,7 +150,7 @@ export default {
 
             if (isCompletelyUnconfigured) {
                 throw new TitanBotError(
-                    'Sollicitatiesysteem niet ingesteld',
+                    'Applicationsysteem niet ingesteld',
                     ErrorTypes.CONFIGURATION,
                     'Het sollicitatiesysteem is nog niet ingesteld. Voer `/app-admin setup` uit om je eerste sollicitatie te maken.',
                 );
@@ -177,9 +177,9 @@ export default {
             if (error instanceof TitanBotError) throw error;
             logger.error('Unexpected error in app_dashboard:', error);
             throw new TitanBotError(
-                `Sollicitatiedashboard mislukt: ${error.message}`,
+                `Application Dashboard mislukt: ${error.message}`,
                 ErrorTypes.UNKNOWN,
-                'Sollicitatiedashboard openen mislukt.',
+                'Application Dashboard openen mislukt.',
             );
         }
     },
@@ -272,7 +272,7 @@ async function showApplicationDashboard(rootInteraction, selectedRole, settings,
     
 
     const embed = new EmbedBuilder()
-        .setTitle('📋 Sollicitatiedashboard')
+        .setTitle('📋 Application Dashboard')
         .setDescription(`Instellingen voor **${selectedRole.name}**`)
         .setColor(isEnabled ? getColor('success') : getColor('error'))
         .addFields(
@@ -282,24 +282,24 @@ async function showApplicationDashboard(rootInteraction, selectedRole, settings,
                 inline: true 
             },
             { 
-                name: 'Status van sollicitaties', 
-                value: isEnabled ? '✅ **Aan**' : '❌ **Uit**', 
+                name: 'Application Status', 
+                value: isEnabled ? '✅ **Enabled**' : '❌ **Disabled**', 
                 inline: true 
             },
             { name: '\u200B', value: '\u200B', inline: true },
             { 
-                name: 'Vragen', 
+                name: 'Questions', 
                 value: questionsDisplay,
                 inline: false 
             },
             { 
-                name: 'Logkanaal', 
+                name: 'Log Channel', 
                 value: logChannelDisplay,
                 inline: true 
             },
             { 
-                name: 'Bewaartermijn',
-                value: `In afwachting: **${settings.pendingApplicationRetentionDays ?? 30}d** · Beoordeeld: **${settings.reviewedApplicationRetentionDays ?? 14}d**`,
+                name: 'Retention Period',
+                value: `Pending: **${settings.pendingApplicationRetentionDays ?? 30}d** · Reviewed: **${settings.reviewedApplicationRetentionDays ?? 14}d**`,
                 inline: false 
             },
         )
@@ -429,7 +429,7 @@ function setupCollectors(interaction, settings, roles, guildId, client, selected
 
                 await toggleInteraction.followUp({
                     embeds: [successEmbed(
-                        wasEnabled ? '🔴 Sollicitaties uitgeschakeld' : '🟢 Sollicitaties ingeschakeld',
+                        wasEnabled ? '🔴 Applications uitgeschakeld' : '🟢 Applications ingeschakeld',
                         `Het sollicitatiesysteem staat nu **${wasEnabled ? 'uit' : 'aan'}**.\n\n${
                             wasEnabled 
                                 ? 'Leden kunnen niet meer solliciteren.' 
@@ -627,21 +627,21 @@ function setupCollectors(interaction, settings, roles, guildId, client, selected
 function buildApplicationSelectMenu(guildId, roleId) {
     return new StringSelectMenuBuilder()
         .setCustomId(`app_cfg_${roleId}`)
-        .setPlaceholder('Kies een instelling...')
+        .setPlaceholder('Choose a setting...')
         .addOptions(
             new StringSelectMenuOptionBuilder()
-                .setLabel('Logkanaal')
+                .setLabel('Log Channel')
                 .setDescription('Stel het kanaal in waar sollicitaties worden gelogd')
                 .setValue('log_channel')
                 .setEmoji('📢'),
             new StringSelectMenuOptionBuilder()
-                .setLabel('Vragen bewerken')
-                .setDescription('Pas de vragen op het sollicitatieformulier aan')
+                .setLabel('Questions bewerken')
+                .setDescription('Edit the questions on the application form')
                 .setValue('questions')
                 .setEmoji('📝'),
             new StringSelectMenuOptionBuilder()
-                .setLabel('Bewaartermijn')
-                .setDescription('Stel in hoe lang open en beoordeelde sollicitaties bewaard blijven')
+                .setLabel('Retention Period')
+                .setDescription('Set how long pending and reviewed applications are retained')
                 .setValue('retention')
                 .setEmoji('🗑️'),
         );
@@ -656,7 +656,7 @@ async function handleLogChannel(selectInteraction, rootInteraction, settings, ro
 
     const modal = new ModalBuilder()
         .setCustomId(`app_cfg_log_channel_modal_${guildId}_${selectedRoleId || 'global'}`)
-        .setTitle('Logkanaal instellen');
+        .setTitle('Log Channel instellen');
 
     const channelSelect = new ChannelSelectMenuBuilder()
         .setCustomId('log_channel')
@@ -667,7 +667,7 @@ async function handleLogChannel(selectInteraction, rootInteraction, settings, ro
         .setRequired(true);
 
     const channelLabel = new LabelBuilder()
-        .setLabel('Logkanaal')
+        .setLabel('Log Channel')
         .setDescription('Kanaal waar nieuwe sollicitaties worden gelogd')
         .setChannelSelectMenuComponent(channelSelect);
 
@@ -695,7 +695,7 @@ async function handleLogChannel(selectInteraction, rootInteraction, settings, ro
         }
 
         await modalSubmission.reply({
-            embeds: [successEmbed('Logkanaal bijgewerkt', `Sollicitatielogs gaan nu naar ${channel ?? `<#${channelId}>`}.\nJe kunt dit ook regelen via \`/logging dashboard\`.`)],
+            embeds: [successEmbed('Log Channel bijgewerkt', `Sollicitatielogs gaan nu naar ${channel ?? `<#${channelId}>`}.\nJe kunt dit ook regelen via \`/logging dashboard\`.`)],
             flags: MessageFlags.Ephemeral,
         });
 
@@ -805,7 +805,7 @@ async function handleQuestions(selectInteraction, rootInteraction, settings, rol
     await submitted.reply({
         embeds: [
             successEmbed(
-                '✅ Vragen bijgewerkt',
+                '✅ Questions bijgewerkt',
                 `${newQuestions.length} question${newQuestions.length !== 1 ? 's' : ''} saved.`,
             ),
         ],
@@ -818,7 +818,7 @@ async function handleQuestions(selectInteraction, rootInteraction, settings, rol
 async function handleRoleAdd(selectInteraction, rootInteraction, settings, roles, guildId, client) {
     const modal = new ModalBuilder()
         .setCustomId(`app_cfg_role_add_modal_${guildId}`)
-        .setTitle('Sollicitatierol toevoegen');
+        .setTitle('Add Application Role');
 
     const roleSelect = new RoleSelectMenuBuilder()
         .setCustomId('application_role')
@@ -892,7 +892,7 @@ async function handleRoleRemove(selectInteraction, rootInteraction, settings, ro
 
     const modal = new ModalBuilder()
         .setCustomId(`app_cfg_role_remove_modal_${guildId}`)
-        .setTitle('Sollicitatierol verwijderen');
+        .setTitle('Remove Application Role');
 
     const roleSelect = new RoleSelectMenuBuilder()
         .setCustomId('remove_role')
@@ -902,7 +902,7 @@ async function handleRoleRemove(selectInteraction, rootInteraction, settings, ro
         .setRequired(true);
 
     const roleLabel = new LabelBuilder()
-        .setLabel('Sollicitatierol verwijderen')
+        .setLabel('Remove Application Role')
         .setDescription('Kies de rol die je uit de sollicitatielijst wilt verwijderen')
         .setRoleSelectMenuComponent(roleSelect);
 
@@ -946,7 +946,7 @@ async function handleRoleRemove(selectInteraction, rootInteraction, settings, ro
 async function handleRetention(selectInteraction, rootInteraction, settings, roles, guildId, client) {
     const modal = new ModalBuilder()
         .setCustomId('app_cfg_retention')
-        .setTitle('Bewaartermijnen van sollicitaties');
+        .setTitle('Retention Perioden van sollicitaties');
 
     const retentionInfo = new TextDisplayBuilder()
         .setContent(
@@ -1015,7 +1015,7 @@ async function handleRetention(selectInteraction, rootInteraction, settings, rol
     await submitted.reply({
         embeds: [
             successEmbed(
-                '✅ Bewaartermijn bijgewerkt',
+                '✅ Retention Period bijgewerkt',
                 `Open sollicitaties blijven **${pendingDays} dagen** bewaard.\nBeoordeelde sollicitaties blijven **${reviewedDays} dagen** bewaard.`,
             ),
         ],
