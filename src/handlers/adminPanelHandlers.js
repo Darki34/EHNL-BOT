@@ -22,7 +22,7 @@ const P = PermissionFlagsBits;
 const REQUIRED = {
     home: [P.ManageGuild, 'Manage Server'],
     status: [P.ManageGuild, 'Manage Server'],
-    leaveguild: [P.ManageGuild, 'Manage Server'],
+    disablebot: [P.ManageGuild, 'Manage Server'],
     serverinfo: [P.ManageGuild, 'Manage Server'],
     toggle: [P.ManageGuild, 'Server beheren'],
     absences: [P.ManageGuild, 'Server beheren'],
@@ -45,7 +45,7 @@ async function guarded(interaction, client, action, run) {
     const [flag, name] = REQUIRED[action] ?? [];
     if (!flag) return tell(interaction, 'Deze knop bestaat niet meer.');
     try {
-        if (action === 'leaveguild' && !isBotOwner(interaction.user.id)) {
+        if (action === 'disablebot' && !isBotOwner(interaction.user.id)) {
             return await tell(interaction, 'Only the bot owner can remove the bot from a server.');
         }
         if (action === 'ban' && interaction.guild.ownerId !== interaction.user.id && !isBotOwner(interaction.user.id)) {
@@ -70,15 +70,10 @@ function input(id, label, { style = TextInputStyle.Short, value, max = 500 } = {
 }
 
 function actionModal(action, target) {
-    const titles = { warn: 'Lid waarschuwen', timeout: 'Time-out geven', kick: 'Lid kicken', ban: 'Lid verbannen', purge: 'Berichten wissen', leaveguild: 'Remove bot from a server' };
+    const titles = { warn: 'Lid waarschuwen', timeout: 'Time-out geven', kick: 'Lid kicken', ban: 'Lid verbannen', purge: 'Berichten wissen' };
     const rows = action === 'purge'
         ? [input('amount', 'Hoeveel berichten? (1-100)', { value: '10', max: 3 })]
-        : action === 'leaveguild'
-            ? [
-                input('guild_id', 'Server ID', { max: 20 }),
-                input('guild_name', 'Type the exact server name to confirm', { max: 100 }),
-            ]
-            : [
+        : [
                 ...(action === 'timeout' ? [input('minutes', 'Hoeveel minuten? (max. 40320)', { value: '10', max: 5 })] : []),
                 input('reason', 'Reden', { style: TextInputStyle.Paragraph }),
             ];
@@ -134,9 +129,13 @@ export const adminButton = {
                 return;
             }
 
-            if (action === 'leaveguild') {
-                if (!isBotOwner(interaction.user.id)) return tell(interaction, 'Only the bot owner can remove the bot from a server.');
-                return interaction.showModal(actionModal('leaveguild', 'global'));
+            if (action === 'disablebot') {
+                if (!isBotOwner(interaction.user.id)) return tell(interaction, 'Only the bot owner can disable the bot in a server.');
+                const config = await getGuildConfig(client, guild.id);
+                const disabled = !config.botDisabled;
+                await updateGuildConfig(client, guild.id, { botDisabled: disabled });
+                await interaction.deferUpdate();
+                return interaction.editReply(await buildHome(client, guild, channel, interaction.member));
             }
 
             if (action === 'status') {
@@ -257,18 +256,6 @@ export const adminModal = {
                 return interaction.editReply(`${deleted.size} berichten verwijderd.`);
             }
 
-            if (action === 'leaveguild') {
-                if (!isBotOwner(interaction.user.id)) return interaction.editReply('Only the bot owner can remove the bot from a server.');
-                const guildId = interaction.fields.getTextInputValue('guild_id').trim();
-                const confirmedName = interaction.fields.getTextInputValue('guild_name').trim();
-                if (!/^\d{17,20}$/.test(guildId)) return interaction.editReply('That server ID is not valid.');
-                const targetGuild = await client.guilds.fetch(guildId).catch(() => null);
-                if (!targetGuild) return interaction.editReply('I could not find a server with that ID.');
-                if (targetGuild.name !== confirmedName) return interaction.editReply('The server name does not match exactly. Nothing was changed.');
-                const targetName = targetGuild.name;
-                await targetGuild.leave();
-                return interaction.editReply(`I have removed the bot from **${targetName}**.`);
-            }
 
             const reason = interaction.fields.getTextInputValue('reason').trim();
             if (!reason) return interaction.editReply('Vul een reden in.');
