@@ -108,6 +108,7 @@ function buildDashboardEmbed(config, guild, panelStatus = null, ticketStats = nu
     
     const closedCategoryChannel = config.ticketClosedCategoryId ? guild.channels.cache.get(config.ticketClosedCategoryId) : null;
     const closedCategory = closedCategoryChannel ? closedCategoryChannel.toString() : '`Not configured`';
+    const supportTeam = config.ticketSupportRoleId ? `<@&${config.ticketSupportRoleId}>` : '`Not configured`';
 
     const rawMsg = config.ticketPanelMessage || 'Click the button below to create a support ticket.';
     const panelMsg = `\`${rawMsg.length > 60 ? rawMsg.substring(0, 60) + '…' : rawMsg}\``;
@@ -130,6 +131,7 @@ function buildDashboardEmbed(config, guild, panelStatus = null, ticketStats = nu
             { name: '\u200B', value: '\u200B', inline: true },
             { name: 'Open ticket category', value: openCategory, inline: true },
             { name: 'Closed ticket category', value: closedCategory, inline: true },
+            { name: 'Support team', value: supportTeam, inline: true },
             { name: '\u200B', value: '\u200B', inline: true },
             { name: 'Panel message', value: panelMsg, inline: false },
             { name: 'Max. tickets per user', value: String(config.maxTicketsPerUser || 3), inline: true },
