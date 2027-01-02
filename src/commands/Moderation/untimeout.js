@@ -8,11 +8,11 @@ import { InteractionHelper } from '../../utils/interactionHelper.js';
 export default {
     data: new SlashCommandBuilder()
         .setName("untimeout")
-        .setDescription("Verwijder de time-out van een gebruiker")
+        .setDescription("Remove a user's timeout")
         .addUserOption((option) =>
             option
                 .setName("target")
-                .setDescription("Gebruiker van wie de time-out wordt opgeheven")
+                .setDescription("User whose timeout will be removed")
                 .setRequired(true),
         )
         .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers),
@@ -36,7 +36,7 @@ export default {
             throw new TitanBotError(
                 'Missing target user',
                 ErrorTypes.USER_INPUT,
-                'Geef een gebruiker op.',
+                'Please specify a user.',
                 { subtype: 'invalid_user' },
             );
         }
@@ -45,7 +45,7 @@ export default {
             throw new TitanBotError(
                 "Target not found",
                 ErrorTypes.USER_INPUT,
-                "Deze gebruiker zit niet in de server.",
+                "This user is not in the server.",
             );
         }
 
@@ -58,7 +58,7 @@ export default {
         await InteractionHelper.safeEditReply(interaction, {
             embeds: [
                 successEmbed(
-                    `🔓 **Time-out verwijderd** van ${targetUser.tag}`,
+                    `🔓 **Timeout removed** van ${targetUser.tag}`,
                 ),
             ],
         });
