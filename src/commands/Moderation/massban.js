@@ -9,22 +9,22 @@ import { InteractionHelper } from '../../utils/interactionHelper.js';
 export default {
     data: new SlashCommandBuilder()
         .setName("massban")
-        .setDescription("Ban meerdere gebruikers tegelijk")
+        .setDescription("Ban multiple users at once")
         .addStringOption(option =>
             option
                 .setName("users")
-                .setDescription("Gebruikers-ID's of vermeldingen (gescheiden door spaties of komma's)")
+                .setDescription("User IDs or mentions (separated by spaces or commas)")
                 .setRequired(true)
         )
         .addStringOption(option =>
             option.setName("reason")
-                .setDescription("Reden voor de massaban")
+                .setDescription("Reason for the mass ban")
                 .setRequired(false)
         )
         .addIntegerOption(option =>
             option
                 .setName("delete_days")
-                .setDescription("Aantal dagen aan berichten om te wissen (0-7)")
+                .setDescription("Number of days of messages to delete (0–7)")
                 .setMinValue(0)
                 .setMaxValue(7)
                 .setRequired(false)
@@ -47,7 +47,7 @@ export default {
         if (interaction.guild.ownerId !== interaction.user.id) {
             return await replyUserError(interaction, {
                 type: ErrorTypes.PERMISSION,
-                message: 'Alleen de eigenaar van de server kan leden verbannen.',
+                message: 'Only the server owner can ban members.',
             });
         }
 
@@ -63,15 +63,15 @@ export default {
 .slice(0, 20);
 
             if (userIds.length === 0) {
-                return await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'Geef geldige gebruikers-ID\'s of vermeldingen op. Maximaal 20 tegelijk.' });
+                return await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'Provide valid user IDs or mentions. Maximum 20 at a time.' });
             }
 
             if (userIds.includes(interaction.user.id)) {
-                return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Je kunt jezelf niet in een massaban opnemen.' });
+                return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'You cannot include yourself in a mass ban.' });
             }
 
             if (userIds.includes(client.user.id)) {
-                return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Je kunt de bot niet in een massaban opnemen.' });
+                return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'You cannot include the bot in a mass ban.' });
             }
 
             const results = {
@@ -85,7 +85,7 @@ export default {
                     const user = await client.users.fetch(userId).catch(() => null);
                     
                     if (!user) {
-                        results.failed.push({ userId, reason: "Gebruiker niet gevonden" });
+                        results.failed.push({ userId, reason: "User not found" });
                         continue;
                     }
 
@@ -144,7 +144,7 @@ export default {
                     logger.error(`Failed to ban user ${userId}:`, error);
                     const reason = error instanceof TitanBotError
                         ? (error.userMessage || error.message)
-                        : (error.message || "Onbekende fout");
+                        : (error.message || "Unknown error");
                     results.failed.push({ 
                         userId, 
                         reason,
@@ -171,7 +171,7 @@ export default {
             }
 
             if (results.failed.length > 0) {
-                description += `❌ **Mislukt (${results.failed.length}):**\n`;
+                description += `❌ **Failed (${results.failed.length}):**\n`;
                 results.failed.forEach(result => {
                     description += `• ${result.userId} - ${result.reason}\n`;
                 });
@@ -190,7 +190,7 @@ export default {
 
         } catch (error) {
             logger.error("Error in massban command:", error);
-            return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Er ging iets mis bij de massaban. Probeer het later opnieuw.' });
+            return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Something went wrong during the mass ban. Please try again later.' });
         }
     }
 };
