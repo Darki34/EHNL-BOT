@@ -1,12 +1,9 @@
-import { createEmbed } from '../../utils/embeds.js';
 import { createAllCommandsMenu } from './helpSelectMenus.js';
 import { createInitialHelpMenu } from '../../commands/Core/help.js';
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags } from 'discord.js';
 import { logger } from '../../utils/logger.js';
 
 const BACK_BUTTON_ID = "help-back-to-main";
 const PAGINATION_PREFIX = "help-page";
-const BUG_REPORT_BUTTON_ID = "help-bug-report";
 
 export const helpBackButton = {
     name: BACK_BUTTON_ID,
@@ -34,41 +31,6 @@ export const helpBackButton = {
 
             throw error;
         }
-    },
-};
-
-export const helpBugReportButton = {
-    name: BUG_REPORT_BUTTON_ID,
-    async execute(interaction, client) {
-        const githubButton = new ButtonBuilder()
-            .setLabel('🐛 Bug melden op GitHub')
-            .setStyle(ButtonStyle.Link)
-            .setURL('https://github.com/codebymitch/TitanBot/issues');
-
-        const bugRow = new ActionRowBuilder().addComponents(githubButton);
-
-        const bugReportEmbed = createEmbed({
-            title: '🐛 Bugmelding',
-            description: 'Een bug gevonden? Meld hem op onze GitHub Issues-pagina!\n\n' +
-                '**Vermeld bij een bugmelding:**\n' +
-                '• 📝 Uitgebreide beschrijving van het probleem\n' +
-                '• 📋 Stappen om het probleem na te doen\n' +
-                '• 📸 Screenshots indien mogelijk\n' +
-                '• 💻 Je botversie en omgeving\n\n' +
-                'Zo kunnen we problemen sneller en beter oplossen!',
-            color: 'error'
-        });
-        bugReportEmbed.setFooter({
-            text: 'TitanBot bugmeldingen',
-            iconURL: client.user.displayAvatarURL()
-        });
-        bugReportEmbed.setTimestamp();
-
-        await interaction.reply({
-            embeds: [bugReportEmbed],
-            components: [bugRow],
-            flags: MessageFlags.Ephemeral
-        });
     },
 };
 
