@@ -56,8 +56,8 @@ export async function createInitialHelpMenu(client) {
 
     const options = [
         {
-            label: "📋 Alle commando's",
-            description: "Bekijk alle commando's in één lijst",
+            label: "📋 All commands",
+            description: "View all commands in one list",
             value: ALL_COMMANDS_ID,
         },
         ...categoryDirs.map((category) => {
@@ -65,7 +65,7 @@ export async function createInitialHelpMenu(client) {
             const icon = CATEGORY_ICONS[categoryName] || "🔍";
             return {
                 label: `${icon} ${categoryName}`,
-                description: `Bekijk de commando's van ${categoryName}`,
+                description: `View the ${categoryName} commands`,
                 value: category,
             };
         }),
@@ -73,25 +73,25 @@ export async function createInitialHelpMenu(client) {
 
     const botName = client?.user?.username || "Bot";
     const embed = createEmbed({
-        title: `📖 ${botName} hulp`,
-        description: 'Stel je server in, kies wat je aanzet en bekijk hieronder de commando\'s.',
+        title: `📖 ${botName} Help`,
+        description: 'Configure your server, choose which features to enable, and browse the commands below.',
         color: 'primary',
         thumbnail: client.user?.displayAvatarURL?.({ size: 1024 }),
         fields: [
             {
-                name: '🚀 Aan de slag',
+                name: '🚀 Getting started',
                 value: [
-                    '**1. Installeren**: voer `/configwizard` uit voor voorvoegsel, modrol en logs.',
-                    '**2. Systemen aanzetten**: gebruik `/commands dashboard` om categorieën aan of uit te zetten.',                    '**3. Commando\'s bekijken**: gebruik het menu hieronder.',
+                    '**1. Setup**: run `/configwizard` to configure the prefix, moderator role, and logs.',
+                    '**2. Enable features**: use `/commands dashboard` to enable or disable categories.',                    '**3. Browse commands**: use the menu below.',
                 ].join('\n'),
                 inline: false,
             },
             {
-                name: 'ℹ️ Zo werkt het',
+                name: 'ℹ️ How it works',
                 value: [
-                    '• Met dashboards beheer je elke functie overzichtelijk',
-                    '• Instellingen worden per server opgeslagen',
-                    '• Slashcommando\'s en voorvoegsels werken allebei',
+                    '• Use dashboards to manage each feature in one place',
+                    '• Settings are saved separately for each server',
+                    '• Both slash commands and prefixes are supported',
                 ].join('\n'),
                 inline: false,
             },
@@ -99,13 +99,13 @@ export async function createInitialHelpMenu(client) {
     });
 
     embed.setFooter({ 
-        text: "Gemaakt met ❤️" 
+        text: "Made with ❤️" 
     });
     embed.setTimestamp();
 
     const selectRow = createSelectMenu(
         CATEGORY_SELECT_ID,
-        "Kies om de commando's te zien",
+        "Select a category to view its commands",
         options,
     );
 
@@ -119,7 +119,7 @@ export default {
     slashOnly: true,
     data: new SlashCommandBuilder()
         .setName("help")
-        .setDescription("Toon het helpmenu met alle commando's"),
+        .setDescription("Show the help menu with all commands"),
 
     async execute(interaction, guildConfig, client) {
         
@@ -140,8 +140,8 @@ export default {
                 }
 
                 const closedEmbed = createEmbed({
-                    title: "Helpmenu gesloten",
-                    description: "Het helpmenu is gesloten, gebruik /help opnieuw.",
+                    title: "Help menu closed",
+                    description: "The help menu has closed. Run /help to open it again.",
                     color: "secondary",
                 });
 
