@@ -13,7 +13,21 @@ export const DEFAULT_TICKET_TYPES = [
     { emoji: '💬', name: 'Other', description: 'Anything else' },
 ];
 
-export const getTicketTypes = (config) => (config.ticketTypes?.length ? config.ticketTypes : DEFAULT_TICKET_TYPES);
+const LEGACY_TICKET_TRANSLATIONS = {
+    'vraag': { name: 'Question', description: 'Anything you would like to know about the server' },
+    'probleem': { name: 'Technical issue', description: "Something isn't working as expected" },
+    'speler melden': { name: 'Report a player', description: 'Someone is breaking the rules' },
+    'report a user': { name: 'Report a player', description: 'Someone is breaking the rules' },
+    'overig': { name: 'Other', description: 'Anything else' },
+};
+
+export const getTicketTypes = (config) => {
+    const types = config.ticketTypes?.length ? config.ticketTypes : DEFAULT_TICKET_TYPES;
+    return types.map((type) => {
+        const translated = LEGACY_TICKET_TRANSLATIONS[String(type.name || '').trim().toLowerCase()];
+        return translated ? { ...type, ...translated } : type;
+    });
+};
 
 const EMOJI = /^(<a?:\w+:\d+>|\p{Extended_Pictographic}[\u{FE0F}\u{200D}\p{Extended_Pictographic}\p{Emoji_Modifier}]*)$/u;
 
@@ -39,9 +53,9 @@ export const formatTicketTypes = (types) => types.map((type) => `${type.emoji} |
 export function buildTicketPanel(config) {
     const types = getTicketTypes(config);
     const embed = createEmbed({
-        title: config.ticketPanelTitle || '🎫 Need help?',
+        title: (!config.ticketPanelTitle || config.ticketPanelTitle.trim().toLowerCase() === 'hulp nodig?') ? '🎫 Need help?' : config.ticketPanelTitle,
         description: [
-            config.ticketPanelMessage || 'Choose what you need help with below.',
+            (!config.ticketPanelMessage || config.ticketPanelMessage.trim().toLowerCase() === 'maak hier je ticket aan') ? 'Create your ticket here.' : config.ticketPanelMessage,
             '',
             ...types.map((type) => `${type.emoji} **${type.name}**${type.description ? `\n-# ${type.description}` : ''}`),
         ].join('\n'),
