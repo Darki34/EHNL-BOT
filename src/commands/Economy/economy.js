@@ -7,13 +7,13 @@ export default {
     slashOnly: true,
     data: new SlashCommandBuilder()
         .setName('economy')
-        .setDescription('Commando\'s voor economiebeheer')
+        .setDescription('Economy management commands')
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
         .setDMPermission(false)
         .addSubcommand(subcommand =>
             subcommand
                 .setName('dashboard')
-                .setDescription('Open het economiedashboard')
+                .setDescription('Open the economy dashboard')
         ),
     category: 'Economy',
 
