@@ -112,6 +112,7 @@ export async function buildHome(client, guild, channel, viewer) {
                         new ButtonBuilder().setCustomId('panel_btn:tickets:open').setLabel('Ticket Manager').setEmoji('🎫').setStyle(ButtonStyle.Primary),
                         new ButtonBuilder().setCustomId('panel_btn:apps:open').setLabel('Applications').setEmoji('📋').setStyle(ButtonStyle.Primary),
                         button('status', 'Bot status', ButtonStyle.Success),
+                        button('serverinfo', 'Server info', ButtonStyle.Secondary),
                     ]
                     : []),
             ),
