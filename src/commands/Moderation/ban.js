@@ -59,7 +59,7 @@ export default {
             embeds: [
                 successEmbed(
                     `🚫 **Geband** ${user.tag}`,
-                    `**Reden:** ${reason}\n**Zaak-ID:** #${result.caseId}`,
+                    `**Reason:** ${reason}\n**Zaak-ID:** #${result.caseId}`,
                 ),
             ],
         });
