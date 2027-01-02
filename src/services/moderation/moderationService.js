@@ -148,8 +148,8 @@ export class ModerationService {
         );
       }
 
-      if (!moderator.permissions?.has(PermissionFlagsBits.BanMembers) && guild.ownerId !== moderator.id) {
-        throw new TitanBotError('Missing Ban Members permission', ErrorTypes.PERMISSION, 'You need the **Ban Members** permission to ban users.');
+      if (guild.ownerId !== moderator.id) {
+        throw new TitanBotError('Only the server owner can ban users', ErrorTypes.PERMISSION, 'Only the server owner can ban users.');
       }
 
       let targetMember = null;
