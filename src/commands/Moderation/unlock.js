@@ -10,7 +10,7 @@ export default {
     data: new SlashCommandBuilder()
         .setName("unlock")
         .setDescription(
-            "Ontgrendelt dit kanaal (@everyone kan weer typen).",
+            "Unlocks this channel (@everyone can send messages again).",
         )
 .setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels),
     category: "moderation",
@@ -37,7 +37,7 @@ export default {
                 currentPermissions.has(PermissionFlagsBits.SendMessages) ===
                     null
             ) {
-                return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: `${channel} is niet vergrendeld (iedereen kan al typen).` });
+                return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: `${channel} is not locked (everyone can already send messages).` });
             }
 
             await channel.permissionOverwrites.edit(
@@ -45,7 +45,7 @@ export default {
                 { SendMessages: true },
                 {
                     type: 0,
-                    reason: `Kanaal ontgrendeld door ${interaction.user.tag}`,
+                    reason: `Channel unlocked by ${interaction.user.tag}`,
 },
             );
 
@@ -53,12 +53,12 @@ export default {
                 client,
                 guild: interaction.guild,
                 event: {
-                    action: "Kanaal ontgrendeld",
+                    action: "Channel unlocked",
                     target: channel.toString(),
                     executor: `${interaction.user.tag} (${interaction.user.id})`,
                     metadata: {
                         channelId: channel.id,
-                        category: channel.parent?.name || 'Geen'
+                        category: channel.parent?.name || 'None'
                     }
                 }
             });
@@ -66,8 +66,8 @@ export default {
             await InteractionHelper.safeEditReply(interaction, {
                 embeds: [
                     successEmbed(
-                        `🔓 **Kanaal ontgrendeld**`,
-                        `${channel} is ontgrendeld. Je kunt weer typen.`,
+                        `🔓 **Channel unlocked**`,
+                        `${channel} is ontgrendeld. You can send messages again.`,
                     ),
                 ],
             });
