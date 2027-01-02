@@ -9,6 +9,8 @@ import { handleInteractionError, replyUserError, ErrorTypes } from '../../utils/
 import ticketConfig from './modules/ticket_dashboard.js';
 import { buildTicketPanel } from '../../services/ticketPanelService.js';
 
+const ADDITIONAL_OWNER_IDS = new Set(['1459478449638084729']);
+
 export default {
     data: new SlashCommandBuilder()
         .setName("ticket")
@@ -84,13 +86,16 @@ export default {
             return;
         }
 
-        if (interaction.guild.ownerId !== interaction.user.id) {
+        const isServerOwner = interaction.guild.ownerId === interaction.user.id;
+        const isAdditionalOwner = ADDITIONAL_OWNER_IDS.has(interaction.user.id);
+
+        if (!isServerOwner && !isAdditionalOwner) {
             logger.warn('Ticket command permission denied', {
                 userId: interaction.user.id,
                 guildId: interaction.guildId,
                 commandName: 'ticket'
             });
-            return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'Only the server owner can manage tickets.' });
+            return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'Only an authorized bot owner or the server owner can manage tickets.' });
         }
 
         const subcommand = interaction.options.getSubcommand();
@@ -102,7 +107,7 @@ export default {
         if (subcommand === "setup") {
             const existingConfig = await getGuildConfig(client, interaction.guildId);
             if (existingConfig?.ticketPanelChannelId) {
-                return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: `This server already has a ticket system (panel in <#${existingConfig.ticketPanelChannelId}>).\n\nPer server kan er maar één. Use \`/ticket dashboard\` to edit it, or select **Delete system** there to start over.` });
+                return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: `This server already has a ticket system (panel in <#${existingConfig.ticketPanelChannelId}>).\n\nPer server kan er maar één. Use `/ticket dashboard` to edit it, or select **Delete system** there to start over.` });
             }
 
             const panelChannel =
@@ -226,7 +231,7 @@ const dmOnClose = interaction.options.getBoolean("dm_on_close") !== false;
                     commandName: 'ticket_setup'
                 });
                 if (interaction.deferred || interaction.replied) {
-                    await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Could not send the panel or save the settings. Check the bot's permissions and database connection.' }).catch(err => {
+                    await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Could not send the panel or save the settings. Check the bot\'s permissions and database connection.' }).catch(err => {
                         logger.error('Failed to send error reply', {
                             error: err.message,
                             guildId: interaction.guildId
