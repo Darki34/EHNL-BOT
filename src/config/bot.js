@@ -333,8 +333,8 @@ export const botConfig = {
       // Human-readable descriptions for each criteria mode.
       criteria: {
         account_age: "Account must be older than the specified number of days",
-        server_size: "Alle gebruikers als de server minder dan 1000 leden heeft",
-        none: "Alle gebruikers direct"
+        server_size: "All users if the server has fewer than 1,000 members",
+        none: "All users immediately"
       }
     },
 
@@ -372,11 +372,11 @@ export const botConfig = {
     // Welcome template posted when a user joins.
     // Placeholders: {user}, {server}, {memberCount}
     defaultWelcomeMessage:
-      "Welkom {user} bij {server}! We zijn nu met {memberCount} leden!",
+      "Welcome {user} to {server}! We now have {memberCount} members!",
     // Goodbye template posted when a user leaves.
     // Placeholders: {user}, {memberCount}
     defaultGoodbyeMessage:
-      "{user} heeft de server verlaten. We zijn nu met {memberCount} leden.",
+      "{user} has left the server. We now have {memberCount} members.",
     // Channel ID for welcome messages.
     defaultWelcomeChannel: null,
     // Channel ID for goodbye messages.
@@ -390,7 +390,7 @@ export const botConfig = {
     defaults: {
       // Default naming/description templates for counter entries.
       name: "{name} Counter",
-      description: "Server-teller {name}",
+      description: "Server counter: {name}",
       // Channel type used for counters (typically "voice").
       type: "voice",
       // Channel name format. `{count}` is replaced automatically.
@@ -404,26 +404,26 @@ export const botConfig = {
     },
     messages: {
       // Default response messages for counter actions.
-      created: "✅ Teller **{name}** gemaakt",
-      deleted: "🗑️ Teller **{name}** verwijderd",
-      updated: "🔄 Teller **{name}** bijgewerkt",
+      created: "✅ Counter **{name}** created",
+      deleted: "🗑️ Counter **{name}** deleted",
+      updated: "🔄 Counter **{name}** updated",
     },
     types: {
       // Built-in counter types and how each count is calculated.
       members: {
-        name: "👥 Leden",
-        description: "Totaal aantal leden in de server",
+        name: "👥 Members",
+        description: "Total number of members in the server",
         getCount: (guild) => guild.memberCount.toString(),
       },
       bots: {
         name: "🤖 Bots",
-        description: "Totaal aantal botaccounts in de server",
+        description: "Total number of bot accounts in the server",
         getCount: (guild) =>
           guild.members.cache.filter((m) => m.user.bot).size.toString(),
       },
       members_only: {
-        name: "👤 Mensen",
-        description: "Totaal aantal menselijke leden (geen bots)",
+        name: "👤 Humans",
+        description: "Total number of human members (excluding bots)",
         getCount: (guild) =>
           guild.members.cache.filter((m) => !m.user.bot).size.toString(),
       },
@@ -434,13 +434,13 @@ export const botConfig = {
   // GENERIC BOT MESSAGES
   // =========================
   messages: {
-    noPermission: "Je hebt geen toestemming om dit commando te gebruiken.",
-    cooldownActive: "Wacht {time} voordat je dit commando opnieuw gebruikt.",
-    errorOccurred: "Er ging iets mis bij het uitvoeren van dit commando.",
+    noPermission: "You do not have permission to use this command.",
+    cooldownActive: "Please wait {time} before using this command again.",
+    errorOccurred: "Something went wrong while executing this command.",
     missingPermissions:
-      "Ik mis de benodigde rechten om dit te doen.",
-    commandDisabled: "Dit commando is uitgeschakeld.",
-    maintenanceMode: "De bot is momenteel in onderhoud.",
+      "I am missing the required permissions to do that.",
+    commandDisabled: "This command is disabled.",
+    maintenanceMode: "The bot is currently under maintenance.",
   },
 
   // =========================
