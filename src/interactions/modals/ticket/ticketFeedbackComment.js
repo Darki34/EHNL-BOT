@@ -21,8 +21,8 @@ export default {
         if (!guildId || !channelId) {
             await InteractionHelper.safeReply(interaction, {
                 embeds: [buildEmbed(
-                    '⚠️ Ongeldige feedback',
-                    'Dit feedbackformulier lijkt niet te kloppen.',
+                    '⚠️ Invalid feedback',
+                    'This feedback form appears to be invalid.',
                     getColor('error'),
                 )],
                 flags: MessageFlags.Ephemeral,
@@ -34,8 +34,8 @@ export default {
         if (!comment) {
             await InteractionHelper.safeReply(interaction, {
                 embeds: [buildEmbed(
-                    '⚠️ Lege feedback',
-                    'Vul een opmerking in voor je de feedback verstuurt.',
+                    '⚠️ Empty feedback',
+                    'Please enter a comment before submitting your feedback.',
                     getColor('warning'),
                 )],
                 flags: MessageFlags.Ephemeral,
@@ -58,8 +58,8 @@ export default {
         if (!ticketData) {
             await InteractionHelper.safeEditReply(interaction, {
                 embeds: [buildEmbed(
-                    '⚠️ Ticket niet gevonden',
-                    'Kon het ticket bij deze feedback niet vinden.',
+                    '⚠️ Ticket not found',
+                    'Could not find the ticket associated with this feedback.',
                     getColor('error'),
                 )],
             });
@@ -69,8 +69,8 @@ export default {
         if (interaction.user.id !== ticketData.userId) {
             await InteractionHelper.safeEditReply(interaction, {
                 embeds: [buildEmbed(
-                    '❌ Niet toegestaan',
-                    'Alleen de maker van het ticket kan feedback geven.',
+                    '❌ Not allowed',
+                    'Only the ticket creator can submit feedback.',
                     getColor('error'),
                 )],
             });
@@ -105,8 +105,8 @@ export default {
 
         await InteractionHelper.safeEditReply(interaction, {
             embeds: [buildEmbed(
-                '✅ Feedback verstuurd',
-                'Je feedback is opgeslagen. Bedankt dat je ons helpt verbeteren!',
+                '✅ Feedback submitted',
+                'Your feedback has been saved. Thank you for helping us improve!',
                 getColor('success'),
             )],
         });
