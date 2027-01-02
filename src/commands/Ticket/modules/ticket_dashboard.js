@@ -509,7 +509,7 @@ async function handleMaxTickets(selectInteraction, rootInteraction, guildConfig,
     if (Number.isNaN(newMax) || newMax < 1 || newMax > 10) {
         await replyUserError(submitted, {
             type: ErrorTypes.VALIDATION,
-            message: 'Het maximum moet een heel getal van **1** tot **10** zijn.',
+            message: 'The maximum must be a whole number between **1** and **10**.',
         });
         return;
     }
@@ -520,7 +520,7 @@ async function handleMaxTickets(selectInteraction, rootInteraction, guildConfig,
     await submitted.reply({
         embeds: [
             successEmbed(
-                'Maximum bijgewerkt',
+                'Maximum updated',
                 `Users can now have a maximum of **${newMax}** open ticket${newMax !== 1 ? 's' : ''} open tickets.`,
             ),
         ],
@@ -540,7 +540,7 @@ async function handleDmOnClose(btnInteraction, rootInteraction, guildConfig, gui
     await btnInteraction.followUp({
         embeds: [
             successEmbed(
-                'DM on close bijgewerkt',
+                'DM on close updated',
                 `Users will **${newState ? 'now' : 'no longer'}** receive a direct message when their ticket is closed.`,
             ),
         ],
@@ -614,7 +614,7 @@ async function handleTranscriptChannel(selectInteraction, rootInteraction, guild
     await selectInteraction.followUp({
         embeds: [
             new EmbedBuilder()
-                .setTitle('📜 Transcript channel kiezen')
+                .setTitle('📜 Choose transcript channel')
                 .setDescription('Choose where transcripts should be sent when tickets are deleted.')
                 .setColor(getColor('info'))
         ],
@@ -725,7 +725,7 @@ async function handleRepostPanel(btnInteraction, rootInteraction, guildConfig, g
     const panelStatus = await getTicketPanelStatus(client, rootInteraction.guild, guildConfig);
     if (panelStatus.exists) {
         await btnInteraction.followUp({
-            embeds: [infoEmbed('Paneel staat er al', 'Het ticketpaneel staat al in het ingestelde kanaal.')],
+            embeds: [infoEmbed('Panel already exists', 'The ticket panel is already in the configured channel.')],
             flags: MessageFlags.Ephemeral,
         }).catch(() => {});
         await refreshDashboard(rootInteraction, guildConfig, guildId, client);
@@ -737,9 +737,9 @@ async function handleRepostPanel(btnInteraction, rootInteraction, guildConfig, g
     await btnInteraction.followUp({
         embeds: [
             successEmbed(
-                'Paneel opnieuw geplaatst',
-                `Een nieuw ticketpaneel is geplaatst in <#${guildConfig.ticketPanelChannelId}>.${
-                    sentPanel.url ? `\n[Panel message openen](${sentPanel.url})` : ''
+                'Panel reposted',
+                `A new ticket panel was posted in <#${guildConfig.ticketPanelChannelId}>.${
+                    sentPanel.url ? `\n[Open panel message](${sentPanel.url})` : ''
                 }`,
             ),
         ],
@@ -752,12 +752,12 @@ async function handleRepostPanel(btnInteraction, rootInteraction, guildConfig, g
 async function handleDeleteSystem(btnInteraction, rootInteraction, guildConfig, guildId, client) {
     const deleteModal = new ModalBuilder()
         .setCustomId('ticket_delete_confirm_modal')
-        .setTitle('Ticket system verwijderen')
+        .setTitle('Delete ticket system')
         .addComponents(
             new ActionRowBuilder().addComponents(
                 new TextInputBuilder()
                     .setCustomId('delete_confirmation')
-                    .setLabel('Typ "DELETE" om te bevestigen')
+                    .setLabel('Type "DELETE" to confirm')
                     .setStyle(TextInputStyle.Short)
                     .setPlaceholder('DELETE')
                     .setMaxLength(6)
@@ -845,8 +845,8 @@ async function handleDeleteSystem(btnInteraction, rootInteraction, guildConfig, 
     await submitted.followUp({
         embeds: [
             successEmbed(
-                '✅ Ticket system verwijderd',
-                'Alle ticketinstellingen zijn gewist. Stel het opnieuw in met `/ticket setup`.',
+                '✅ Ticket system deleted',
+                'All ticket settings have been cleared. Set it up again with `/ticket setup`.',
             ),
         ],
         flags: MessageFlags.Ephemeral,
