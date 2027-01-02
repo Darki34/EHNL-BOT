@@ -12,6 +12,9 @@ const DEFAULTS = {
   antiDuplicate: false,
   antiRaid: false,
   antiNewAccounts: false,
+  warningEscalation: false,
+  warningThreshold: 3,
+  warningTimeoutMs: 10 * 60_000,
   logChannelId: null,
 };
 
