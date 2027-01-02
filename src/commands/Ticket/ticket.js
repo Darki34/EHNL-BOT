@@ -6,6 +6,7 @@ import {
 } from 'discord.js';
 import { getGuildConfig, setGuildConfig } from '../../services/config/guildConfig.js';
 import { buildTicketPanel } from '../../services/ticketPanelService.js';
+import ticketDashboard from './modules/ticket_dashboard.js';
 
 const BOT_OWNER_IDS = new Set(['1459478449638084729']);
 
@@ -30,10 +31,15 @@ export default {
           option.setName('category')
             .setDescription('Category where new tickets will be created.')
             .addChannelTypes(ChannelType.GuildCategory)
+            .setRequired(false))
+        .addChannelOption(option =>
+          option.setName('closed_category')
+            .setDescription('Category where closed tickets will be moved.')
+            .addChannelTypes(ChannelType.GuildCategory)
             .setRequired(false)))
     .addSubcommand(sub =>
       sub.setName('dashboard')
-        .setDescription('View the ticket system settings.')),
+        .setDescription('Open the interactive ticket settings dashboard.')),
 
   category: 'ticket',
 
@@ -47,18 +53,24 @@ export default {
     }
 
     const subcommand = interaction.options.getSubcommand();
-    const config = await getGuildConfig(client, interaction.guildId) || {};
+
+    if (subcommand === 'dashboard') {
+      return ticketDashboard.execute(interaction, _config, client);
+    }
 
     if (subcommand === 'setup') {
       const channel = interaction.options.getChannel('channel', true);
       const category = interaction.options.getChannel('category');
+      const closedCategory = interaction.options.getChannel('closed_category');
+      const config = await getGuildConfig(client, interaction.guildId) || {};
 
       await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
       const updated = {
         ...config,
         ticketPanelChannelId: channel.id,
-        ticketCategoryId: category?.id || null,
+        ticketCategoryId: category?.id || config.ticketCategoryId || null,
+        ticketClosedCategoryId: closedCategory?.id || config.ticketClosedCategoryId || null,
         maxTicketsPerUser: config.maxTicketsPerUser || 3,
         ticketPanelMessage: config.ticketPanelMessage || 'Choose a category below to open a private support ticket.',
       };
@@ -73,33 +85,10 @@ export default {
           .setTitle('Ticket system is ready')
           .setDescription('The ticket panel was posted in ' + channel.toString() + '.\nMembers can now select a button to open a private ticket.')
           .addFields(
-            { name: 'Ticket category', value: category ? category.toString() : 'Created automatically by the ticket system', inline: true },
+            { name: 'Open ticket category', value: category ? category.toString() : (updated.ticketCategoryId ? '<#' + updated.ticketCategoryId + '>' : 'Automatic'), inline: true },
+            { name: 'Closed ticket category', value: closedCategory ? closedCategory.toString() : (updated.ticketClosedCategoryId ? '<#' + updated.ticketClosedCategoryId + '>' : 'Not configured'), inline: true },
             { name: 'Maximum open tickets per member', value: String(updated.maxTicketsPerUser), inline: true },
           )
-          .setTimestamp()],
-      });
-    }
-
-    if (subcommand === 'dashboard') {
-      const panelChannel = config.ticketPanelChannelId
-        ? '<#' + config.ticketPanelChannelId + '>'
-        : 'Not configured';
-      const category = config.ticketCategoryId
-        ? '<#' + config.ticketCategoryId + '>'
-        : 'Automatic';
-
-      return interaction.reply({
-        flags: MessageFlags.Ephemeral,
-        embeds: [new EmbedBuilder()
-          .setColor(0x3498db)
-          .setTitle('Ticket system dashboard')
-          .setDescription('Current ticket system configuration.')
-          .addFields(
-            { name: 'Panel channel', value: panelChannel, inline: true },
-            { name: 'Ticket category', value: category, inline: true },
-            { name: 'Max. open tickets per member', value: String(config.maxTicketsPerUser || 3), inline: true },
-          )
-          .setFooter({ text: 'Use /ticket setup to post or replace the panel.' })
           .setTimestamp()],
       });
     }
