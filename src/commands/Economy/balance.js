@@ -8,7 +8,7 @@ import { InteractionHelper } from '../../utils/interactionHelper.js';
 export default {
     data: new SlashCommandBuilder()
         .setName('balance')
-        .setDescription("Bekijk je eigen saldo of dat van een ander")
+        .setDescription("View your own or another user's balance")
         .addUserOption(option =>
             option
                 .setName('user')
@@ -56,7 +56,7 @@ export default {
 
             const embed = createEmbed({
                 title: `${targetUser.username}'s Balance`,
-                description: `Dit is het huidige saldo van ${targetUser.username}.`,
+                description: `Here is the current balance of ${targetUser.username}.`,
             })
                 .addFields(
                     {
