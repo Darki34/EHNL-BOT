@@ -39,7 +39,7 @@ export default {
         }
 
         if (!permissionContext.canManageTicket) {
-            return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'Only the server owner can change ticket priority.' });
+            return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'Only the server owner or configured support team can change ticket priority.' });
         }
 
         const priorityLevel = interaction.options.getString("level");
