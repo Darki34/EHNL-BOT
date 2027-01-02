@@ -9,11 +9,11 @@ import { InteractionHelper } from '../../utils/interactionHelper.js';
 export default {
   data: new SlashCommandBuilder()
     .setName('levelset')
-    .setDescription("Zet het level van een gebruiker op een waarde")
+    .setDescription("Set a user's level to a specific value")
     .addUserOption((option) =>
       option
         .setName('user')
-        .setDescription('De gebruiker van wie je het level instelt')
+        .setDescription('The user whose level you want to set')
         .setRequired(true)
     )
     .addIntegerOption((option) =>
@@ -33,7 +33,7 @@ export default {
     const hasPermission = await checkUserPermissions(
       interaction,
       PermissionFlagsBits.ManageGuild,
-      'Je hebt Server beheren nodig om dit commando te gebruiken.'
+      'You need Manage Server permission to use this command.'
     );
     if (!hasPermission) return;
 
@@ -43,7 +43,7 @@ export default {
         embeds: [
           new EmbedBuilder()
             .setColor('#f1c40f')
-            .setDescription('Het levelsysteem staat uit in deze server.')
+            .setDescription('The leveling system is disabled in this server.')
         ],
         flags: MessageFlags.Ephemeral
       });
@@ -58,7 +58,7 @@ export default {
       throw new TitanBotError(
         `User ${targetUser.id} not found in this guild`,
         ErrorTypes.USER_INPUT,
-        'Deze gebruiker zit niet in deze server.'
+        'This user is not in this server.'
       );
     }
 
@@ -67,8 +67,8 @@ export default {
     await InteractionHelper.safeEditReply(interaction, {
       embeds: [
         createEmbed({
-          title: 'Level ingesteld',
-          description: `Level van ${targetUser.tag} ingesteld op **${newLevel}**.\n**Totale XP:** ${userData.totalXp}`,
+          title: 'Level set',
+          description: `Set ${targetUser.tag}'s level to **${newLevel}**.\n**Total XP:** ${userData.totalXp}`,
           color: 'success'
         })
       ]
