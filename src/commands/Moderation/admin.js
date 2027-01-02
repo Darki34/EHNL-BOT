@@ -12,7 +12,7 @@ export default {
 
   async execute(interaction, config, client) {
     if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild) && !(await hasAdminRole(client, interaction.member))) {
-      return InteractionHelper.safeReply(interaction, { content: 'Je hebt **Server beheren** of de adminrol nodig voor dit commando.', flags: MessageFlags.Ephemeral });
+      return InteractionHelper.safeReply(interaction, { content: 'You need **Manage Server** permission or the admin role to use this command.', flags: MessageFlags.Ephemeral });
     }
     await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });
     return InteractionHelper.safeEditReply(interaction, await buildHome(client, interaction.guild, interaction.channel, interaction.member));
