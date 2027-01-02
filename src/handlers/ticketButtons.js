@@ -27,7 +27,7 @@ async function ensureGuildContext(interaction) {
   }
 
   if (!interaction.replied && !interaction.deferred) {
-    await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Deze actie werkt alleen in een server.' });
+    await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'This action can only be used in a server.' });
   }
 
   return false;
@@ -46,35 +46,35 @@ async function assertTicketPermission(interaction, client, actionLabel, options 
   } catch (error) {
     if (error.message === 'Timeout') {
       throw createError(
-        'Time-out bij ticketrechten',
+        'Ticket permission check timed out',
         ErrorTypes.RATE_LIMIT,
-        'De rechtencontrole duurde te lang. Probeer het opnieuw.'
+        'The permission check took too long. Please try again.'
       );
     }
     throw createError(
-      'Controle van ticketrechten mislukt',
+      'Ticket permission check failed',
       ErrorTypes.UNKNOWN,
-      `Rechten controleren mislukt: ${error.message}`
+      `Permission check failed: ${error.message}`
     );
   }
 
   if (!context.ticketData) {
     throw createError(
-      'Geen ticketkanaal',
+      'Not a ticket channel',
       ErrorTypes.VALIDATION,
-      'Deze actie werkt alleen in een geldig ticketkanaal.'
+      'This action can only be used in a valid ticket channel.'
     );
   }
 
   const allowed = allowTicketCreator ? context.canCloseTicket : context.canManageTicket;
   if (!allowed) {
     const permissionMessage = allowTicketCreator
-      ? 'Alleen de **eigenaar van de server** of de **maker van het ticket** mag dit.'
-      : 'Alleen de **eigenaar van de server** mag dit.';
+      ? 'Only the **server owner** or the **ticket creator** can do this.'
+      : 'Only the **server owner** can do this.';
     throw createError(
       'Geen toegang tot ticket',
       ErrorTypes.PERMISSION,
-      `${permissionMessage}\n\nJe mag dit niet: ${actionLabel}.`
+      `${permissionMessage}\n\nYou are not allowed to: ${actionLabel}.`
     );
   }
 
@@ -87,17 +87,17 @@ async function ensureTicketPermission(interaction, client, actionLabel, options 
   const context = await getTicketPermissionContext({ client, interaction });
 
   if (!context.ticketData) {
-    await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Deze actie werkt alleen in een geldig ticketkanaal.' });
+    await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'This action can only be used in a valid ticket channel.' });
     return null;
   }
 
   const allowed = allowTicketCreator ? context.canCloseTicket : context.canManageTicket;
   if (!allowed) {
     const permissionMessage = allowTicketCreator
-      ? 'Alleen de **eigenaar van de server** of de **maker van het ticket** mag dit.'
-      : 'Alleen de **eigenaar van de server** mag dit.';
+      ? 'Only the **server owner** or the **ticket creator** can do this.'
+      : 'Only the **server owner** can do this.';
 
-    await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: `${permissionMessage}\n\nJe mag dit niet: ${actionLabel}.` });
+    await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: `${permissionMessage}\n\nYou are not allowed to: ${actionLabel}.` });
     return null;
   }
 
@@ -113,7 +113,7 @@ const createTicketHandler = {
       const rateLimitKey = `${interaction.user.id}:create_ticket`;
       const allowed = await checkRateLimit(rateLimitKey, 3, 60000);
       if (!allowed) {
-        await replyUserError(interaction, { type: ErrorTypes.RATE_LIMIT, message: 'Je maakt te snel tickets. Wacht een minuut en probeer het opnieuw.' });
+        await replyUserError(interaction, { type: ErrorTypes.RATE_LIMIT, message: 'You are creating tickets too quickly. Wait one minute and try again.' });
         return;
       }
 
@@ -124,33 +124,33 @@ const createTicketHandler = {
       const currentTicketCount = await getUserTicketCount(interaction.guildId, interaction.user.id);
       
       if (currentTicketCount >= maxTicketsPerUser) {
-        return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: `Je hebt het maximale aantal open tickets bereikt (${maxTicketsPerUser}).\n\nSluit eerst je bestaande tickets voor je een nieuw maakt.` });
+        return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: `You have reached the maximum number of open tickets (${maxTicketsPerUser}).\n\nClose an existing ticket before creating a new one.` });
       }
       
       // Older panels and /support have one button without a category.
       const index = args?.[0];
       const type = index === undefined ? null : getTicketTypes(config)[Number(index)];
       if (index !== undefined && !type) {
-        return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Deze soort ticket bestaat niet meer.' });
+        return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'This ticket type no longer exists.' });
       }
 
       const modal = new ModalBuilder()
         .setCustomId(type ? `create_ticket_modal:${index}` : 'create_ticket_modal')
-        .setTitle(type ? `Ticket: ${type.name}`.slice(0, 45) : 'Ticket maken');
+        .setTitle(type ? `Ticket: ${type.name}`.slice(0, 45) : 'Create a ticket');
 
       modal.addComponents(
         new ActionRowBuilder().addComponents(new TextInputBuilder()
           .setCustomId('subject')
-          .setLabel('Onderwerp')
+          .setLabel('Subject')
           .setStyle(TextInputStyle.Short)
-          .setPlaceholder('In een paar woorden')
+          .setPlaceholder('In a few words')
           .setRequired(true)
           .setMaxLength(100)),
         new ActionRowBuilder().addComponents(new TextInputBuilder()
           .setCustomId('reason')
-          .setLabel('Vertel wat er aan de hand is')
+          .setLabel('Describe the issue')
           .setStyle(TextInputStyle.Paragraph)
-          .setPlaceholder('Hoe meer details, hoe sneller we kunnen helpen')
+          .setPlaceholder('The more details you provide, the faster we can help')
           .setRequired(true)
           .setMaxLength(1000)),
       );
@@ -159,7 +159,7 @@ const createTicketHandler = {
     } catch (error) {
       logger.error('Error creating ticket modal:', error);
       if (!interaction.replied && !interaction.deferred) {
-        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Kon het ticketformulier niet openen.' });
+        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Could not open the ticket form.' });
       }
     }
   }
@@ -190,8 +190,8 @@ const createTicketModalHandler = {
       );
       await interaction.editReply({
         embeds: [successEmbed(
-          'Ticket gemaakt',
-          `Je ticket staat klaar in ${channel}.`
+          'Ticket created',
+          `Your ticket is ready in ${channel}.`
         )]
       });
     } catch (error) {
@@ -236,13 +236,13 @@ const closeTicketHandler = {
 
       const modal = new ModalBuilder()
         .setCustomId('ticket_close_modal')
-        .setTitle('Ticket sluiten');
+        .setTitle('Close ticket');
 
       const reasonInput = new TextInputBuilder()
         .setCustomId('reason')
-        .setLabel('Reden voor sluiten (optioneel)')
+        .setLabel('Reason for closing (optional)')
         .setStyle(TextInputStyle.Paragraph)
-        .setPlaceholder('Voeg eventueel een reden toe voor het sluiten...')
+        .setPlaceholder('Optionally add a reason for closing...')
         .setRequired(false)
         .setMaxLength(1000);
 
@@ -254,7 +254,7 @@ const closeTicketHandler = {
       logger.error('Error closing ticket:', error);
 
       if (!interaction.replied && !interaction.deferred) {
-        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: error.userMessage || 'Kon het sluitformulier niet openen.' });
+        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: error.userMessage || 'Could not open the close form.' });
       }
     }
   }
@@ -272,16 +272,16 @@ const closeTicketModalHandler = {
       if (!deferSuccess) return;
 
       const providedReason = interaction.fields.getTextInputValue('reason')?.trim();
-      const reason = providedReason || 'Gesloten via de ticketknop zonder reden.';
+      const reason = providedReason || 'Closed via the ticket button without a reason.';
 
       await closeTicket(interaction.channel, interaction.user, reason);
-      await interaction.editReply({ embeds: [successEmbed('Ticket gesloten', 'Dit ticket is gesloten.')] });
+      await interaction.editReply({ embeds: [successEmbed('Ticket gesloten', 'This ticket has been closed.')] });
     } catch (error) {
       logger.error('Error submitting close ticket modal:', error);
       if (!interaction.replied && !interaction.deferred) {
-        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: error.userMessage || 'Er ging iets mis bij het sluiten van het ticket.' });
+        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: error.userMessage || 'Something went wrong while closing the ticket.' });
       } else if (interaction.deferred) {
-        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: error.userMessage || 'Er ging iets mis bij het sluiten van het ticket.' });
+        await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: error.userMessage || 'Something went wrong while closing the ticket.' });
       }
     }
   }
@@ -293,7 +293,7 @@ const claimTicketHandler = {
     try {
       if (!(await ensureGuildContext(interaction))) return;
 
-      await assertTicketPermission(interaction, client, 'tickets claimen', {}, 2000);
+      await assertTicketPermission(interaction, client, 'claim tickets', {}, 2000);
 
       const deferSuccess = await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });
       if (!deferSuccess) return;
