@@ -22,7 +22,7 @@ export default {
                         .setRequired(true))
                 .addStringOption(option =>
                     option.setName('message')
-                        .setDescription('Welkomstbericht. Variabelen: {user}, {username}, {server}, {memberCount}')
+                        .setDescription('Welcomestbericht. Variabelen: {user}, {username}, {server}, {memberCount}')
                         .setRequired(true))
                 .addStringOption(option =>
                     option.setName('image')
@@ -52,7 +52,7 @@ export default {
         const { options, guild, client } = interaction;
 
         if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) {
-            return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'Je hebt **Server beheren** nodig voor `/welcome`.' });
+            return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'You need **Server beheren** nodig voor `/welcome`.' });
         }
 
         const subcommand = options.getSubcommand();
@@ -66,7 +66,7 @@ export default {
             const existingConfig = await getWelcomeConfig(client, guild.id);
             if (existingConfig?.channelId) {
                 logger.info(`[Welcome] Setup blocked because config already exists in channel ${existingConfig.channelId} for guild ${guild.id}`);
-                return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: `Welkom is al ingesteld voor <#${existingConfig.channelId}>. Gebruik **/greet dashboard** om kanaal, bericht, ping of afbeelding aan te passen.` });
+                return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: `Welcome is al ingesteld voor <#${existingConfig.channelId}>. Use **/greet dashboard** om kanaal, bericht, ping of afbeelding aan te passen.` });
             }
             
             if (!message || message.trim().length === 0) {
@@ -101,12 +101,12 @@ export default {
 
                 const embed = new EmbedBuilder()
                     .setColor(getColor('success'))
-                    .setTitle('Welkomstsysteem ingesteld')
-                    .setDescription(`Welkomstberichten worden nu naar ${channel} gestuurd`)
+                    .setTitle('Welcomestsysteem ingesteld')
+                    .setDescription(`Welcomestberichten worden nu naar ${channel} gestuurd`)
                     .addFields(
                         { name: 'Voorbeeld van bericht', value: truncateForEmbedField(previewMessage) },
-                        { name: 'Gebruiker pingen', value: ping ? 'Ja' : 'Nee' },
-                        { name: 'Status', value: 'Aan' }
+                        { name: 'Useer pingen', value: ping ? 'Ja' : 'Nee' },
+                        { name: 'Status', value: 'On' }
                     )
                     .setFooter({ text: 'Tip: gebruik /greet dashboard om de welkomstinstellingen aan te passen' });
 
