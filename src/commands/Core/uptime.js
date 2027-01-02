@@ -33,7 +33,7 @@ export default {
       
       try {
         return await InteractionHelper.safeEditReply(interaction, {
-          embeds: [createEmbed({ title: 'Systeemfout', description: 'Kon de uptime niet berekenen.', color: 'error' })],
+          embeds: [createEmbed({ title: 'System error', description: 'Could not calculate uptime.', color: 'error' })],
           flags: MessageFlags.Ephemeral,
         });
       } catch (replyError) {
