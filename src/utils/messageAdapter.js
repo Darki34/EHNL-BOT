@@ -9,6 +9,7 @@ import { SLASH_ONLY_COMMANDS } from '../config/commands/prefixRestrictions.js';
 import { getCommandPrefix } from '../config/bot.js';
 import { ResponseCoordinator, buildPrefixUsage } from './responseCoordinator.js';
 import { enforceDefaultCommandPermissions } from './permissionGuard.js';
+import { resolveCommandAlias } from '../config/commands/commandAliases.js';
 
 export { buildPrefixUsage };
 
@@ -17,18 +18,19 @@ function getCommandJson(commandData) {
 }
 
 export function resolveSlashAccessKey(interaction) {
+  const commandName = resolveCommandAlias(interaction.commandName);
   const subcommandGroup = interaction.options.getSubcommandGroup(false);
   const subcommand = interaction.options.getSubcommand(false);
 
   if (subcommandGroup && subcommand) {
-    return `${interaction.commandName} ${subcommandGroup} ${subcommand}`;
+    return `${commandName} ${subcommandGroup} ${subcommand}`;
   }
 
   if (subcommand) {
-    return `${interaction.commandName} ${subcommand}`;
+    return `${commandName} ${subcommand}`;
   }
 
-  return interaction.commandName;
+  return commandName;
 }
 
 export function resolvePrefixAccessKey(commandData, args) {

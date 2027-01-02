@@ -130,7 +130,7 @@ export default {
       // Show commands from the matched category
       for (const command of matchedCategory.commands) {
         if (!isProtectedCommand(command.name)) {
-          allCommands.push(command.name);
+          allCommands.push(command);
         }
       }
     } else {
@@ -139,16 +139,19 @@ export default {
         for (const command of category.commands) {
           // Include both base commands and subcommands
           if (!isProtectedCommand(command.name)) {
-            allCommands.push(command.name);
+            allCommands.push(command);
           }
         }
       }
     }
 
     const choices = allCommands
-      .filter((name) => name.includes(query))
+      .filter((command) => `${command.name} ${command.displayName || command.name}`.toLowerCase().includes(query))
       .slice(0, 25)
-      .map((name) => ({ name: `/${name}`, value: name }));
+      .map((command) => ({
+        name: `/${command.displayName || command.name}`.slice(0, 100),
+        value: command.name,
+      }));
 
     return interaction.respond(choices);
   },

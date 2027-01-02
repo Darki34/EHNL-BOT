@@ -47,9 +47,9 @@ function getCategoryStatus(category) {
 
 function formatCommandLabel(command) {
   if (command.isSubcommand) {
-    return `\`${command.name.replace(/ /g, ' ')}\``;
+    return `\`${(command.displayName || command.name).replace(/ /g, ' ')}\``;
   }
-  return `\`${command.name}\``;
+  return `\`${command.displayName || command.name}\``;
 }
 
 function chunkLines(lines, maxLength = 980) {
@@ -214,8 +214,8 @@ export function buildCategoryComponents(guildId, category) {
   const commandOptions = toggleableCommands.slice(0, 25).map((command) => {
     const enabled = category.enabledCommands.includes(command.name);
     const label = command.isSubcommand
-      ? command.name.replace(' ', ' · ').slice(0, 100)
-      : command.name.slice(0, 100);
+      ? (command.displayName || command.name).replace(' ', ' · ').slice(0, 100)
+      : (command.displayName || command.name).slice(0, 100);
 
     return new StringSelectMenuOptionBuilder()
       .setLabel(label)

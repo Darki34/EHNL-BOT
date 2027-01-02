@@ -6,6 +6,7 @@ import { fileURLToPath } from 'url';
 import { Collection, ActionRowBuilder, MessageFlags } from 'discord.js';
 import { logger } from '../../utils/logger.js';
 import { handleInteractionError } from '../../utils/errorHandler.js';
+import { getDutchCommandLocalization } from '../../config/commands/dutchLocalizations.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -54,7 +55,9 @@ function buildHelpEntries(command, category) {
     }
 
     const baseName = commandData.name;
-    const baseDescription = commandData.description || "Geen beschrijving";
+    const localization = getDutchCommandLocalization(baseName);
+    const displayBaseName = localization?.name || baseName;
+    const baseDescription = localization?.description || commandData.description || "Geen beschrijving";
     const options = commandData.options || [];
 
     const entries = [];
@@ -65,7 +68,8 @@ function buildHelpEntries(command, category) {
         if (option.type === SUBCOMMAND_TYPE) {
             entries.push({
                 baseName,
-                displayName: `${baseName} ${option.name}`,
+                displayName: `${displayBaseName} ${option.name}`,
+                mentionName: `${baseName} ${option.name}`,
                 description: option.description || baseDescription,
                 category,
             });
@@ -79,7 +83,8 @@ function buildHelpEntries(command, category) {
 
                 entries.push({
                     baseName,
-                    displayName: `${baseName} ${option.name} ${nested.name}`,
+                    displayName: `${displayBaseName} ${option.name} ${nested.name}`,
+                    mentionName: `${baseName} ${option.name} ${nested.name}`,
                     description: nested.description || option.description || baseDescription,
                     category,
                 });
@@ -90,7 +95,8 @@ function buildHelpEntries(command, category) {
     if (entries.length === 0) {
         entries.push({
             baseName,
-            displayName: baseName,
+            displayName: displayBaseName,
+            mentionName: baseName,
             description: baseDescription,
             category,
         });
@@ -170,7 +176,7 @@ async function createCategoryCommandsMenu(category, client) {
     }
 
     const embed = createEmbed({
-        title: `${icon} ${categoryName} Commands`,
+        title: `${icon} ${categoryName} commando's`,
         description: categoryCommands.length > 0
             ? `Klik op een commando hieronder om het te gebruiken.`
             : `Geen commando's gevonden in de categorie **${categoryName}**.`
@@ -181,7 +187,7 @@ async function createCategoryCommandsMenu(category, client) {
             .map((cmd) => {
                 const registeredCmd = registeredCommands.get(cmd.baseName);
                 if (registeredCmd && registeredCmd.id) {
-                    return `</${cmd.displayName}:${registeredCmd.id}> · ${cmd.description}`;
+                    return `</${cmd.mentionName}:${registeredCmd.id}> · ${cmd.description}`;
                 }
                 return `\`/${cmd.displayName}\` · ${cmd.description}`;
             })

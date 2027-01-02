@@ -7,6 +7,7 @@ import {
   getCategoryIcon,
   PROTECTED_COMMANDS,
 } from '../config/commands/commandCategories.js';
+import { getDutchCommandLocalization } from '../config/commands/dutchLocalizations.js';
 
 function normalizeToggleRecord(raw) {
   if (!raw) {
@@ -47,10 +48,14 @@ export function buildCommandRegistry(client) {
       });
     }
 
+    const localization = getDutchCommandLocalization(command.data.name);
+    const displayName = localization?.name || command.data.name;
+
     // Add the main command
     categories.get(categoryKey).commands.push({
       name: command.data.name,
-      description: command.data.description || 'Geen beschrijving',
+      displayName,
+      description: localization?.description || command.data.description || 'Geen beschrijving',
       protected: PROTECTED_COMMANDS.has(command.data.name.toLowerCase()),
       isSubcommand: false,
     });
@@ -63,6 +68,7 @@ export function buildCommandRegistry(client) {
         const subcommandName = `${command.data.name} ${option.name}`;
         categories.get(categoryKey).commands.push({
           name: subcommandName,
+          displayName: `${displayName} ${option.name}`,
           description: option.description || 'Geen beschrijving',
           protected: false,
           isSubcommand: true,
@@ -76,6 +82,7 @@ export function buildCommandRegistry(client) {
             const subcommandName = `${command.data.name} ${option.name} ${sub.name}`;
             categories.get(categoryKey).commands.push({
               name: subcommandName,
+              displayName: `${displayName} ${option.name} ${sub.name}`,
               description: sub.description || 'Geen beschrijving',
               protected: false,
               isSubcommand: true,

@@ -2,6 +2,7 @@
  * Command Aliases Configuration
  * Maps shortened command names to their full command names
  */
+import { resolveDutchCommandName } from './dutchLocalizations.js';
 
 export const commandAliases = {
     'bal': 'balance',
@@ -138,7 +139,7 @@ export const subcommandAliases = {
  */
 export function resolveCommandAlias(commandName) {
     const normalized = commandName.toLowerCase();
-    return commandAliases[normalized] || commandName;
+    return commandAliases[normalized] || resolveDutchCommandName(normalized) || commandName;
 }
 
 /**

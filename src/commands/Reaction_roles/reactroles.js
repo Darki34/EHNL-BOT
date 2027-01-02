@@ -12,6 +12,7 @@ import {
 } from '../../utils/panelStatus.js';
 import { startDashboardSession } from '../../utils/dashboardSession.js';
 import { getReactionRoleKey } from '../../utils/database/keys.js';
+import { resolveCommandAlias } from '../../config/commands/commandAliases.js';
 
 const DASHBOARD_EPHEMERAL = MessageFlags.Ephemeral;
 const SELECT_OPTION_LABEL_LIMIT = 100;
@@ -98,7 +99,7 @@ export default {
     },
 
     async autocomplete(interaction) {
-        if (interaction.commandName !== 'reactroles') return;
+        if (resolveCommandAlias(interaction.commandName) !== 'reactroles') return;
         if (interaction.options.getSubcommand() !== 'dashboard') return;
 
         // Autocomplete must respond within 3s. Build choices from stored panel data and

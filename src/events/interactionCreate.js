@@ -19,6 +19,7 @@ import { resolveSlashAccessKey } from '../utils/messageAdapter.js';
 import { isCollectorManagedComponent } from '../utils/collectorComponents.js';
 import { ResponseCoordinator } from '../utils/responseCoordinator.js';
 import { enforceDefaultCommandPermissions } from '../utils/permissionGuard.js';
+import { resolveCommandAlias } from '../config/commands/commandAliases.js';
 
 const COMMAND_ERROR_SUBTYPES = {
   warn: 'warn_failed',
@@ -73,7 +74,8 @@ export default {
               commandName: interaction.commandName
             }, interactionTraceContext));
 
-            const command = client.commands.get(interaction.commandName);
+            const commandName = resolveCommandAlias(interaction.commandName);
+            const command = client.commands.get(commandName);
 
             if (!command) {
               throw createError(
@@ -104,31 +106,31 @@ export default {
 
             const defaultCooldownSec = Number(botConfig.commands?.defaultCooldown) || 0;
             if (defaultCooldownSec > 0 && !isBotOwner(interaction.user.id)) {
-              const cooldownKey = `${interaction.user.id}:${interaction.commandName}`;
+              const cooldownKey = `${interaction.user.id}:${commandName}`;
               const expiresAt = client.cooldowns.get(cooldownKey);
 
               if (expiresAt && Date.now() < expiresAt) {
                 const remainingSec = Math.ceil((expiresAt - Date.now()) / 1000);
                 throw createError(
-                  `Default command cooldown active for ${interaction.commandName}`,
+                  `Default command cooldown active for ${commandName}`,
                   ErrorTypes.RATE_LIMIT,
                   getBotMessage('cooldownActive', { time: `${remainingSec}s` }),
-                  withTraceContext({ commandName: interaction.commandName, remainingSec }, interactionTraceContext)
+                  withTraceContext({ commandName, remainingSec }, interactionTraceContext)
                 );
               }
 
               client.cooldowns.set(cooldownKey, Date.now() + defaultCooldownSec * 1000);
             }
 
-            const abuseProtection = await enforceAbuseProtection(interaction, command, interaction.commandName);
+            const abuseProtection = await enforceAbuseProtection(interaction, command, commandName);
             if (!abuseProtection.allowed) {
               const formattedCooldown = formatCooldownDuration(abuseProtection.remainingMs);
               throw createError(
-                `Risky command cooldown active for ${interaction.commandName}`,
+                `Risky command cooldown active for ${commandName}`,
                 ErrorTypes.RATE_LIMIT,
                 `Dit commando heeft een wachttijd. Wacht ${formattedCooldown} voor je het opnieuw probeert.`,
                 withTraceContext({
-                  commandName: interaction.commandName,
+                  commandName,
                   subtype: 'command_cooldown',
                   expected: true,
                   cooldownMs: abuseProtection.remainingMs,
@@ -165,11 +167,12 @@ export default {
             await handleInteractionError(interaction, error, withTraceContext({
               type: 'command',
               commandName: interaction.commandName,
-              subtype: COMMAND_ERROR_SUBTYPES[interaction.commandName] || error?.context?.subtype,
+              subtype: COMMAND_ERROR_SUBTYPES[resolveCommandAlias(interaction.commandName)] || error?.context?.subtype,
             }, interactionTraceContext));
           }
         } else if (interaction.isAutocomplete()) {
-          const autocompleteCommand = client.commands.get(interaction.commandName);
+          const commandName = resolveCommandAlias(interaction.commandName);
+          const autocompleteCommand = client.commands.get(commandName);
           if (autocompleteCommand?.autocomplete) {
             try {
               await autocompleteCommand.autocomplete(interaction, client);
@@ -186,7 +189,7 @@ export default {
 
           const focusedOption = interaction.options.getFocused(true);
           
-          if (interaction.commandName === 'apply' && focusedOption.name === 'application') {
+          if (commandName === 'apply' && focusedOption.name === 'application') {
             try {
               const { getApplicationRoles } = await import('../utils/database.js');
               const roles = await getApplicationRoles(client, interaction.guildId);
@@ -211,7 +214,7 @@ export default {
               });
               await interaction.respond([]);
             }
-          } else if (interaction.commandName === 'app-admin' && focusedOption.name === 'application') {
+          } else if (commandName === 'app-admin' && focusedOption.name === 'application') {
             try {
               const { getApplicationRoles } = await import('../utils/database.js');
               const roles = await getApplicationRoles(client, interaction.guildId);
@@ -235,7 +238,7 @@ export default {
               });
               await interaction.respond([]);
             }
-          } else if (interaction.commandName === 'reactroles' && focusedOption.name === 'panel') {
+          } else if (commandName === 'reactroles' && focusedOption.name === 'panel') {
             try {
               const { getAllReactionRoleMessages, deleteReactionRoleMessage } = await import('../services/reactionRoleService.js');
               const guildId = interaction.guildId;
