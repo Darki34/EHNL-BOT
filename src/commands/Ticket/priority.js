@@ -10,18 +10,18 @@ import { updateTicketPriority } from '../../services/ticket.js';
 export default {
     data: new SlashCommandBuilder()
         .setName("priority")
-        .setDescription("Stelt de prioriteit van dit ticket in.")
+        .setDescription("Set the priority of this ticket.")
         .addStringOption((option) =>
             option
                 .setName("level")
-                .setDescription("De prioriteit van het ticket.")
+                .setDescription("The ticket priority.")
                 .setRequired(true)
                 .addChoices(
-                    { name: "Dringend", value: "urgent" },
-                    { name: "Hoog", value: "high" },
-                    { name: "Gemiddeld", value: "medium" },
-                    { name: "Laag", value: "low" },
-                    { name: "Geen", value: "none" },
+                    { name: "Urgent", value: "urgent" },
+                    { name: "High", value: "high" },
+                    { name: "Medium", value: "medium" },
+                    { name: "Low", value: "low" },
+                    { name: "None", value: "none" },
                 ),
             )
         .setDMPermission(false),
@@ -35,11 +35,11 @@ export default {
 
         const permissionContext = await getTicketPermissionContext({ client, interaction });
         if (!permissionContext.ticketData) {
-            return await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'Dit commando werkt alleen in een ticketkanaal.' });
+            return await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'This command can only be used in a ticket channel.' });
         }
 
         if (!permissionContext.canManageTicket) {
-            return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'Alleen de eigenaar van de server kan de prioriteit wijzigen.' });
+            return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'Only the server owner can change ticket priority.' });
         }
 
         const priorityLevel = interaction.options.getString("level");
@@ -48,7 +48,7 @@ export default {
         await InteractionHelper.safeEditReply(interaction, {
             embeds: [
                 successEmbed(
-                    "Prioriteit bijgewerkt",
+                    "Priority updated",
                     `Prioriteit ingesteld op **${priorityLevel.toUpperCase()}**.`,
                 ),
             ],
