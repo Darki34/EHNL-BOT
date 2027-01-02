@@ -4,6 +4,7 @@ import {
     ButtonStyle,
     PermissionFlagsBits,
     RoleSelectMenuBuilder,
+    StringSelectMenuBuilder,
     UserSelectMenuBuilder,
 } from 'discord.js';
 import { createEmbed } from '../utils/embeds.js';
@@ -66,6 +67,14 @@ export async function buildHome(client, guild, channel, viewer) {
     const absences = Object.keys(await getAbsences(client, guild.id)).length;
     const pending = (await getApplications(client, guild.id, { status: 'pending' })).length;
     const locked = isLocked(channel);
+    const botDisabled = Boolean(config.botDisabled);
+    const ownerServerOptions = isBotOwner(viewer?.id)
+        ? [...client.guilds.cache.values()].sort((a, b) => a.name.localeCompare(b.name)).slice(0, 25).map((server) => ({
+            label: server.name.slice(0, 100),
+            description: `Bot is ${server.id === guild.id ? (botDisabled ? 'OFF' : 'ON') : 'managed separately'}`.slice(0, 100),
+            value: server.id,
+        }))
+        : [];
     const securityEntries = Object.entries(SECURITY_TOGGLES);
     const securityRows = [];
 
@@ -85,6 +94,7 @@ export async function buildHome(client, guild, channel, viewer) {
         description: `Manage **${guild.name}** using the buttons below, or select a member at the bottom.`,
         fields: [
             { name: 'Members', value: `${guild.memberCount}`, inline: true },
+            ...(isBotOwner(viewer?.id) ? [{ name: 'Bot in this server', value: botDisabled ? '🔴 Disabled' : '🟢 Enabled', inline: true }] : []),
             { name: 'Admin roles', value: adminRoles.length ? adminRoles.map((roleId) => `<@&${roleId}>`).join(', ') : 'Not configured', inline: true },
             { name: 'Pending applications', value: `${pending}`, inline: true },
             { name: 'Absent members', value: `${absences}`, inline: true },
@@ -118,9 +128,15 @@ export async function buildHome(client, guild, channel, viewer) {
                 ? [new ActionRowBuilder().addComponents(
                     button('status', 'Bot status', ButtonStyle.Success),
                     button('serverinfo', 'Server info', ButtonStyle.Secondary),
-                    ...(isBotOwner(viewer.id) ? [button('disablebot', 'Disable bot in this server', ButtonStyle.Danger)] : []),
+                    ...(isBotOwner(viewer.id) ? [button('status', 'Bot status', ButtonStyle.Success)] : []),
                 )]
                 : []),
+            ...(isBotOwner(viewer?.id) && ownerServerOptions.length ? [new ActionRowBuilder().addComponents(
+                new StringSelectMenuBuilder()
+                    .setCustomId('admin_guild_toggle')
+                    .setPlaceholder('Select another server to enable / disable the bot...')
+                    .addOptions(ownerServerOptions),
+            )] : []),
             new ActionRowBuilder().addComponents(
                 new UserSelectMenuBuilder().setCustomId('admin_user').setPlaceholder('Select a member to manage...'),
             ),
