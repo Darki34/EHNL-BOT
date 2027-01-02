@@ -7,7 +7,7 @@ import { InteractionHelper } from '../../utils/interactionHelper.js';
 export default {
     data: new SlashCommandBuilder()
         .setName('deposit')
-        .setDescription('Stort geld van je portemonnee op de bank')
+        .setDescription('Deposit cash from your wallet into the bank')
         .addStringOption(option =>
             option
                 .setName('amount')
@@ -27,9 +27,9 @@ export default {
             
             if (!userData) {
                 throw createError(
-                    "Economiegegevens laden mislukt",
+                    "Failed to load economy data",
                     ErrorTypes.DATABASE,
-                    "Je economiegegevens laden mislukt. Probeer het later opnieuw.",
+                    "Failed to load your economy data. Please try again later.",
                     { userId, guildId }
                 );
             }
@@ -46,7 +46,7 @@ export default {
                     throw createError(
                         "Ongeldig stortbedrag",
                         ErrorTypes.VALIDATION,
-                        `Voer een geldig getal of 'all' in. Je typte: \`${amountInput}\``,
+                        `Enter a valid number or 'all'. You entered: \`${amountInput}\``,
                         { amountInput, userId }
                     );
                 }
@@ -56,7 +56,7 @@ export default {
                 throw createError(
                     "Zero deposit amount",
                     ErrorTypes.VALIDATION,
-                    "Je hebt geen contant geld om te storten.",
+                    "You do not have any cash to deposit.",
                     { userId, walletBalance: userData.wallet }
                 );
             }
@@ -67,7 +67,7 @@ export default {
                     embeds: [
                         buildUserErrorEmbed(
                             'validation',
-                            `Je wilde meer storten dan je hebt. We storten al je contante geld: **$${depositAmount.toLocaleString()}**`
+                            `You tried to deposit more than you have. Depositing all your available cash: **$${depositAmount.toLocaleString()}**`
                         )
                     ],
                     flags: MessageFlags.Ephemeral,
@@ -80,7 +80,7 @@ export default {
                 throw createError(
                     "De bank is vol",
                     ErrorTypes.VALIDATION,
-                    `Je bank is vol (maximum: $${maxBank.toLocaleString()}). Koop een **Bank Upgrade** om je limiet te verhogen.`,
+                    `Your bank is full (maximum: $${maxBank.toLocaleString()}). Purchase a **Bank Upgrade** to increase your limit.`,
                     { maxBank, currentBank: userData.bank, userId }
                 );
             }
@@ -94,7 +94,7 @@ export default {
                         embeds: [
                             buildUserErrorEmbed(
                                 'validation',
-                                `Er paste maar **$${depositAmount.toLocaleString()}** op je bankrekening (max: $${maxBank.toLocaleString()}). De rest blijft contant.`
+                                `Only **$${depositAmount.toLocaleString()}** could fit in your bank account (max: $${maxBank.toLocaleString()}). The rest will remain as cash.`
                             )
                         ],
                         flags: MessageFlags.Ephemeral,
@@ -106,7 +106,7 @@ export default {
                 throw createError(
                     "No space or cash for deposit",
                     ErrorTypes.VALIDATION,
-                    "Het bedrag was 0 of paste niet meer op je bank.",
+                    "The amount was 0 or no more funds could fit in your bank.",
                     { depositAmount, availableSpace, walletBalance: userData.wallet }
                 );
             }
@@ -118,16 +118,16 @@ export default {
 
             const embed = successEmbed(
                 'Storting gelukt',
-                `Je hebt **$${depositAmount.toLocaleString()}** op de bank gezet.`
+                `You deposited **$${depositAmount.toLocaleString()}** into your bank account.`
             )
                 .addFields(
                     {
-                        name: "Nieuw contant saldo",
+                        name: "New Cash Balance",
                         value: `$${userData.wallet.toLocaleString()}`,
                         inline: true,
                     },
                     {
-                        name: "Nieuw banksaldo",
+                        name: "New Bank Balance",
                         value: `$${userData.bank.toLocaleString()} / $${maxBank.toLocaleString()}`,
                         inline: true,
                     },
