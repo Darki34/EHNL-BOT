@@ -157,6 +157,16 @@ export async function createTicket(guild, member, categoryId, reason = 'No reaso
             PermissionFlagsBits.ReadMessageHistory,
           ],
         },
+        ...(config.ticketSupportRoleId ? [{
+          id: config.ticketSupportRoleId,
+          type: OverwriteType.Role,
+          allow: [
+            PermissionFlagsBits.ViewChannel,
+            PermissionFlagsBits.SendMessages,
+            PermissionFlagsBits.AttachFiles,
+            PermissionFlagsBits.ReadMessageHistory,
+          ],
+        }] : []),
         ...(member.id === guild.ownerId ? [] : [{
           id: member.id,
           type: OverwriteType.Member,
@@ -199,7 +209,7 @@ export async function createTicket(guild, member, categoryId, reason = 'No reaso
     const embed = createEmbed({
       title: `Ticket #${ticketNumber}${type ? ` · ${type.emoji} ${type.name}` : ''}`,
       description: [
-        `Welcome ${member}! The server owner will respond here as soon as possible.`,
+        `Welcome ${member}! Our support team will respond here as soon as possible.`,
         '',
         ...(subject ? [`**${subject}**`] : []),
         reason,
@@ -207,7 +217,7 @@ export async function createTicket(guild, member, categoryId, reason = 'No reaso
       color: (PRIORITY_MAP[priority] || PRIORITY_MAP.none).color,
       fields: [
         { name: 'Status', value: '🟢 Open', inline: true },
-        { name: 'Geclaimd door', value: 'Unclaimed', inline: true },
+        { name: 'Claimed by', value: 'Unclaimed', inline: true },
         { name: 'Prioriteit', value: priorityText(priority), inline: true },
         { name: 'Created', value: `<t:${Math.floor(Date.now() / 1000)}:R>`, inline: true },
       ],
@@ -215,7 +225,8 @@ export async function createTicket(guild, member, categoryId, reason = 'No reaso
     });
     
     const ownerMention = member.id === guild.ownerId ? '' : ` <@${guild.ownerId}>`;
-    const messageContent = `${member.toString()}${ownerMention}`;
+    const supportMention = config.ticketSupportRoleId ? ` <@&${config.ticketSupportRoleId}>` : ownerMention;
+    const messageContent = `${member.toString()}${supportMention}`;
     
     const ticketMessage = await channel.send({ 
       content: messageContent,
