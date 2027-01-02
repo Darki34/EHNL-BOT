@@ -26,9 +26,9 @@ export default {
             
             if (!userData) {
                 throw createError(
-                    "Economiegegevens laden mislukt",
+                    "Failed to load economy data",
                     ErrorTypes.DATABASE,
-                    "Je economiegegevens laden mislukt. Probeer het later opnieuw.",
+                    "Failed to load your economy data. Please try again.",
                     { userId, guildId }
                 );
             }
