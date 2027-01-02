@@ -15,7 +15,6 @@ export default {
     data: new SlashCommandBuilder()
         .setName("ticket")
         .setDescription("Manage the server's ticket system.")
-        .setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels)
         .addSubcommand((subcommand) =>
             subcommand
                 .setName("setup")
