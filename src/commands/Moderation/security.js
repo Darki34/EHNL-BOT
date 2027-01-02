@@ -22,7 +22,13 @@ export default {
       .addBooleanOption((o) => o.setName('anticaps').setDescription('Remove messages containing excessive uppercase letters'))
       .addBooleanOption((o) => o.setName('antiduplicate').setDescription('Remove repeated messages and apply a timeout'))
       .addBooleanOption((o) => o.setName('antiraid').setDescription('Apply a timeout if many members join suddenly'))
-      .addBooleanOption((o) => o.setName('antinewaccounts').setDescription('Time-out voor accounts jonger dan 24 uur'))
+      .addBooleanOption((o) => o.setName('antinewaccounts').setDescription('Timeout accounts younger than 24 hours'))
+      .addBooleanOption((o) => o.setName('warnescalation').setDescription('Enable automatic timeout after reaching the warning threshold'))
+      .addIntegerOption((o) => o.setName('warnthreshold').setDescription('Warnings required for automatic timeout').setMinValue(2).setMaxValue(10))
+      .addIntegerOption((o) => o.setName('warntimeout').setDescription('Automatic timeout duration in minutes').addChoices(
+        { name: '5 minutes', value: 5 }, { name: '10 minutes', value: 10 },
+        { name: '30 minutes', value: 30 }, { name: '1 hour', value: 60 },
+      ))
       .addChannelOption((o) => o
         .setName('log')
         .setDescription('Channel for security alerts')
@@ -46,10 +52,15 @@ export default {
         ['antiduplicate', 'antiDuplicate'],
         ['antiraid', 'antiRaid'],
         ['antinewaccounts', 'antiNewAccounts'],
+        ['warnescalation', 'warningEscalation'],
       ]) {
         const value = interaction.options.getBoolean(option);
         if (value !== null) changes[field] = value;
       }
+      const warningThreshold = interaction.options.getInteger('warnthreshold');
+      if (warningThreshold !== null) changes.warningThreshold = warningThreshold;
+      const warningTimeout = interaction.options.getInteger('warntimeout');
+      if (warningTimeout !== null) changes.warningTimeoutMs = warningTimeout * 60_000;
       const log = interaction.options.getChannel('log');
       if (log) changes.logChannelId = log.id;
     }
@@ -97,7 +108,10 @@ export default {
         `**Hoofdletterspam:** ${onOff(security.antiCaps)}`,
         `**Herhaalspam:** ${onOff(security.antiDuplicate)}`,
         `**Anti-raid:** ${onOff(security.antiRaid)}`,
-        `**Nieuwe accounts (<24 uur):** ${onOff(security.antiNewAccounts)}`,
+        `**New accounts (<24 hours):** ${onOff(security.antiNewAccounts)}`,
+        `**Warning escalation:** ${onOff(security.warningEscalation)}`,
+        `**Warning threshold:** ${security.warningThreshold} warnings`,
+        `**Automatic timeout:** ${Math.round(security.warningTimeoutMs / 60_000)} minutes`,
         `**Meldkanaal:** ${security.logChannelId ? `<#${security.logChannelId}>` : 'not configured'}`,
         ...(missing.length ? [`\n⚠️ Ik mis het recht: ${missing.join(', ')}.`] : []),
       ].join('\n'),
