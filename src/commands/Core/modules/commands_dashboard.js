@@ -112,8 +112,8 @@ export function buildOverviewEmbed(snapshot, guild) {
   fields.push({
     name: 'How to use',
     value: [
-      '• Kies hieronder een categorie om commando\'s en subcommando\'s te beheren',
-      '• `/commands disable`: zet een categorie of commando disabled',
+      '• Choose a category below to manage commands and subcommands',
+      '• `/commands disable`: disable a category or command',
       '• `/commands enable`: zet iets weer enabled',
     ].join('\n'),
   });
@@ -123,7 +123,7 @@ export function buildOverviewEmbed(snapshot, guild) {
     description: `Manage slash and prefix commands for **${guild.name}**. Subcommando's (bijv. \`birthday list\`) stenabled apart.`,
     color: 'info',
     fields,
-    footer: '🔒 commands en configwizard blijven altijd beschikbaar',
+    footer: '🔒 Commands and configwizard are always available',
   });
 }
 
@@ -167,7 +167,7 @@ export function buildCategoryEmbed(category, guild) {
   fields.push({
     name: 'How to use',
     value: [
-      '• How to use het keuzemenu om losse (sub)commando\'s enabled of disabled te zetten',
+      '• Use the dropdown menu to enable or disable individual commands and subcommands',
       '• **Alles disabled** zet de hele categorie disabled',
       '• **Reset overrides** zet los disabledgezette onderdelen weer enabled',
     ].join('\n'),
@@ -178,7 +178,7 @@ export function buildCategoryEmbed(category, guild) {
     description: `Command Access voor **${guild.name}**.`,
     color: category.categoryDisabled ? 'error' : category.disabledCount > 0 ? 'warning' : 'success',
     fields,
-    footer: '🔒 Beschermde onderdelen kunnen niet disabled',
+    footer: '🔒 Protected features cannot be disabled',
   });
 }
 
@@ -258,7 +258,7 @@ export function buildCategoryComponents(guildId, category) {
       new ActionRowBuilder().addComponents(
         new StringSelectMenuBuilder()
           .setCustomId(customId(DASHBOARD_COMMAND_SELECT, guildId, category.key))
-          .setPlaceholder('Zet een (sub)commando enabled of disabled...')
+          .setPlaceholder('Enable or disable a command or subcommand...')
           .addOptions(commandOptions),
       ),
     );
